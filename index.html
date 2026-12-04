@@ -152,6 +152,38 @@
 
     .container { max-width: 1480px; margin: 0 auto; padding: 16px 18px 64px; }
 
+    /* Multi-Day Session Bar */
+    .session-bar {
+      background: #ffffff;
+      border: 1.5px solid var(--aqua-border);
+      border-left: 4.5px solid var(--aqua-border);
+      border-radius: 11px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .session-bar-left, .session-bar-right {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .session-select {
+      min-width: 230px; max-width: 340px;
+      padding: 6px 10px; border: 1.5px solid var(--aqua-border); border-radius: 8px;
+      background: #f0fafa; color: var(--aqua-ink); font-family: inherit;
+      font-size: 13px; font-weight: 800; cursor: pointer; outline: none;
+    }
+    .session-select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(20, 86, 240, 0.12); }
+    .sheet-link-btn {
+      background: var(--green-bg); color: var(--green); border: 1.5px solid var(--green-bd);
+      padding: 6px 11px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 5px; transition: 0.13s;
+    }
+    .sheet-link-btn:hover { background: #bbf7d0; border-color: #16a34a; }
+
     /* KPI Grid — ws-mini-card style (1.5px border + 3.5px colored top accent) */
     .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; margin-bottom: 15px; }
     .kpi-card {
@@ -404,16 +436,27 @@
       </nav>
 
       <div class="topbar-actions">
-        <button class="btn btn-primary btn-sm" onclick="openAddPlayerModal()">➕ Thêm</button>
+        <button class="btn btn-primary btn-sm" onclick="openAddPlayerModal()">➕ Thêm người</button>
         <button class="btn btn-ghost-light btn-sm" onclick="fetchFromSheet(true)" title="Tải lại từ Google Sheet">🔄 Tải lại</button>
-        <a class="btn btn-ghost-light btn-sm hidden" id="btnOpenSheet" href="#" target="_blank" rel="noopener">📊 Sheet</a>
-        <button class="btn btn-peach btn-sm" onclick="archiveAndResetSession()">📁 Chốt buổi</button>
+        <button class="btn btn-peach btn-sm" onclick="openCreateSessionModal()">📅 Tạo buổi mới</button>
         <button class="btn btn-ghost-light btn-sm" onclick="openApiSettingsModal()" title="Cài đặt kết nối API & Mã PIN">⚙️</button>
       </div>
     </div>
   </header>
 
   <main class="container">
+    <!-- MULTI-DAY SESSION BAR (Mỗi hôm 1 Google Spreadsheet riêng) -->
+    <section class="session-bar">
+      <div class="session-bar-left">
+        <span style="font-size:13px; font-weight:800; color:var(--aqua-ink);">📅 Buổi chơi:</span>
+        <select class="session-select" id="sessionSelect" onchange="switchSession(this.value)"></select>
+        <a class="sheet-link-btn hidden" id="btnOpenSheet" href="#" target="_blank" rel="noopener">📊 Mở Google Sheet hôm này ↗</a>
+      </div>
+      <div class="session-bar-right">
+        <button class="btn btn-primary btn-sm" onclick="openCreateSessionModal()">➕ Tạo buổi cho hôm mới</button>
+        <button class="btn btn-peach btn-sm" onclick="openSessionsListModal()">🗂️ Các hôm đã tạo (<span id="sessionsCountBadge">1</span>)</button>
+      </div>
+    </section>
     <!-- SUMMARY KPI BAR -->
     <section class="kpi-grid">
       <div class="kpi-card">
@@ -808,6 +851,74 @@
     </div>
   </div>
 
+  <!-- CREATE NEW DAY SESSION MODAL -->
+  <div class="modal-backdrop" id="createSessionModal">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-head">
+        <span>📅 Tạo buổi chơi mới (Tạo Google Sheet riêng)</span>
+        <button class="btn btn-xs" onclick="closeModal('createSessionModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:12.5px; color:var(--text-2); background:var(--primary-soft); border:1px solid var(--primary-border); padding:9px 11px; border-radius:8px;">
+          Hệ thống sẽ tự động tạo <strong>1 file Google Spreadsheet riêng</strong> cho ngày này và gắn link bấm xem trực tiếp trong danh sách các hôm.
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Ngày chơi</label>
+            <input type="date" class="input tabular" id="newSessionDate" onchange="autoFillSessionTitle()" />
+          </div>
+          <div class="field">
+            <label>Tên buổi chơi</label>
+            <input type="text" class="input" id="newSessionTitle" placeholder="VD: Tối Thứ 6 — 04/12" />
+          </div>
+        </div>
+        <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; cursor:pointer;">
+          <input type="checkbox" id="newSessionKeepPlayers" checked style="width:16px; height:16px; accent-color:var(--primary);" />
+          Giữ nguyên danh sách thành viên & Rank hiện tại (xóa tick Set & Done)
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeModal('createSessionModal')">Hủy</button>
+        <button class="btn btn-primary" id="btnConfirmCreateSession" onclick="confirmCreateSession()">➕ Tạo buổi & Sinh link Sheet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALL DAYS / SESSIONS LIST MODAL -->
+  <div class="modal-backdrop" id="sessionsListModal">
+    <div class="modal" style="max-width:740px;">
+      <div class="modal-head">
+        <span>🗂️ Danh sách các buổi theo ngày & Link Google Sheet</span>
+        <button class="btn btn-xs" onclick="closeModal('sessionsListModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <span style="font-size:12.5px; color:var(--text-muted);">Bấm <strong>📊 Mở Sheet ↗</strong> để xem file Google Spreadsheet riêng của từng hôm, hoặc bấm <strong>Mở trên App</strong> để chuyển sang thao tác.</span>
+          <button class="btn btn-primary btn-sm" onclick="closeModal('sessionsListModal'); openCreateSessionModal();">➕ Tạo buổi mới</button>
+        </div>
+        <div style="max-height:380px; overflow:auto; border:1.5px solid var(--border-soft); border-radius:10px;">
+          <table style="width:100%; border-collapse:collapse; font-size:12.8px;">
+            <thead>
+              <tr style="background:#f1f5f9; color:var(--text); font-size:11.5px; text-transform:uppercase;">
+                <th style="padding:9px 10px; text-align:left; border-bottom:1.5px solid var(--border);">Ngày</th>
+                <th style="padding:9px 10px; text-align:left; border-bottom:1.5px solid var(--border);">Tên buổi</th>
+                <th style="padding:9px 10px; text-align:center; border-bottom:1.5px solid var(--border);">Người / Đã thu</th>
+                <th style="padding:9px 10px; text-align:right; border-bottom:1.5px solid var(--border);">Tổng thu</th>
+                <th style="padding:9px 10px; text-align:center; border-bottom:1.5px solid var(--border);">Google Spreadsheet</th>
+                <th style="padding:9px 10px; text-align:center; border-bottom:1.5px solid var(--border);">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="sessionsListBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <a class="btn btn-sm hidden" id="btnOpenMasterSheet" href="#" target="_blank" rel="noopener">📂 Mở bảng tổng hợp Master</a>
+        <button class="btn btn-primary" onclick="closeModal('sessionsListModal')">Đóng</button>
+      </div>
+    </div>
+  </div>
+
   <!-- PROFIT PIN MODAL -->
   <div class="modal-backdrop" id="profitPinModal">
     <div class="modal" style="max-width:340px;">
@@ -868,7 +979,7 @@
     ];
 
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzVj0vVC0FVeMarjbHAaLEqcgcQtq_p9gmkbQcbqSQghTX8DB9OxKMfqPYTSB7xcHhk/exec';
-    const CACHE_KEY = 'badminton_ghp_cache_v8';
+    const CACHE_KEY = 'badminton_ghp_cache_v9';
     const SETTINGS_KEY = 'badminton_ghp_settings_v1';
     const PROFIT_PIN = '0000';
 
@@ -909,15 +1020,29 @@
     let apiSettings = { apiUrl: DEFAULT_API_URL, pin: '' };
 
     let state = {
+      currentSessionId: 'local_today',
+      currentSessionDate: new Date().toISOString().slice(0, 10),
+      currentSessionTitle: 'Buổi hôm nay',
+      spreadsheetUrl: '',
+      masterSpreadsheetUrl: '',
+      sessions: [{
+        id: 'local_today',
+        date: new Date().toISOString().slice(0, 10),
+        title: 'Buổi hôm nay',
+        spreadsheetUrl: '',
+        playerCount: 20,
+        totalCollect: 0,
+        paidCount: 0,
+        updatedAt: ''
+      }],
       players: JSON.parse(JSON.stringify(DEFAULT_PLAYERS)),
       numSets: 9,
       nextId: 21,
       sortBy: 'default',
       sortDir: 'desc',
       queueSort: 'sets',
-      spreadsheetUrl: '',
       config: {
-        cfgVersion: 8,
+        cfgVersion: 9,
         mode: 'session_profit',
         customMaleCount: '',
         customFemaleCount: '',
@@ -998,6 +1123,11 @@
 
     function applyServerData(data) {
       if (!data) return;
+      if (data.currentSessionId) state.currentSessionId = data.currentSessionId;
+      if (data.currentSessionDate) state.currentSessionDate = data.currentSessionDate;
+      if (data.currentSessionTitle) state.currentSessionTitle = data.currentSessionTitle;
+      if (Array.isArray(data.sessions) && data.sessions.length) state.sessions = data.sessions;
+      if (data.masterSpreadsheetUrl) state.masterSpreadsheetUrl = data.masterSpreadsheetUrl;
       if (Array.isArray(data.players)) state.players = data.players;
       state.numSets = data.numSets || 9;
       state.nextId = data.nextId || (state.players.length + 1);
@@ -1014,7 +1144,7 @@
         }
         if (wasOldVersion) {
           merged.mode = 'session_profit';
-          merged.cfgVersion = 7;
+          merged.cfgVersion = 9;
           if (merged.maleExtraDiff === undefined) merged.maleExtraDiff = 10000;
           if (merged.profitTarget === undefined) merged.profitTarget = 0;
         }
@@ -1031,25 +1161,69 @@
         }
       }
       if (Array.isArray(data.matchHistory)) state.matchHistory = data.matchHistory;
-      if (data.spreadsheetUrl) {
-        state.spreadsheetUrl = data.spreadsheetUrl;
-        const a = document.getElementById('btnOpenSheet');
-        a.href = data.spreadsheetUrl;
-        a.classList.remove('hidden');
-      }
+      if (data.spreadsheetUrl) state.spreadsheetUrl = data.spreadsheetUrl;
+      renderSessionBar();
       saveLocalCache();
     }
 
-    async function fetchFromSheet(showNotice) {
+    function formatIsoDateVN(iso) {
+      if (!iso) return '';
+      const parts = String(iso).split('-');
+      return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : iso;
+    }
+
+    function renderSessionBar() {
+      const sel = document.getElementById('sessionSelect');
+      const list = Array.isArray(state.sessions) && state.sessions.length ? state.sessions : [{
+        id: state.currentSessionId || 'local_today',
+        date: state.currentSessionDate || new Date().toISOString().slice(0, 10),
+        title: state.currentSessionTitle || 'Buổi hôm nay',
+        spreadsheetUrl: state.spreadsheetUrl || ''
+      }];
+      if (sel) {
+        sel.innerHTML = list.map(s => {
+          const d = formatIsoDateVN(s.date);
+          const lbl = s.title && s.title.includes(d) ? s.title : `${d ? d + ' — ' : ''}${s.title || 'Buổi chơi'}`;
+          return `<option value="${escapeHtml(s.id)}" ${s.id === state.currentSessionId ? 'selected' : ''}>${escapeHtml(lbl)}</option>`;
+        }).join('');
+      }
+      const badge = document.getElementById('sessionsCountBadge');
+      if (badge) badge.textContent = list.length;
+
+      const linkBtn = document.getElementById('btnOpenSheet');
+      if (linkBtn) {
+        if (state.spreadsheetUrl) {
+          linkBtn.href = state.spreadsheetUrl;
+          linkBtn.classList.remove('hidden');
+        } else {
+          linkBtn.classList.add('hidden');
+        }
+      }
+
+      const masterBtn = document.getElementById('btnOpenMasterSheet');
+      if (masterBtn) {
+        if (state.masterSpreadsheetUrl) {
+          masterBtn.href = state.masterSpreadsheetUrl;
+          masterBtn.classList.remove('hidden');
+        } else {
+          masterBtn.classList.add('hidden');
+        }
+      }
+    }
+
+    async function fetchFromSheet(showNotice, targetSessionId) {
       const url = (apiSettings.apiUrl || '').trim();
       if (!url) {
+        renderSessionBar();
         setSyncStatus('', '💻 Offline Mode');
         return;
       }
       setSyncStatus('saving', '🔄 Đang đồng bộ...');
       try {
         const sep = url.includes('?') ? '&' : '?';
-        const res = await fetch(url + sep + 'action=get&t=' + Date.now(), {
+        const sid = targetSessionId !== undefined ? targetSessionId : (state.currentSessionId && state.currentSessionId !== 'local_today' ? state.currentSessionId : '');
+        const sidParam = sid ? ('&sessionId=' + encodeURIComponent(sid)) : '';
+        const res = await fetch(url + sep + 'action=get' + sidParam + '&t=' + Date.now(), {
           method: 'GET',
           redirect: 'follow'
         });
@@ -1058,7 +1232,7 @@
         try {
           data = JSON.parse(text);
         } catch (parseErr) {
-          throw new Error('API chưa cập nhật Code.gs mới (không trả về JSON). Hãy dán Code.gs bản GitHub Pages & Deploy New version!');
+          throw new Error('API chưa cập nhật Code.gs mới!');
         }
         if (data.ok === false) throw new Error(data.error || 'Lỗi từ Google Sheet');
         applyServerData(data);
@@ -1066,11 +1240,180 @@
         syncBillInputs();
         renderAll();
         setSyncStatus('', '☁️ Đã đồng bộ Sheet');
-        if (showNotice) showToast('Đã tải dữ liệu mới nhất từ Google Sheet!');
+        if (showNotice) showToast(`Đã tải "${state.currentSessionTitle}" từ Google Sheet!`);
       } catch (err) {
         console.error('Fetch error:', err);
         setSyncStatus('error', '⚠️ Chưa kết nối Sheet');
         if (showNotice) showToast(err.message || 'Không kết nối được Google Sheet');
+      }
+    }
+
+    async function switchSession(sessionId) {
+      if (!sessionId || sessionId === state.currentSessionId) return;
+      const url = (apiSettings.apiUrl || '').trim();
+      if (!url) {
+        const found = (state.sessions || []).find(s => s.id === sessionId);
+        if (found) {
+          state.currentSessionId = found.id;
+          state.currentSessionDate = found.date;
+          state.currentSessionTitle = found.title;
+          state.spreadsheetUrl = found.spreadsheetUrl || '';
+          renderSessionBar();
+          showToast(`Đã chuyển sang "${found.title}"`);
+        }
+        return;
+      }
+      await fetchFromSheet(true, sessionId);
+    }
+
+    function autoFillSessionTitle() {
+      const d = document.getElementById('newSessionDate').value;
+      if (!d) return;
+      const dt = new Date(d + 'T12:00:00');
+      const days = ['Chủ Nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+      const dayName = isNaN(dt.getDay()) ? 'Buổi' : days[dt.getDay()];
+      document.getElementById('newSessionTitle').value = `${dayName} — ${formatIsoDateVN(d)}`;
+    }
+
+    function openCreateSessionModal() {
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById('newSessionDate').value = today;
+      autoFillSessionTitle();
+      document.getElementById('newSessionKeepPlayers').checked = true;
+      document.getElementById('createSessionModal').classList.add('open');
+    }
+
+    async function confirmCreateSession() {
+      const date = document.getElementById('newSessionDate').value || new Date().toISOString().slice(0, 10);
+      const title = document.getElementById('newSessionTitle').value.trim() || `Buổi ${formatIsoDateVN(date)}`;
+      const keepPlayers = document.getElementById('newSessionKeepPlayers').checked;
+      const btn = document.getElementById('btnConfirmCreateSession');
+      const url = (apiSettings.apiUrl || '').trim();
+
+      if (!url) {
+        const newId = 'local_' + Date.now();
+        state.currentSessionId = newId;
+        state.currentSessionDate = date;
+        state.currentSessionTitle = title;
+        state.spreadsheetUrl = 'https://docs.google.com/spreadsheets/ (tự tạo khi chạy online)';
+        state.players = keepPlayers ? state.players.map(p => ({ ...p, sets: {}, extra: 0, done: false })) : [];
+        state.courts.forEach(c => { c.slots = [null, null, null, null]; c.elapsedSec = 0; c.running = false; });
+        state.matchHistory = [];
+        state.sessions.unshift({
+          id: newId, date, title, spreadsheetUrl: '', playerCount: state.players.length, totalCollect: 0, paidCount: 0, updatedAt: 'Vừa tạo'
+        });
+        closeModal('createSessionModal');
+        renderSessionBar();
+        renderAll();
+        showToast(`Đã tạo "${title}" (bản demo Offline)`);
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '⏳ Đang tạo Google Sheet...';
+      setSyncStatus('saving', '📅 Đang tạo Sheet mới...');
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'create_session',
+            pin: apiSettings.pin || '',
+            payload: {
+              date,
+              title,
+              keepPlayers,
+              players: state.players,
+              numSets: state.numSets,
+              config: state.config,
+              billInfo: state.billInfo
+            }
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          if (data.code === 'INVALID_PIN') openApiSettingsModal();
+          throw new Error(data.error || 'Tạo buổi thất bại');
+        }
+        applyServerData(data);
+        syncConfigInputs();
+        syncBillInputs();
+        renderAll();
+        closeModal('createSessionModal');
+        setSyncStatus('', '☁️ Đã tạo Sheet mới');
+        showToast(`✅ Đã tạo "${title}" kèm file Google Sheet riêng!`);
+      } catch (err) {
+        setSyncStatus('error', '⚠️ Lỗi tạo buổi');
+        showToast(err.message || 'Lỗi tạo buổi mới');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '➕ Tạo buổi & Sinh link Sheet';
+      }
+    }
+
+    function openSessionsListModal() {
+      renderSessionsListTable();
+      document.getElementById('sessionsListModal').classList.add('open');
+    }
+
+    function renderSessionsListTable() {
+      const tbody = document.getElementById('sessionsListBody');
+      const list = Array.isArray(state.sessions) ? state.sessions : [];
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="padding:20px; text-align:center; color:var(--text-muted);">Chưa có buổi nào.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(s => {
+        const isCurrent = s.id === state.currentSessionId;
+        const sheetCell = s.spreadsheetUrl
+          ? `<a class="sheet-link-btn" style="padding:4px 8px; font-size:11.5px;" href="${escapeHtml(s.spreadsheetUrl)}" target="_blank" rel="noopener">📊 Mở Sheet ↗</a>`
+          : '<span style="font-size:11.5px; color:var(--text-muted);">Chưa có link</span>';
+        return `<tr style="border-bottom:1px solid var(--border-soft); ${isCurrent ? 'background:var(--primary-soft);' : ''}">
+          <td class="tabular" style="padding:8px 10px; font-weight:700; white-space:nowrap;">${escapeHtml(formatIsoDateVN(s.date))}</td>
+          <td style="padding:8px 10px; font-weight:700;">
+            ${escapeHtml(s.title)}
+            ${isCurrent ? '<span style="margin-left:5px; font-size:10.5px; background:var(--primary); color:#fff; padding:1px 6px; border-radius:99px;">Đang mở</span>' : ''}
+          </td>
+          <td class="tabular" style="padding:8px 10px; text-align:center;">${s.playerCount || 0} người • ${s.paidCount || 0} đã thu</td>
+          <td class="tabular" style="padding:8px 10px; text-align:right; font-weight:800; color:var(--green);">${formatVND(s.totalCollect || 0)}</td>
+          <td style="padding:8px 10px; text-align:center;">${sheetCell}</td>
+          <td style="padding:8px 10px; text-align:center; white-space:nowrap;">
+            ${isCurrent ? '' : `<button class="btn btn-xs btn-primary" onclick="closeModal('sessionsListModal'); switchSession('${escapeHtml(s.id)}');">Mở App</button>`}
+            ${list.length > 1 ? `<button class="btn btn-xs btn-danger-soft" style="margin-left:4px;" onclick="deleteSessionById('${escapeHtml(s.id)}')" title="Xóa khỏi danh sách">✕</button>` : ''}
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    async function deleteSessionById(sessionId) {
+      if (!confirm('Xóa buổi này khỏi danh sách trên App?\n(File Google Sheet của buổi đó trong Google Drive của bạn vẫn được giữ nguyên, không bị mất!)')) return;
+      const url = (apiSettings.apiUrl || '').trim();
+      if (!url) {
+        state.sessions = state.sessions.filter(s => s.id !== sessionId);
+        renderSessionBar();
+        renderSessionsListTable();
+        return;
+      }
+      setSyncStatus('saving', '⏳ Đang xóa...');
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'delete_session', pin: apiSettings.pin || '', sessionId })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Xóa thất bại');
+        applyServerData(data);
+        syncConfigInputs();
+        syncBillInputs();
+        renderAll();
+        renderSessionsListTable();
+        setSyncStatus('', '☁️ Đã cập nhật');
+        showToast('Đã xóa buổi khỏi danh sách!');
+      } catch (err) {
+        showToast(err.message || 'Lỗi khi xóa');
       }
     }
 
@@ -1090,13 +1433,10 @@
       saveLocalCache();
       const url = (apiSettings.apiUrl || '').trim();
       if (!url) {
-        showToast('Đã lưu trên máy (chưa gắn link API Sheet)');
+        showToast('Đã lưu trên máy (chế độ xem thử Offline)');
         return;
       }
-      if (isSaving) {
-        pendingResave = true;
-        return;
-      }
+      if (isSaving) { pendingResave = true; return; }
       isSaving = true;
       setSyncStatus('saving', '⏳ Đang lưu Sheet...');
       try {
@@ -1106,6 +1446,7 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'save',
+            sessionId: state.currentSessionId || '',
             pin: apiSettings.pin || '',
             payload: buildPayload()
           })
@@ -1115,6 +1456,10 @@
           if (data.code === 'INVALID_PIN') openApiSettingsModal();
           throw new Error(data.error || 'Lưu thất bại');
         }
+        if (Array.isArray(data.sessions) && data.sessions.length) {
+          state.sessions = data.sessions;
+          renderSessionBar();
+        }
         setSyncStatus('', `☁️ Đã lưu (${data.savedAt})`);
       } catch (err) {
         console.error('Save error:', err);
@@ -1122,55 +1467,7 @@
         showToast(err.message || 'Lỗi khi lưu lên Google Sheet');
       } finally {
         isSaving = false;
-        if (pendingResave) {
-          pendingResave = false;
-          forceSaveNow();
-        }
-      }
-    }
-
-    async function archiveAndResetSession() {
-      const ok = confirm('Chốt sổ buổi hôm nay?\n• Tự động sao lưu bảng hiện tại thành tab lịch sử (LS_YYYY-MM-DD) trong Google Sheet.\n• Xóa dấu tick Set & Done để bắt đầu buổi mới (giữ nguyên danh sách thành viên & Rank).');
-      if (!ok) return;
-
-      const url = (apiSettings.apiUrl || '').trim();
-      if (!url) {
-        state.players.forEach(p => { p.sets = {}; p.extra = 0; p.done = false; });
-        state.courts.forEach(c => { c.slots = [null, null, null, null]; c.elapsedSec = 0; c.running = false; });
-        state.matchHistory = [];
-        saveLocalCache();
-        renderAll();
-        showToast('Đã tạo buổi mới!');
-        return;
-      }
-
-      setSyncStatus('saving', '📁 Đang chốt sổ...');
-      try {
-        const res = await fetch(url, {
-          method: 'POST',
-          redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'archive',
-            pin: apiSettings.pin || '',
-            payload: buildPayload()
-          })
-        });
-        const data = await res.json();
-        if (!data.ok) {
-          if (data.code === 'INVALID_PIN') openApiSettingsModal();
-          throw new Error(data.error || 'Chốt sổ thất bại');
-        }
-        state.players = data.players || state.players;
-        state.courts = data.courts || state.courts;
-        state.matchHistory = [];
-        saveLocalCache();
-        renderAll();
-        setSyncStatus('', '☁️ Đã chốt buổi mới');
-        showToast(`Đã lưu lịch sử vào tab "${data.archivedSheetName}"!`);
-      } catch (err) {
-        setSyncStatus('error', '⚠️ Lỗi chốt sổ');
-        showToast(err.message || 'Lỗi chốt sổ');
+        if (pendingResave) { pendingResave = false; forceSaveNow(); }
       }
     }
 
@@ -2147,6 +2444,7 @@
     // INSTANT BOOTSTRAP (Hiển thị tức thì 0ms từ cache, rồi sync ngầm từ Sheet)
     // =========================================================================
     loadLocalCache();
+    renderSessionBar();
     syncConfigInputs();
     syncBillInputs();
     renderAll();

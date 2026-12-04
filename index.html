@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#065f46" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Cầu Lông Host" />
+  <title>Badminton Host Pro — Quản lý Set, Xếp Sân & Tính Tiền</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f7f6;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #059669;
+      --primary-hover: #047857;
+      --primary-soft: #ecfdf5;
+      --primary-border: #a7f3d0;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg); color: var(--text);
+      font-size: 14px; line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Top Header */
+    .topbar {
+      background: linear-gradient(135deg, #064e3b 0%, #047857 55%, #059669 100%);
+      color: #fff;
+      padding: 12px 16px;
+      position: sticky; top: 0; z-index: 40;
+      box-shadow: 0 2px 10px rgba(6, 78, 59, 0.22);
+    }
+    .topbar-inner {
+      max-width: 1480px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.24);
+      display: grid; place-items: center; font-size: 19px; flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand p { margin: 2px 0 0; font-size: 11.5px; opacity: 0.92; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700;
+      background: rgba(255,255,255,0.2); color: #ecfdf5; cursor: pointer;
+    }
+    .sync-pill.saving { background: #fef3c7; color: #92400e; }
+    .sync-pill.error { background: #fee2e2; color: #b91c1c; }
+
+    .nav-tabs {
+      display: flex; gap: 4px; background: rgba(0,0,0,0.18); padding: 4px; border-radius: 10px;
+    }
+    .nav-tab {
+      border: none; background: transparent; color: rgba(255,255,255,0.88);
+      padding: 7px 12px; border-radius: 7px; font-family: inherit; font-size: 13px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s;
+    }
+    .nav-tab.active { background: #fff; color: #065f46; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+    .nav-badge { background: #10b981; color: #fff; font-size: 11px; padding: 1px 6px; border-radius: 99px; font-weight: 700; }
+    .nav-tab.active .nav-badge { background: #065f46; }
+
+    .topbar-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+    /* Buttons */
+    .btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 7px 11px; border-radius: 8px; font-family: inherit; font-size: 13px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all 0.12s;
+      white-space: nowrap; text-decoration: none;
+    }
+    .btn:hover { background: var(--surface-2); border-color: var(--border-strong); }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-ghost-light { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.26); color: #fff; }
+    .btn-ghost-light:hover { background: rgba(255,255,255,0.25); }
+    .btn-danger-soft { background: var(--danger-soft); border-color: #fecaca; color: var(--danger); }
+    .btn-sm { padding: 5px 9px; font-size: 12px; }
+    .btn-xs { padding: 3px 7px; font-size: 11px; border-radius: 6px; }
+
+    .container { max-width: 1480px; margin: 0 auto; padding: 14px 16px 64px; }
+
+    /* KPI Grid */
+    .kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 12px 14px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 3px;
+    }
+    .kpi-label { font-size: 12px; font-weight: 600; color: var(--text-muted); display: flex; justify-content: space-between; }
+    .kpi-value { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+    .kpi-value.green { color: var(--primary); }
+    .kpi-sub { font-size: 11.5px; color: var(--text-muted); }
+
+    /* Cards & Forms */
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow-sm); margin-bottom: 14px; overflow: hidden;
+    }
+    .card-header {
+      padding: 11px 15px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: #fbfdfc;
+    }
+    .card-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 7px; }
+    .card-body { padding: 14px 15px; }
+
+    .pricing-modes { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .mode-pill {
+      border: 1.5px solid var(--border); background: var(--surface); padding: 8px 12px; border-radius: 10px;
+      cursor: pointer; font-family: inherit; text-align: left; flex: 1; min-width: 190px;
+    }
+    .mode-pill.active { border-color: var(--primary); background: var(--primary-soft); }
+    .mode-pill strong { display: block; font-size: 13px; color: var(--text); }
+    .mode-pill.active strong { color: #065f46; }
+    .mode-pill span { font-size: 11.5px; color: var(--text-muted); }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; }
+    .field label { display: block; font-size: 11.5px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+    .input, .select {
+      width: 100%; padding: 7px 10px; border: 1px solid var(--border-strong); border-radius: 8px;
+      font-family: inherit; font-size: 13px; background: #fff; color: var(--text); outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12); }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 9px; flex-wrap: wrap;
+      padding: 11px 14px; border-bottom: 1px solid var(--border); background: #fff;
+    }
+    .toolbar-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .search-box { position: relative; min-width: 170px; }
+    .search-box input { padding-left: 29px; }
+    .search-box::before { content: "🔍"; position: absolute; left: 9px; top: 50%; transform: translateY(-50%); font-size: 12px; opacity: 0.65; }
+    .sort-chip {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text-muted);
+      padding: 6px 10px; border-radius: 99px; font-family: inherit; font-size: 12px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .sort-chip.active { background: #065f46; border-color: #065f46; color: #fff; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; position: relative; }
+    table.sheet { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+    table.sheet thead th {
+      background: #eef5f2; color: #064e3b; font-weight: 700; font-size: 12px;
+      padding: 10px 7px; border-bottom: 2px solid #c7e0d6; border-right: 1px solid #dbe9e3;
+      text-align: center; white-space: nowrap; position: sticky; top: 0; z-index: 5;
+    }
+    table.sheet thead th.th-left { text-align: left; }
+    table.sheet tbody td {
+      padding: 6px 6px; border-bottom: 1px solid var(--border); border-right: 1px solid #f1f5f9;
+      vertical-align: middle; text-align: center; background: #fff;
+    }
+    table.sheet tbody tr:nth-child(even) td { background: #fafdfb; }
+    table.sheet tbody tr:hover td { background: #ecfdf5; }
+    table.sheet tbody tr.row-done td { background: #f0fdf4; opacity: 0.78; }
+    table.sheet tbody tr.row-on-court td { background: #eff6ff !important; }
+
+    .col-stt { position: sticky; left: 0; z-index: 3; width: 38px; min-width: 38px; }
+    .col-rank { position: sticky; left: 38px; z-index: 3; min-width: 100px; }
+    .col-name { position: sticky; left: 138px; z-index: 3; min-width: 155px; text-align: left !important; box-shadow: 2px 0 6px rgba(15,23,42,0.04); }
+    table.sheet thead th.col-stt,
+    table.sheet thead th.col-rank,
+    table.sheet thead th.col-name { z-index: 10; background: #e6f2ed; }
+
+    .rank-select {
+      appearance: none; -webkit-appearance: none; border: none; border-radius: 99px;
+      padding: 4px 18px 4px 8px; font-family: inherit; font-size: 11.5px; font-weight: 700;
+      cursor: pointer; text-align: center; outline: none; min-width: 84px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 5px center;
+    }
+    .rank-K { background-color: #991b1b; color: #fff; }
+    .rank-TBp { background-color: #3730a3; color: #fff; }
+    .rank-TB { background-color: #6d28d9; color: #fff; }
+    .rank-TBY_TBm { background-color: #0f766e; color: #fff; }
+    .rank-TBYm_Ypp { background-color: #e9d5ff; color: #581c87; }
+    .rank-Yp { background-color: #dbeafe; color: #1e40af; }
+    .rank-Y { background-color: #e2e8f0; color: #334155; }
+
+    .name-cell { display: flex; align-items: center; gap: 5px; }
+    .gender-dot {
+      width: 22px; height: 22px; border-radius: 6px; border: none; font-size: 11px; font-weight: 800;
+      cursor: pointer; display: grid; place-items: center; flex-shrink: 0;
+    }
+    .gender-M { background: #fde68a; color: #92400e; }
+    .gender-F { background: #fecdd3; color: #be123c; }
+    .name-pill {
+      flex: 1; padding: 4px 8px; border-radius: 99px; font-weight: 600; font-size: 13px;
+      display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 108px;
+    }
+    .name-pill.M { background: #fef3c7; color: #78350f; }
+    .name-pill.F { background: #ffe4e6; color: #9f1239; }
+    .name-input { border: none; background: transparent; font-family: inherit; font-size: 13px; font-weight: 600; color: inherit; width: 100%; outline: none; }
+    .court-tag { font-size: 10px; font-weight: 800; background: #2563eb; color: #fff; padding: 1px 5px; border-radius: 4px; white-space: nowrap; }
+
+    .time-select { border: 1px solid var(--border); border-radius: 6px; padding: 4px 5px; font-family: inherit; font-size: 12px; font-weight: 600; background: #fff; cursor: pointer; }
+    .time-late { background: #fff7ed; border-color: #fdba74; color: #c2410c; }
+
+    .set-count-badge {
+      display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 26px;
+      border-radius: 8px; font-weight: 800; font-size: 13px; background: #f1f5f9; color: #334155;
+    }
+    .set-count-badge.low { background: #fef3c7; color: #b45309; }
+    .set-count-badge.active { background: #d1fae5; color: #065f46; }
+    .set-count-badge.high { background: #dbeafe; color: #1d4ed8; }
+
+    .set-check {
+      width: 26px; height: 26px; border-radius: 7px; border: 2px solid #cbd5e1;
+      background: #fff; cursor: pointer; display: inline-grid; place-items: center;
+      color: transparent; font-size: 14px; font-weight: 900; user-select: none; transition: all 0.08s;
+    }
+    .set-check.checked { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 2px 5px rgba(5, 150, 105, 0.25); }
+
+    .done-check {
+      width: 26px; height: 26px; border-radius: 99px; border: 2px solid #cbd5e1;
+      background: #fff; cursor: pointer; display: inline-grid; place-items: center;
+      font-size: 13px; font-weight: 900; color: transparent;
+    }
+    .done-check.checked { background: #16a34a; border-color: #16a34a; color: #fff; }
+
+    .cost-wrap { display: inline-flex; align-items: center; gap: 5px; }
+    .cost-cell { font-weight: 800; font-size: 13px; white-space: nowrap; cursor: pointer; padding: 3px 6px; border-radius: 6px; }
+    .cost-cell:hover { background: #e2e8f0; }
+    .extra-tag { display: block; font-size: 10px; font-weight: 600; color: #d97706; }
+    .qr-mini-btn {
+      border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a;
+      font-size: 10.5px; font-weight: 800; padding: 3px 6px; border-radius: 6px; cursor: pointer;
+    }
+    .qr-mini-btn:hover { background: #065f46; color: #fff; border-color: #065f46; }
+
+    .note-input { width: 100px; border: 1px solid transparent; background: transparent; padding: 4px 6px; border-radius: 6px; font-family: inherit; font-size: 12px; }
+    .note-input:hover, .note-input:focus { border-color: var(--border-strong); background: #fff; outline: none; }
+
+    table.sheet tfoot td { background: #f1f5f9; font-weight: 700; font-size: 12px; padding: 9px 6px; border-top: 2px solid #cbd5e1; text-align: center; }
+    .col-count-ok { color: #059669; background: #d1fae5; padding: 2px 6px; border-radius: 6px; }
+    .col-count-warn { color: #b45309; background: #fef3c7; padding: 2px 6px; border-radius: 6px; }
+    .col-count-zero { color: #94a3b8; }
+
+    /* Courts */
+    .courts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .court-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); }
+    .court-head { background: #065f46; color: #fff; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; }
+    .court-timer { font-size: 14px; font-weight: 800; background: rgba(0,0,0,0.22); padding: 3px 9px; border-radius: 99px; }
+    .court-surface { background: linear-gradient(180deg, #10b981 0%, #059669 100%); padding: 14px; }
+    .court-lines { border: 2px solid rgba(255,255,255,0.75); border-radius: 8px; padding: 10px; display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
+    .court-net { width: 2px; height: 100%; min-height: 106px; border-left: 2px dashed rgba(255,255,255,0.85); display: grid; place-items: center; }
+    .court-net span { background: #064e3b; color: #fff; font-size: 10px; font-weight: 800; padding: 3px 5px; border-radius: 99px; }
+    .team-col { display: flex; flex-direction: column; gap: 8px; }
+    .slot-box { background: rgba(255,255,255,0.95); border-radius: 8px; padding: 8px 9px; min-height: 46px; display: flex; align-items: center; justify-content: space-between; gap: 5px; cursor: pointer; border: 2px solid transparent; }
+    .slot-box.empty { background: rgba(255,255,255,0.18); border: 1.5px dashed rgba(255,255,255,0.65); color: #fff; justify-content: center; font-size: 12px; font-weight: 600; }
+    .slot-box.selected-slot { border-color: #facc15; box-shadow: 0 0 0 3px rgba(250,204,21,0.4); }
+    .court-foot { padding: 10px 13px; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; background: #fff; }
+
+    .queue-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+    .queue-chip { border: 1px solid var(--border); background: #fff; border-radius: 10px; padding: 7px 10px; display: flex; align-items: center; gap: 7px; cursor: pointer; }
+    .queue-chip.on-court { opacity: 0.42; pointer-events: none; background: #f1f5f9; }
+
+    /* Bill */
+    .bill-layout { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; }
+    .zalo-preview {
+      width: 100%; min-height: 340px; font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 13px; line-height: 1.55; padding: 13px;
+      border: 1px solid var(--border-strong); border-radius: 10px; background: #f8fafc; resize: vertical;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(2px);
+      display: none; align-items: center; justify-content: center; z-index: 100; padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; border-radius: 14px; width: 100%; max-width: 440px; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28); overflow: hidden; }
+    .modal-head { padding: 13px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 15px; }
+    .modal-body { padding: 15px 16px; display: flex; flex-direction: column; gap: 11px; }
+    .modal-foot { padding: 11px 16px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; background: #f8fafc; }
+    .qr-img-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
+    .qr-img-box img { max-width: 260px; width: 100%; height: auto; border-radius: 8px; }
+
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(80px);
+      background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 99px;
+      font-size: 13px; font-weight: 600; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      opacity: 0; transition: all 0.22s; z-index: 200; max-width: 92vw; text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    .hidden { display: none !important; }
+
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .bill-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .container { padding: 10px 8px 64px; }
+      .topbar { padding: 10px 10px; }
+      .nav-tabs { width: 100%; justify-content: space-between; }
+      .nav-tab { flex: 1; justify-content: center; padding: 7px 6px; font-size: 12.5px; }
+      .col-stt { width: 32px; min-width: 32px; }
+      .col-rank { left: 32px; min-width: 88px; }
+      .col-name { left: 120px; min-width: 134px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">🏸</div>
+        <div>
+          <h1>Badminton Host Pro</h1>
+          <p>
+            <span id="sessionSubtitle">20 người chơi</span>
+            <span class="sync-pill" id="syncPill" onclick="forceSaveNow()" title="Bấm để lưu ngay lên Google Sheet">☁️ Đang kết nối...</span>
+          </p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs">
+        <button class="nav-tab active" data-tab="sheet" onclick="switchTab('sheet')">📋 Bảng Set</button>
+        <button class="nav-tab" data-tab="courts" onclick="switchTab('courts')">🏟️ Xếp Sân <span class="nav-badge" id="navActiveCourts">2</span></button>
+        <button class="nav-tab" data-tab="bill" onclick="switchTab('bill')">💸 Bill & QR</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="btn btn-ghost-light btn-sm" onclick="openAddPlayerModal()">➕ Thêm</button>
+        <button class="btn btn-ghost-light btn-sm" onclick="fetchFromSheet(true)" title="Tải lại từ Google Sheet">🔄 Tải lại</button>
+        <a class="btn btn-ghost-light btn-sm hidden" id="btnOpenSheet" href="#" target="_blank" rel="noopener">📊 Sheet</a>
+        <button class="btn btn-ghost-light btn-sm" onclick="archiveAndResetSession()">📁 Chốt buổi</button>
+        <button class="btn btn-ghost-light btn-sm" onclick="openApiSettingsModal()" title="Cài đặt kết nối API & Mã PIN">⚙️</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- SUMMARY KPI BAR -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label"><span>Người chơi</span><span>👥</span></div>
+        <div class="kpi-value tabular" id="kpiPlayers">0</div>
+        <div class="kpi-sub" id="kpiPlayersSub">0 Nam • 0 Nữ</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label"><span>Tổng lượt Set</span><span>🏸</span></div>
+        <div class="kpi-value tabular" id="kpiSets">0</div>
+        <div class="kpi-sub" id="kpiSetsSub">≈ 0 trận</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label"><span>Đơn giá / Set</span><span>⚡</span></div>
+        <div class="kpi-value tabular green" id="kpiUnitPrice">0đ</div>
+        <div class="kpi-sub" id="kpiUnitSub">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label"><span>Tổng cần thu</span><span>💰</span></div>
+        <div class="kpi-value tabular" id="kpiTotalCollect">0đ</div>
+        <div class="kpi-sub" id="kpiCostCompare">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label"><span>Đã thanh toán</span><span>✅</span></div>
+        <div class="kpi-value tabular green" id="kpiPaidProgress">0 / 0</div>
+        <div class="kpi-sub" id="kpiPaidAmount">Đã thu: 0đ</div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 1: BẢNG SET & TIỀN ==================== -->
+    <div id="tab-sheet">
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">⚙️ Cấu hình tính tiền</div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span id="pricingBadgeSummary" style="font-size:12px; color:#065f46; font-weight:600; background:#ecfdf5; padding:4px 10px; border-radius:99px; border:1px solid #a7f3d0;"></span>
+            <button class="btn btn-sm" onclick="togglePricingBody()" id="btnTogglePricing">Mở cấu hình ▼</button>
+          </div>
+        </div>
+        <div class="card-body hidden" id="pricingBody">
+          <div class="pricing-modes">
+            <button class="mode-pill active" data-mode="per_set" onclick="setPricingMode('per_set')">
+              <strong>1. Đơn giá cố định / Set</strong>
+              <span>Số Set × Giá/Set (tách Nam / Nữ)</span>
+            </button>
+            <button class="mode-pill" data-mode="split_total" onclick="setPricingMode('split_total')">
+              <strong>2. Chia Tổng Sân + Cầu theo Set</strong>
+              <span>Ai đánh bao nhiêu set trả bấy nhiêu phần</span>
+            </button>
+            <button class="mode-pill" data-mode="split_hybrid" onclick="setPricingMode('split_hybrid')">
+              <strong>3. Sân chia đều + Cầu theo Set</strong>
+              <span>Sân chia đầu người, cầu tính theo số Set</span>
+            </button>
+          </div>
+
+          <div id="pricingInputs_per_set" class="form-grid">
+            <div class="field"><label>Giá 1 Set — Nam (VNĐ)</label><input type="number" class="input tabular" id="cfgPriceMale" step="1000" oninput="updateConfig()" /></div>
+            <div class="field"><label>Giá 1 Set — Nữ (VNĐ)</label><input type="number" class="input tabular" id="cfgPriceFemale" step="1000" oninput="updateConfig()" /></div>
+            <div class="field"><label>Phụ phí cố định / người</label><input type="number" class="input tabular" id="cfgFixedFee" step="5000" oninput="updateConfig()" /></div>
+            <div class="field"><label>Chi phí thực Sân+Cầu (đối soát)</label><input type="number" class="input tabular" id="cfgActualCostRef" step="10000" oninput="updateConfig()" /></div>
+          </div>
+
+          <div id="pricingInputs_split" class="form-grid hidden">
+            <div class="field"><label>Tổng tiền sân (VNĐ)</label><input type="number" class="input tabular" id="cfgCourtCost" step="10000" oninput="updateConfig()" /></div>
+            <div class="field"><label>Số trái cầu</label><input type="number" class="input tabular" id="cfgShuttleQty" step="1" oninput="updateConfig()" /></div>
+            <div class="field"><label>Giá 1 trái cầu (VNĐ)</label><input type="number" class="input tabular" id="cfgShuttlePrice" step="1000" oninput="updateConfig()" /></div>
+            <div class="field"><label>Phụ phí chung (nước...)</label><input type="number" class="input tabular" id="cfgOtherCost" step="5000" oninput="updateConfig()" /></div>
+            <div class="field"><label>Ưu đãi cho Nữ (%)</label><input type="number" class="input tabular" id="cfgFemaleDiscount" min="0" max="50" step="5" oninput="updateConfig()" /></div>
+            <div class="field">
+              <label>Làm tròn tiền</label>
+              <select class="select" id="cfgRounding" onchange="updateConfig()">
+                <option value="1000">Làm tròn lên 1.000đ</option>
+                <option value="5000">Làm tròn lên 5.000đ</option>
+                <option value="1">Không làm tròn</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <div class="search-box">
+              <input type="text" class="input" id="searchInput" placeholder="Tìm tên..." oninput="renderTable()" />
+            </div>
+            <select class="select" id="filterRank" style="width:auto;" onchange="renderTable()">
+              <option value="ALL">Mọi Rank</option>
+              <option value="K">Khá (K)</option>
+              <option value="TB+">TB+</option>
+              <option value="TB">TB</option>
+              <option value="TBY, TB-">TBY, TB-</option>
+              <option value="TBY-, Y++">TBY-, Y++</option>
+              <option value="Y+">Y+</option>
+              <option value="Y">Y</option>
+            </select>
+            <select class="select" id="filterTime" style="width:auto;" onchange="renderTable()">
+              <option value="ALL">Mọi giờ</option>
+              <option value="19:00">19:00</option>
+              <option value="19:30">19:30</option>
+              <option value="20:00">20:00</option>
+              <option value="20:30">20:30</option>
+              <option value="21:00">21:00</option>
+            </select>
+            <select class="select" id="filterStatus" style="width:auto;" onchange="renderTable()">
+              <option value="ALL">Tất cả</option>
+              <option value="UNPAID">Chưa đóng</option>
+              <option value="PAID">Đã đóng</option>
+              <option value="M">Nam</option>
+              <option value="F">Nữ</option>
+            </select>
+          </div>
+
+          <div class="toolbar-group">
+            <button class="sort-chip active" data-sort="default" onclick="setSort('default')">STT</button>
+            <button class="sort-chip" data-sort="rank" onclick="setSort('rank')">🏆 Rank <span id="sortArrow_rank"></span></button>
+            <button class="sort-chip" data-sort="time" onclick="setSort('time')">🕒 Giờ <span id="sortArrow_time"></span></button>
+            <button class="sort-chip" data-sort="sets" onclick="setSort('sets')">🏸 Set <span id="sortArrow_sets"></span></button>
+            <button class="sort-chip" data-sort="unpaid" onclick="setSort('unpaid')">💸 Chưa đóng</button>
+            <button class="btn btn-sm" onclick="addSetColumn()">➕ Set</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="sheet">
+            <thead id="sheetHead"></thead>
+            <tbody id="sheetBody"></tbody>
+            <tfoot id="sheetFoot"></tfoot>
+          </table>
+        </div>
+
+        <div style="padding:10px 14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; background:#fafdfb; border-top:1px solid var(--border); font-size:12px; color:var(--text-muted);">
+          <div>💡 Bấm <strong>số tiền</strong> để thêm phụ thu/trừ cọc • Bấm <strong>QR</strong> để hiện mã VietQR quét nhanh.</div>
+          <button class="btn btn-xs" onclick="forceSaveNow()">💾 Lưu Sheet ngay</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== TAB 2: XẾP SÂN ==================== -->
+    <div id="tab-courts" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🏟️ Điều phối Sân trực tiếp</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <select class="select" id="currentCourtTime" style="width:auto; padding:5px 8px;" onchange="renderCourts()">
+              <option value="19:00">Giờ sân: 19:00</option>
+              <option value="19:30">Giờ sân: 19:30</option>
+              <option value="20:00" selected>Giờ sân: 20:00</option>
+              <option value="21:00">Giờ sân: 21:00</option>
+            </select>
+            <button class="btn btn-sm btn-primary" onclick="addCourt()">➕ Thêm sân</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="courts-grid" id="courtsContainer"></div>
+          <div style="border-top:1px solid var(--border); padding-top:14px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+              <strong style="font-size:14px;">⏳ Hàng chờ vào sân</strong>
+              <div style="display:flex; gap:6px;">
+                <button class="sort-chip active" id="qSortSets" onclick="setQueueSort('sets')">Ít Set nhất</button>
+                <button class="sort-chip" id="qSortRank" onclick="setQueueSort('rank')">Theo Rank</button>
+                <button class="sort-chip" id="qSortTime" onclick="setQueueSort('time')">Theo Giờ</button>
+              </div>
+            </div>
+            <div class="queue-grid" id="waitingQueue"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📜 Lịch sử trận đấu</div>
+          <span class="kpi-sub" id="matchHistoryCount">0 trận</span>
+        </div>
+        <div class="card-body" id="matchHistoryList"></div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 3: BILL & VIETQR ==================== -->
+    <div id="tab-bill" class="hidden">
+      <div class="bill-layout">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">💬 Chốt tiền Zalo & Tài khoản VietQR</div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-sm btn-primary" onclick="copyZaloBill()">📋 Copy Zalo</button>
+              <button class="btn btn-sm" onclick="exportCSV()">📥 CSV</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="form-grid" style="margin-bottom:12px;">
+              <div class="field"><label>Tên buổi / Sân</label><input type="text" class="input" id="billSessionName" oninput="updateBillInfo()" /></div>
+              <div class="field">
+                <label>Ngân hàng (VietQR)</label>
+                <select class="select" id="billBankCode" onchange="updateBillInfo()">
+                  <option value="MB">MB Bank</option>
+                  <option value="VCB">Vietcombank</option>
+                  <option value="TCB">Techcombank</option>
+                  <option value="ACB">ACB</option>
+                  <option value="BIDV">BIDV</option>
+                  <option value="ICB">VietinBank</option>
+                  <option value="VPB">VPBank</option>
+                  <option value="TPB">TPBank</option>
+                  <option value="STB">Sacombank</option>
+                  <option value="VIB">VIB</option>
+                  <option value="SHB">SHB</option>
+                  <option value="HDB">HDBank</option>
+                  <option value="OCB">OCB</option>
+                  <option value="MSB">MSB</option>
+                  <option value="CAKE">CAKE</option>
+                  <option value="TIMO">Timo</option>
+                </select>
+              </div>
+              <div class="field"><label>Số tài khoản</label><input type="text" class="input tabular" id="billAccountNo" oninput="updateBillInfo()" /></div>
+              <div class="field"><label>Tên chủ TK</label><input type="text" class="input" id="billAccountOwner" oninput="updateBillInfo()" /></div>
+            </div>
+            <textarea class="zalo-preview" id="zaloPreview" readonly></textarea>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">📊 Đối soát Thu – Chi & QR nhanh</div></div>
+          <div class="card-body" id="reconcileBox"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ADD PLAYER MODAL -->
+  <div class="modal-backdrop" id="addPlayerModal">
+    <div class="modal">
+      <div class="modal-head"><span>➕ Thêm người chơi</span><button class="btn btn-xs" onclick="closeModal('addPlayerModal')">✕</button></div>
+      <div class="modal-body">
+        <div class="field"><label>Tên người chơi</label><input type="text" class="input" id="newPlayerName" placeholder="VD: Minh, Lan..." /></div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Rank</label>
+            <select class="select" id="newPlayerRank">
+              <option value="K">Khá (K)</option><option value="TB+">TB+</option><option value="TB" selected>TB</option>
+              <option value="TBY, TB-">TBY, TB-</option><option value="TBY-, Y++">TBY-, Y++</option><option value="Y+">Y+</option><option value="Y">Y</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Giới tính</label>
+            <select class="select" id="newPlayerGender"><option value="M">Nam</option><option value="F">Nữ</option></select>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Giờ chơi</label>
+            <select class="select" id="newPlayerTime">
+              <option value="19:00">19:00</option><option value="19:30">19:30</option><option value="20:00">20:00</option><option value="20:30">20:30</option><option value="21:00">21:00</option>
+            </select>
+          </div>
+          <div class="field"><label>Ghi chú</label><input type="text" class="input" id="newPlayerNote" placeholder="VD: 20h..." /></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeModal('addPlayerModal')">Hủy</button>
+        <button class="btn btn-primary" onclick="confirmAddPlayer()">Thêm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXTRA FEE MODAL -->
+  <div class="modal-backdrop" id="extraFeeModal">
+    <div class="modal">
+      <div class="modal-head"><span id="extraFeeTitle">Điều chỉnh tiền riêng</span><button class="btn btn-xs" onclick="closeModal('extraFeeModal')">✕</button></div>
+      <div class="modal-body">
+        <div class="field"><label>Số tiền điều chỉnh (VNĐ)</label><input type="number" class="input tabular" id="extraFeeInput" step="5000" value="0" /></div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-xs" onclick="adjustExtra(10000)">+10k Nước</button>
+          <button class="btn btn-xs" onclick="adjustExtra(20000)">+20k</button>
+          <button class="btn btn-xs" onclick="adjustExtra(-10000)">-10k</button>
+          <button class="btn btn-xs" onclick="adjustExtra(-20000)">-20k</button>
+          <button class="btn btn-xs btn-danger-soft" onclick="document.getElementById('extraFeeInput').value=0">Về 0</button>
+        </div>
+        <div class="field"><label>Ghi chú</label><input type="text" class="input" id="extraFeeNote" placeholder="VD: 1 Revive, đã cọc 20k..." /></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeModal('extraFeeModal')">Đóng</button>
+        <button class="btn btn-primary" onclick="saveExtraFee()">Lưu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIETQR MODAL -->
+  <div class="modal-backdrop" id="qrModal">
+    <div class="modal">
+      <div class="modal-head"><span id="qrModalTitle">📱 Mã VietQR</span><button class="btn btn-xs" onclick="closeModal('qrModal')">✕</button></div>
+      <div class="modal-body">
+        <div class="qr-img-box">
+          <img id="qrImage" src="" alt="VietQR" />
+          <div id="qrSummaryText" style="margin-top:8px; font-weight:700; font-size:14px; color:#065f46;"></div>
+          <div id="qrSubText" style="font-size:12px; color:var(--text-muted); margin-top:2px;"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeModal('qrModal')">Đóng</button>
+        <button class="btn btn-primary" id="btnQrMarkDone" onclick="markQrPlayerDone()">✅ Xác nhận đã CK (Done)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- API SETTINGS MODAL -->
+  <div class="modal-backdrop" id="apiSettingsModal">
+    <div class="modal">
+      <div class="modal-head"><span>⚙️ Kết nối Google Sheet API</span><button class="btn btn-xs" onclick="closeModal('apiSettingsModal')">✕</button></div>
+      <div class="modal-body">
+        <div class="field">
+          <label>Google Apps Script Web App URL (.../exec)</label>
+          <input type="url" class="input" id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <div class="field">
+          <label>Mã PIN Host (chỉ nhập nếu bạn có cài HOST_PIN trong Code.gs)</label>
+          <input type="password" class="input" id="apiPinInput" placeholder="Để trống nếu không đặt PIN" />
+        </div>
+        <div style="font-size:12px; color:var(--text-muted);">
+          Dữ liệu được lưu vào Google Sheet qua API này. Mọi thay đổi được cache cục bộ ngay lập tức để điện thoại không bị lag.
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeModal('apiSettingsModal')">Đóng</button>
+        <button class="btn btn-primary" onclick="saveApiSettings()">Lưu & Đồng bộ lại</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // CẤU HÌNH API GOOGLE APPS SCRIPT (ĐÃ GẮN SẴN LINK CỦA BẠN)
+    // =========================================================================
+    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzVj0vVC0FVeMarjbHAaLEqcgcQtq_p9gmkbQcbqSQghTX8DB9OxKMfqPYTSB7xcHhk/exec';
+    const CACHE_KEY = 'badminton_ghp_cache_v1';
+    const SETTINGS_KEY = 'badminton_ghp_settings_v1';
+
+    const RANKS = [
+      { id: 'K',          label: 'Khá (K)',   score: 7, cls: 'rank-K' },
+      { id: 'TB+',        label: 'TB+',       score: 6, cls: 'rank-TBp' },
+      { id: 'TB',         label: 'TB',        score: 5, cls: 'rank-TB' },
+      { id: 'TBY, TB-',   label: 'TBY, TB-',  score: 4, cls: 'rank-TBY_TBm' },
+      { id: 'TBY-, Y++',  label: 'TBY-, Y++', score: 3, cls: 'rank-TBYm_Ypp' },
+      { id: 'Y+',         label: 'Y+',        score: 2, cls: 'rank-Yp' },
+      { id: 'Y',          label: 'Y',         score: 1, cls: 'rank-Y' },
+    ];
+    const TIME_SLOTS = ['19:00', '19:30', '20:00', '20:30', '21:00'];
+
+    const DEFAULT_PLAYERS = [
+      { id: 1,  name: 'Toán',             rank: 'TB',        gender: 'M', playTime: '19:00', note: '',    sets: {}, extra: 0, done: false },
+      { id: 2,  name: 'Hải',              rank: 'TB',        gender: 'M', playTime: '19:00', note: '',    sets: {}, extra: 0, done: false },
+      { id: 3,  name: 'Việt',             rank: 'TB',        gender: 'M', playTime: '19:00', note: '',    sets: {}, extra: 0, done: false },
+      { id: 4,  name: 'Phúc Q7',          rank: 'TB',        gender: 'M', playTime: '19:00', note: '',    sets: {}, extra: 0, done: false },
+      { id: 5,  name: 'Phát',             rank: 'TBY, TB-',  gender: 'M', playTime: '19:00', note: '',    sets: {}, extra: 0, done: false },
+      { id: 6,  name: 'Thiện',            rank: 'TB',        gender: 'M', playTime: '19:00', note: '',    sets: {}, extra: 0, done: false },
+      { id: 7,  name: 'Q Việt',           rank: 'TBY, TB-',  gender: 'M', playTime: '19:00', note: '',    sets: {}, extra: 0, done: false },
+      { id: 8,  name: 'Trường',           rank: 'TBY, TB-',  gender: 'M', playTime: '19:00', note: '',    sets: {}, extra: 0, done: false },
+      { id: 9,  name: 'Bạn Trường',       rank: 'TBY, TB-',  gender: 'M', playTime: '19:00', note: '',    sets: {}, extra: 0, done: false },
+      { id: 10, name: 'Tài',              rank: 'TBY, TB-',  gender: 'M', playTime: '20:00', note: '20h', sets: {}, extra: 0, done: false },
+      { id: 11, name: 'Kiệt',             rank: 'TB',        gender: 'M', playTime: '19:00', note: '',    sets: {}, extra: 0, done: false },
+      { id: 12, name: 'Phi (Bạn Vy)',     rank: 'TBY, TB-',  gender: 'M', playTime: '20:00', note: '20h', sets: {}, extra: 0, done: false },
+      { id: 13, name: 'Thư',              rank: 'TBY-, Y++', gender: 'F', playTime: '19:00', note: '',    sets: {}, extra: 0, done: false },
+      { id: 14, name: 'Vy',               rank: 'TBY-, Y++', gender: 'F', playTime: '19:00', note: '',    sets: {}, extra: 0, done: false },
+      { id: 15, name: 'Tiên (Bạn Việt)',  rank: 'TBY-, Y++', gender: 'F', playTime: '19:00', note: '',    sets: {}, extra: 0, done: false },
+      { id: 16, name: 'Bình',             rank: 'TBY-, Y++', gender: 'F', playTime: '19:00', note: '',    sets: {}, extra: 0, done: false },
+      { id: 17, name: 'Phát (2)',         rank: 'TB',        gender: 'M', playTime: '19:00', note: '',    sets: {}, extra: 0, done: false },
+      { id: 18, name: 'Thắng (bạn Bình)', rank: 'TB',        gender: 'M', playTime: '19:00', note: '',    sets: {}, extra: 0, done: false },
+      { id: 19, name: 'Định',             rank: 'TBY, TB-',  gender: 'M', playTime: '20:00', note: '20h', sets: {}, extra: 0, done: false },
+      { id: 20, name: 'Nguyên',           rank: 'TB',        gender: 'M', playTime: '19:00', note: '',    sets: {}, extra: 0, done: false }
+    ];
+
+    let apiSettings = { apiUrl: DEFAULT_API_URL, pin: '' };
+
+    let state = {
+      players: JSON.parse(JSON.stringify(DEFAULT_PLAYERS)),
+      numSets: 9,
+      nextId: 21,
+      sortBy: 'default',
+      sortDir: 'desc',
+      queueSort: 'sets',
+      spreadsheetUrl: '',
+      config: {
+        mode: 'per_set', priceMale: 15000, priceFemale: 12000, fixedFee: 0,
+        actualCostRef: 950000, courtCost: 480000, shuttleQty: 22, shuttlePrice: 23000,
+        otherCost: 40000, femaleDiscount: 10, rounding: 1000
+      },
+      billInfo: {
+        sessionName: 'Kèo Cầu Lông Tối Nay (19h - 22h)',
+        bankCode: 'MB', accountNo: '0909123456', accountOwner: 'NGUYEN VAN HOST'
+      },
+      courts: [
+        { id: 1, name: 'Sân 1', slots: [null, null, null, null], startedAt: null, elapsedSec: 0, running: false },
+        { id: 2, name: 'Sân 2', slots: [null, null, null, null], startedAt: null, elapsedSec: 0, running: false }
+      ],
+      matchHistory: []
+    };
+
+    let selectedSlot = null;
+    let editingExtraPlayerId = null;
+    let currentQrPlayerId = null;
+    let saveDebounceTimer = null;
+    let isSaving = false;
+    let pendingResave = false;
+
+    // =========================================================================
+    // API SYNC ENGINE (FETCH + STALE-WHILE-REVALIDATE CACHE)
+    // =========================================================================
+    function setSyncStatus(type, text) {
+      const el = document.getElementById('syncPill');
+      el.className = 'sync-pill' + (type ? ' ' + type : '');
+      el.textContent = text;
+    }
+
+    function loadLocalCache() {
+      try {
+        const s = localStorage.getItem(SETTINGS_KEY);
+        if (s) apiSettings = { ...apiSettings, ...JSON.parse(s) };
+        const c = localStorage.getItem(CACHE_KEY);
+        if (c) {
+          const parsed = JSON.parse(c);
+          state = {
+            ...state, ...parsed,
+            config: { ...state.config, ...(parsed.config || {}) },
+            billInfo: { ...state.billInfo, ...(parsed.billInfo || {}) }
+          };
+        }
+      } catch (e) {}
+    }
+
+    function saveLocalCache() {
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function buildPayload() {
+      const pricing = calculatePricing();
+      return {
+        players: state.players.map(p => ({ ...p, cost: pricing.costs[p.id] || 0 })),
+        numSets: state.numSets,
+        config: state.config,
+        billInfo: state.billInfo,
+        courts: state.courts,
+        matchHistory: state.matchHistory
+      };
+    }
+
+    function applyServerData(data) {
+      if (!data) return;
+      if (Array.isArray(data.players)) state.players = data.players;
+      state.numSets = data.numSets || 9;
+      state.nextId = data.nextId || (state.players.length + 1);
+      if (data.config) state.config = { ...state.config, ...data.config };
+      if (data.billInfo) state.billInfo = { ...state.billInfo, ...data.billInfo };
+      if (Array.isArray(data.courts) && data.courts.length) state.courts = data.courts;
+      if (Array.isArray(data.matchHistory)) state.matchHistory = data.matchHistory;
+      if (data.spreadsheetUrl) {
+        state.spreadsheetUrl = data.spreadsheetUrl;
+        const a = document.getElementById('btnOpenSheet');
+        a.href = data.spreadsheetUrl;
+        a.classList.remove('hidden');
+      }
+      saveLocalCache();
+    }
+
+    async function fetchFromSheet(showNotice) {
+      const url = (apiSettings.apiUrl || '').trim();
+      if (!url) {
+        setSyncStatus('', '💻 Offline Mode');
+        return;
+      }
+      setSyncStatus('saving', '🔄 Đang đồng bộ...');
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(url + sep + 'action=get&t=' + Date.now(), {
+          method: 'GET',
+          redirect: 'follow'
+        });
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (parseErr) {
+          throw new Error('API chưa cập nhật Code.gs mới (không trả về JSON). Hãy dán Code.gs bản GitHub Pages & Deploy New version!');
+        }
+        if (data.ok === false) throw new Error(data.error || 'Lỗi từ Google Sheet');
+        applyServerData(data);
+        syncConfigInputs();
+        syncBillInputs();
+        renderAll();
+        setSyncStatus('', '☁️ Đã đồng bộ Sheet');
+        if (showNotice) showToast('Đã tải dữ liệu mới nhất từ Google Sheet!');
+      } catch (err) {
+        console.error('Fetch error:', err);
+        setSyncStatus('error', '⚠️ Chưa kết nối Sheet');
+        if (showNotice) showToast(err.message || 'Không kết nối được Google Sheet');
+      }
+    }
+
+    function scheduleSave() {
+      saveLocalCache();
+      if (!(apiSettings.apiUrl || '').trim()) {
+        setSyncStatus('', '💻 Đã lưu máy');
+        return;
+      }
+      setSyncStatus('saving', '⏳ Đang lưu...');
+      clearTimeout(saveDebounceTimer);
+      saveDebounceTimer = setTimeout(() => { forceSaveNow(); }, 900);
+    }
+
+    async function forceSaveNow() {
+      clearTimeout(saveDebounceTimer);
+      saveLocalCache();
+      const url = (apiSettings.apiUrl || '').trim();
+      if (!url) {
+        showToast('Đã lưu trên máy (chưa gắn link API Sheet)');
+        return;
+      }
+      if (isSaving) {
+        pendingResave = true;
+        return;
+      }
+      isSaving = true;
+      setSyncStatus('saving', '⏳ Đang lưu Sheet...');
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'save',
+            pin: apiSettings.pin || '',
+            payload: buildPayload()
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          if (data.code === 'INVALID_PIN') openApiSettingsModal();
+          throw new Error(data.error || 'Lưu thất bại');
+        }
+        setSyncStatus('', `☁️ Đã lưu (${data.savedAt})`);
+      } catch (err) {
+        console.error('Save error:', err);
+        setSyncStatus('error', '⚠️ Lỗi lưu — Bấm thử lại');
+        showToast(err.message || 'Lỗi khi lưu lên Google Sheet');
+      } finally {
+        isSaving = false;
+        if (pendingResave) {
+          pendingResave = false;
+          forceSaveNow();
+        }
+      }
+    }
+
+    async function archiveAndResetSession() {
+      const ok = confirm('Chốt sổ buổi hôm nay?\n• Tự động sao lưu bảng hiện tại thành tab lịch sử (LS_YYYY-MM-DD) trong Google Sheet.\n• Xóa dấu tick Set & Done để bắt đầu buổi mới (giữ nguyên danh sách thành viên & Rank).');
+      if (!ok) return;
+
+      const url = (apiSettings.apiUrl || '').trim();
+      if (!url) {
+        state.players.forEach(p => { p.sets = {}; p.extra = 0; p.done = false; });
+        state.courts.forEach(c => { c.slots = [null, null, null, null]; c.elapsedSec = 0; c.running = false; });
+        state.matchHistory = [];
+        saveLocalCache();
+        renderAll();
+        showToast('Đã tạo buổi mới!');
+        return;
+      }
+
+      setSyncStatus('saving', '📁 Đang chốt sổ...');
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'archive',
+            pin: apiSettings.pin || '',
+            payload: buildPayload()
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          if (data.code === 'INVALID_PIN') openApiSettingsModal();
+          throw new Error(data.error || 'Chốt sổ thất bại');
+        }
+        state.players = data.players || state.players;
+        state.courts = data.courts || state.courts;
+        state.matchHistory = [];
+        saveLocalCache();
+        renderAll();
+        setSyncStatus('', '☁️ Đã chốt buổi mới');
+        showToast(`Đã lưu lịch sử vào tab "${data.archivedSheetName}"!`);
+      } catch (err) {
+        setSyncStatus('error', '⚠️ Lỗi chốt sổ');
+        showToast(err.message || 'Lỗi chốt sổ');
+      }
+    }
+
+    function openApiSettingsModal() {
+      document.getElementById('apiUrlInput').value = apiSettings.apiUrl || '';
+      document.getElementById('apiPinInput').value = apiSettings.pin || '';
+      document.getElementById('apiSettingsModal').classList.add('open');
+    }
+
+    function saveApiSettings() {
+      apiSettings.apiUrl = document.getElementById('apiUrlInput').value.trim();
+      apiSettings.pin = document.getElementById('apiPinInput').value.trim();
+      try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(apiSettings)); } catch (e) {}
+      closeModal('apiSettingsModal');
+      fetchFromSheet(true);
+    }
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function getRankObj(rankId) { return RANKS.find(r => r.id === rankId) || RANKS[2]; }
+    function countPlayerSets(p) {
+      let c = 0;
+      for (let i = 1; i <= state.numSets; i++) if (p.sets && p.sets[i]) c++;
+      return c;
+    }
+    function timeToMinutes(t) {
+      if (!t) return 9999;
+      const parts = String(t).split(':');
+      return parseInt(parts[0], 10) * 60 + parseInt(parts[1] || '0', 10);
+    }
+    function formatVND(num) { return Math.round(num || 0).toLocaleString('vi-VN') + 'đ'; }
+    function roundUp(val, step) { return (!step || step <= 1) ? Math.round(val) : Math.ceil(val / step) * step; }
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+    }
+    function removeVietnameseTones(str) {
+      return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^a-zA-Z0-9\s]/g, '').trim();
+    }
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    // =========================================================================
+    // PRICING ENGINE
+    // =========================================================================
+    function calculatePricing() {
+      const cfg = state.config;
+      const costs = {};
+      let totalSets = 0, activePlayers = 0, totalWeightedSets = 0;
+
+      state.players.forEach(p => {
+        const s = countPlayerSets(p);
+        totalSets += s;
+        if (s > 0) activePlayers++;
+        const w = (p.gender === 'F') ? (1 - (cfg.femaleDiscount || 0) / 100) : 1;
+        totalWeightedSets += s * w;
+      });
+
+      const shuttleTotal = (cfg.shuttleQty || 0) * (cfg.shuttlePrice || 0);
+      const sessionActualCost = (cfg.mode === 'per_set')
+        ? (cfg.actualCostRef || 0)
+        : (cfg.courtCost || 0) + shuttleTotal + (cfg.otherCost || 0);
+
+      let unitSetPrice = 0;
+      if (cfg.mode === 'per_set') {
+        unitSetPrice = cfg.priceMale || 0;
+        state.players.forEach(p => {
+          const s = countPlayerSets(p);
+          const rate = (p.gender === 'F') ? (cfg.priceFemale || 0) : (cfg.priceMale || 0);
+          const base = s > 0 ? (s * rate + (cfg.fixedFee || 0)) : 0;
+          costs[p.id] = Math.max(0, base + (p.extra || 0));
+        });
+      } else if (cfg.mode === 'split_total') {
+        unitSetPrice = totalWeightedSets > 0 ? (sessionActualCost / totalWeightedSets) : 0;
+        state.players.forEach(p => {
+          const s = countPlayerSets(p);
+          const w = (p.gender === 'F') ? (1 - (cfg.femaleDiscount || 0) / 100) : 1;
+          const raw = s > 0 ? (s * w * unitSetPrice) : 0;
+          costs[p.id] = Math.max(0, (raw > 0 ? roundUp(raw, cfg.rounding || 1000) : 0) + (p.extra || 0));
+        });
+      } else {
+        const fixedPool = (cfg.courtCost || 0) + (cfg.otherCost || 0);
+        const perPlayerCourt = activePlayers > 0 ? (fixedPool / activePlayers) : 0;
+        unitSetPrice = totalWeightedSets > 0 ? (shuttleTotal / totalWeightedSets) : 0;
+        state.players.forEach(p => {
+          const s = countPlayerSets(p);
+          const w = (p.gender === 'F') ? (1 - (cfg.femaleDiscount || 0) / 100) : 1;
+          const raw = s > 0 ? (perPlayerCourt * w + s * w * unitSetPrice) : 0;
+          costs[p.id] = Math.max(0, (raw > 0 ? roundUp(raw, cfg.rounding || 1000) : 0) + (p.extra || 0));
+        });
+      }
+
+      let totalCollect = 0, totalPaid = 0, paidCount = 0;
+      state.players.forEach(p => {
+        const c = costs[p.id] || 0;
+        totalCollect += c;
+        if (p.done) { paidCount++; totalPaid += c; }
+      });
+
+      return { costs, totalSets, activePlayers, unitSetPrice, sessionActualCost, shuttleTotal, totalCollect, totalPaid, paidCount };
+    }
+
+    // =========================================================================
+    // TABS & CONFIG
+    // =========================================================================
+    function switchTab(tabName) {
+      ['sheet', 'courts', 'bill'].forEach(t => document.getElementById('tab-' + t).classList.toggle('hidden', t !== tabName));
+      document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabName));
+      if (tabName === 'courts') renderCourts();
+      if (tabName === 'bill') renderBill();
+    }
+
+    function togglePricingBody() {
+      const hidden = document.getElementById('pricingBody').classList.toggle('hidden');
+      document.getElementById('btnTogglePricing').textContent = hidden ? 'Mở cấu hình ▼' : 'Thu gọn ▲';
+    }
+
+    function setPricingMode(mode) {
+      state.config.mode = mode;
+      syncConfigInputs();
+      scheduleSave();
+      renderAll();
+    }
+
+    function syncConfigInputs() {
+      const cfg = state.config;
+      document.querySelectorAll('.mode-pill').forEach(el => el.classList.toggle('active', el.dataset.mode === cfg.mode));
+      document.getElementById('pricingInputs_per_set').classList.toggle('hidden', cfg.mode !== 'per_set');
+      document.getElementById('pricingInputs_split').classList.toggle('hidden', cfg.mode === 'per_set');
+
+      document.getElementById('cfgPriceMale').value = cfg.priceMale;
+      document.getElementById('cfgPriceFemale').value = cfg.priceFemale;
+      document.getElementById('cfgFixedFee').value = cfg.fixedFee;
+      document.getElementById('cfgActualCostRef').value = cfg.actualCostRef;
+      document.getElementById('cfgCourtCost').value = cfg.courtCost;
+      document.getElementById('cfgShuttleQty').value = cfg.shuttleQty;
+      document.getElementById('cfgShuttlePrice').value = cfg.shuttlePrice;
+      document.getElementById('cfgOtherCost').value = cfg.otherCost;
+      document.getElementById('cfgFemaleDiscount').value = cfg.femaleDiscount;
+      document.getElementById('cfgRounding').value = cfg.rounding;
+    }
+
+    function syncBillInputs() {
+      const b = state.billInfo;
+      document.getElementById('billSessionName').value = b.sessionName || '';
+      document.getElementById('billBankCode').value = b.bankCode || 'MB';
+      document.getElementById('billAccountNo').value = b.accountNo || '';
+      document.getElementById('billAccountOwner').value = b.accountOwner || '';
+    }
+
+    function updateConfig() {
+      const cfg = state.config;
+      cfg.priceMale = Number(document.getElementById('cfgPriceMale').value) || 0;
+      cfg.priceFemale = Number(document.getElementById('cfgPriceFemale').value) || 0;
+      cfg.fixedFee = Number(document.getElementById('cfgFixedFee').value) || 0;
+      cfg.actualCostRef = Number(document.getElementById('cfgActualCostRef').value) || 0;
+      cfg.courtCost = Number(document.getElementById('cfgCourtCost').value) || 0;
+      cfg.shuttleQty = Number(document.getElementById('cfgShuttleQty').value) || 0;
+      cfg.shuttlePrice = Number(document.getElementById('cfgShuttlePrice').value) || 0;
+      cfg.otherCost = Number(document.getElementById('cfgOtherCost').value) || 0;
+      cfg.femaleDiscount = Number(document.getElementById('cfgFemaleDiscount').value) || 0;
+      cfg.rounding = Number(document.getElementById('cfgRounding').value) || 1000;
+      scheduleSave();
+      renderAll();
+    }
+
+    function updateBillInfo() {
+      state.billInfo.sessionName = document.getElementById('billSessionName').value;
+      state.billInfo.bankCode = document.getElementById('billBankCode').value;
+      state.billInfo.accountNo = document.getElementById('billAccountNo').value.trim();
+      state.billInfo.accountOwner = document.getElementById('billAccountOwner').value.trim();
+      scheduleSave();
+      renderBill();
+    }
+
+    // =========================================================================
+    // SORT & RENDER TABLE
+    // =========================================================================
+    function setSort(field) {
+      if (state.sortBy === field && field !== 'default' && field !== 'unpaid') {
+        state.sortDir = state.sortDir === 'desc' ? 'asc' : 'desc';
+      } else {
+        state.sortBy = field;
+        state.sortDir = (field === 'rank') ? 'desc' : 'asc';
+      }
+      renderTable();
+    }
+
+    function getFilteredAndSortedPlayers() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const fRank = document.getElementById('filterRank').value;
+      const fTime = document.getElementById('filterTime').value;
+      const fStatus = document.getElementById('filterStatus').value;
+
+      let list = state.players.filter(p => {
+        if (q && !p.name.toLowerCase().includes(q) && !(p.note || '').toLowerCase().includes(q)) return false;
+        if (fRank !== 'ALL' && p.rank !== fRank) return false;
+        if (fTime !== 'ALL' && p.playTime !== fTime) return false;
+        if (fStatus === 'UNPAID' && p.done) return false;
+        if (fStatus === 'PAID' && !p.done) return false;
+        if (fStatus === 'M' && p.gender !== 'M') return false;
+        if (fStatus === 'F' && p.gender !== 'F') return false;
+        return true;
+      });
+
+      const dir = state.sortDir === 'asc' ? 1 : -1;
+      list.sort((a, b) => {
+        if (state.sortBy === 'rank') return ((getRankObj(a.rank).score - getRankObj(b.rank).score) * dir) || (a.id - b.id);
+        if (state.sortBy === 'time') return ((timeToMinutes(a.playTime) - timeToMinutes(b.playTime)) * dir) || (a.id - b.id);
+        if (state.sortBy === 'sets') return ((countPlayerSets(a) - countPlayerSets(b)) * dir) || (a.id - b.id);
+        if (state.sortBy === 'unpaid') return (a.done !== b.done) ? (a.done ? 1 : -1) : (countPlayerSets(b) - countPlayerSets(a));
+        return a.id - b.id;
+      });
+      return list;
+    }
+
+    function getPlayerCourtName(playerId) {
+      for (const c of state.courts) if (c.slots.includes(playerId)) return c.name;
+      return null;
+    }
+
+    function renderKPIs(pricing) {
+      const males = state.players.filter(p => p.gender === 'M').length;
+      const females = state.players.filter(p => p.gender === 'F').length;
+      document.getElementById('kpiPlayers').textContent = state.players.length;
+      document.getElementById('kpiPlayersSub').textContent = `${males} Nam • ${females} Nữ`;
+      document.getElementById('sessionSubtitle').textContent = `${state.players.length} người chơi`;
+
+      document.getElementById('kpiSets').textContent = pricing.totalSets;
+      document.getElementById('kpiSetsSub').textContent = `≈ ${(pricing.totalSets / 4).toFixed(1).replace('.0', '')} trận`;
+
+      const modeNames = { per_set: 'Đơn giá / Set', split_total: 'Chia tổng theo Set', split_hybrid: 'Sân đều + Cầu Set' };
+      document.getElementById('kpiUnitPrice').textContent = pricing.unitSetPrice > 0 ? formatVND(pricing.unitSetPrice) : '0đ';
+      document.getElementById('kpiUnitSub').textContent = state.config.mode === 'per_set'
+        ? `Nam ${formatVND(state.config.priceMale)} • Nữ ${formatVND(state.config.priceFemale)}`
+        : modeNames[state.config.mode];
+
+      document.getElementById('pricingBadgeSummary').textContent = state.config.mode === 'per_set'
+        ? `Nam ${formatVND(state.config.priceMale)} • Nữ ${formatVND(state.config.priceFemale)}`
+        : `Chi phí: ${formatVND(pricing.sessionActualCost)}`;
+
+      document.getElementById('kpiTotalCollect').textContent = formatVND(pricing.totalCollect);
+      const diff = pricing.totalCollect - pricing.sessionActualCost;
+      document.getElementById('kpiCostCompare').textContent = `Chi: ${formatVND(pricing.sessionActualCost)} (${diff >= 0 ? '+' : ''}${formatVND(diff)})`;
+
+      document.getElementById('kpiPaidProgress').textContent = `${pricing.paidCount} / ${state.players.length}`;
+      document.getElementById('kpiPaidAmount').textContent = `Thu: ${formatVND(pricing.totalPaid)} • Thiếu: ${formatVND(pricing.totalCollect - pricing.totalPaid)}`;
+      document.getElementById('navActiveCourts').textContent = state.courts.length;
+    }
+
+    function renderTable() {
+      const pricing = calculatePricing();
+      renderKPIs(pricing);
+
+      document.querySelectorAll('.sort-chip[data-sort]').forEach(btn => btn.classList.toggle('active', btn.dataset.sort === state.sortBy));
+      ['rank', 'time', 'sets'].forEach(k => {
+        const el = document.getElementById('sortArrow_' + k);
+        if (el) el.textContent = state.sortBy === k ? (state.sortDir === 'asc' ? '↑' : '↓') : '';
+      });
+
+      let headHtml = `<tr><th class="col-stt">STT</th><th class="col-rank">Rank</th><th class="col-name th-left">Tên người chơi</th><th>Giờ</th><th>Set</th>`;
+      for (let s = 1; s <= state.numSets; s++) headHtml += `<th>S${s}</th>`;
+      headHtml += `<th>Tổng chi phí</th><th>Ghi chú</th><th>Done</th><th style="width:30px;"></th></tr>`;
+      document.getElementById('sheetHead').innerHTML = headHtml;
+
+      const rows = getFilteredAndSortedPlayers();
+      const avgSets = state.players.length ? (pricing.totalSets / state.players.length) : 0;
+
+      let bodyHtml = '';
+      rows.forEach((p, idx) => {
+        const setsCount = countPlayerSets(p);
+        const rankObj = getRankObj(p.rank);
+        const courtName = getPlayerCourtName(p.id);
+        const cost = pricing.costs[p.id] || 0;
+
+        let setBadgeCls = '';
+        if (setsCount > 0 && setsCount < avgSets - 0.8) setBadgeCls = 'low';
+        else if (setsCount > avgSets + 1) setBadgeCls = 'high';
+        else if (setsCount > 0) setBadgeCls = 'active';
+
+        const rankOptions = RANKS.map(r => `<option value="${r.id}" ${r.id === p.rank ? 'selected' : ''}>${r.label}</option>`).join('');
+        const timeOptions = TIME_SLOTS.map(t => `<option value="${t}" ${t === p.playTime ? 'selected' : ''}>${t}</option>`).join('');
+
+        let setCells = '';
+        for (let s = 1; s <= state.numSets; s++) {
+          const checked = !!(p.sets && p.sets[s]);
+          setCells += `<td><div class="set-check ${checked ? 'checked' : ''}" onclick="toggleSet(${p.id}, ${s})">✓</div></td>`;
+        }
+
+        const extraTag = p.extra ? `<span class="extra-tag">${p.extra > 0 ? '+' : ''}${formatVND(p.extra)}</span>` : '';
+        const rowCls = [p.done ? 'row-done' : '', courtName ? 'row-on-court' : ''].join(' ').trim();
+
+        bodyHtml += `<tr class="${rowCls}">
+          <td class="col-stt tabular" style="color:var(--text-muted); font-weight:700;">${idx + 1}</td>
+          <td class="col-rank"><select class="rank-select ${rankObj.cls}" onchange="updatePlayerField(${p.id}, 'rank', this.value)">${rankOptions}</select></td>
+          <td class="col-name">
+            <div class="name-cell">
+              <button class="gender-dot gender-${p.gender}" onclick="toggleGender(${p.id})">${p.gender === 'M' ? '♂' : '♀'}</button>
+              <div class="name-pill ${p.gender}">
+                <input class="name-input" value="${escapeHtml(p.name)}" onchange="updatePlayerField(${p.id}, 'name', this.value)" />
+                ${courtName ? `<span class="court-tag">${courtName}</span>` : ''}
+              </div>
+            </div>
+          </td>
+          <td><select class="time-select ${timeToMinutes(p.playTime) >= 1200 ? 'time-late' : ''}" onchange="updatePlayerField(${p.id}, 'playTime', this.value)">${timeOptions}</select></td>
+          <td class="tabular"><span class="set-count-badge ${setBadgeCls}">${setsCount}</span></td>
+          ${setCells}
+          <td class="tabular">
+            <div class="cost-wrap">
+              <div class="cost-cell" onclick="openExtraFeeModal(${p.id})">${formatVND(cost)}${extraTag}</div>
+              ${cost > 0 ? `<button class="qr-mini-btn" onclick="openQrModal(${p.id})">QR</button>` : ''}
+            </div>
+          </td>
+          <td><input class="note-input" value="${escapeHtml(p.note)}" placeholder="Ghi chú..." onchange="updatePlayerField(${p.id}, 'note', this.value)" /></td>
+          <td><div class="done-check ${p.done ? 'checked' : ''}" onclick="toggleDone(${p.id})">✓</div></td>
+          <td><button class="btn btn-xs" style="border:none; background:transparent; color:#94a3b8;" onclick="deletePlayer(${p.id})">✕</button></td>
+        </tr>`;
+      });
+
+      if (!rows.length) {
+        bodyHtml = `<tr><td colspan="${state.numSets + 9}" style="padding:24px; color:var(--text-muted);">Không có người chơi phù hợp bộ lọc.</td></tr>`;
+      }
+      document.getElementById('sheetBody').innerHTML = bodyHtml;
+
+      let footHtml = `<tr><td class="col-stt"></td><td class="col-rank" style="text-align:right; color:var(--text-muted);">Tổng:</td><td class="col-name">${rows.length} người</td><td></td><td class="tabular">${pricing.totalSets}</td>`;
+      for (let s = 1; s <= state.numSets; s++) {
+        const colCnt = state.players.reduce((acc, p) => acc + ((p.sets && p.sets[s]) ? 1 : 0), 0);
+        const cls = colCnt === 0 ? 'col-count-zero' : (colCnt % 4 === 0 ? 'col-count-ok' : 'col-count-warn');
+        footHtml += `<td class="tabular"><span class="${cls}">${colCnt}</span></td>`;
+      }
+      footHtml += `<td class="tabular" style="color:#065f46; font-size:13.5px;">${formatVND(pricing.totalCollect)}</td><td></td><td class="tabular">${pricing.paidCount}/${state.players.length}</td><td></td></tr>`;
+      document.getElementById('sheetFoot').innerHTML = footHtml;
+    }
+
+    // =========================================================================
+    // PLAYER & MODAL ACTIONS
+    // =========================================================================
+    function toggleSet(playerId, setNum) {
+      const p = state.players.find(x => x.id === playerId);
+      if (!p) return;
+      if (!p.sets) p.sets = {};
+      p.sets[setNum] = !p.sets[setNum];
+      scheduleSave(); renderAll();
+    }
+    function toggleDone(playerId) {
+      const p = state.players.find(x => x.id === playerId);
+      if (!p) return;
+      p.done = !p.done;
+      scheduleSave(); renderAll();
+    }
+    function toggleGender(playerId) {
+      const p = state.players.find(x => x.id === playerId);
+      if (!p) return;
+      p.gender = p.gender === 'M' ? 'F' : 'M';
+      scheduleSave(); renderAll();
+    }
+    function updatePlayerField(playerId, field, value) {
+      const p = state.players.find(x => x.id === playerId);
+      if (!p) return;
+      p[field] = value;
+      scheduleSave(); renderAll();
+    }
+    function deletePlayer(playerId) {
+      const p = state.players.find(x => x.id === playerId);
+      if (!p || !confirm(`Xóa "${p.name}" khỏi danh sách?`)) return;
+      state.players = state.players.filter(x => x.id !== playerId);
+      state.courts.forEach(c => { c.slots = c.slots.map(id => id === playerId ? null : id); });
+      scheduleSave(); renderAll(); showToast(`Đã xóa ${p.name}`);
+    }
+    function addSetColumn() { state.numSets++; scheduleSave(); renderTable(); showToast(`Đã thêm Set ${state.numSets}`); }
+
+    function openAddPlayerModal() {
+      document.getElementById('newPlayerName').value = '';
+      document.getElementById('newPlayerNote').value = '';
+      document.getElementById('addPlayerModal').classList.add('open');
+      setTimeout(() => document.getElementById('newPlayerName').focus(), 60);
+    }
+    function confirmAddPlayer() {
+      const name = document.getElementById('newPlayerName').value.trim();
+      if (!name) { alert('Nhập tên người chơi!'); return; }
+      state.players.push({
+        id: state.nextId++, name,
+        rank: document.getElementById('newPlayerRank').value,
+        gender: document.getElementById('newPlayerGender').value,
+        playTime: document.getElementById('newPlayerTime').value,
+        note: document.getElementById('newPlayerNote').value.trim(),
+        sets: {}, extra: 0, done: false
+      });
+      closeModal('addPlayerModal'); scheduleSave(); renderAll(); showToast(`Đã thêm ${name}`);
+    }
+
+    function openExtraFeeModal(playerId) {
+      const p = state.players.find(x => x.id === playerId);
+      if (!p) return;
+      editingExtraPlayerId = playerId;
+      document.getElementById('extraFeeTitle').textContent = `Điều chỉnh — ${p.name}`;
+      document.getElementById('extraFeeInput').value = p.extra || 0;
+      document.getElementById('extraFeeNote').value = p.note || '';
+      document.getElementById('extraFeeModal').classList.add('open');
+    }
+    function adjustExtra(delta) {
+      const input = document.getElementById('extraFeeInput');
+      input.value = (Number(input.value) || 0) + delta;
+    }
+    function saveExtraFee() {
+      const p = state.players.find(x => x.id === editingExtraPlayerId);
+      if (!p) return;
+      p.extra = Number(document.getElementById('extraFeeInput').value) || 0;
+      p.note = document.getElementById('extraFeeNote').value.trim();
+      closeModal('extraFeeModal'); scheduleSave(); renderAll();
+    }
+
+    function openQrModal(playerId) {
+      const p = state.players.find(x => x.id === playerId);
+      if (!p) return;
+      const pricing = calculatePricing();
+      const amount = Math.round(pricing.costs[p.id] || 0);
+      const b = state.billInfo;
+      if (!b.accountNo) { showToast('Nhập STK ở tab Bill & QR trước!'); switchTab('bill'); return; }
+
+      currentQrPlayerId = playerId;
+      const memo = `${removeVietnameseTones(p.name)} cau long ${countPlayerSets(p)} set`;
+      const qrUrl = `https://img.vietqr.io/image/${encodeURIComponent(b.bankCode)}-${encodeURIComponent(b.accountNo)}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(memo)}&accountName=${encodeURIComponent(b.accountOwner || '')}`;
+
+      document.getElementById('qrModalTitle').textContent = `📱 VietQR — ${p.name}`;
+      document.getElementById('qrImage').src = qrUrl;
+      document.getElementById('qrSummaryText').textContent = `${p.name} • ${countPlayerSets(p)} set • ${formatVND(amount)}`;
+      document.getElementById('qrSubText').textContent = `${b.bankCode} - ${b.accountNo} • ND: ${memo}`;
+      document.getElementById('btnQrMarkDone').textContent = p.done ? '✅ Đã CK (Bấm bỏ tick)' : '✅ Xác nhận đã CK (Done)';
+      document.getElementById('qrModal').classList.add('open');
+    }
+    function markQrPlayerDone() {
+      if (!currentQrPlayerId) return;
+      toggleDone(currentQrPlayerId);
+      closeModal('qrModal');
+      showToast('Đã cập nhật thanh toán!');
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    // =========================================================================
+    // SMART COURTS
+    // =========================================================================
+    function formatTimer(sec) { return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'); }
+    function addCourt() {
+      state.courts.push({ id: Date.now(), name: `Sân ${state.courts.length + 1}`, slots: [null, null, null, null], startedAt: null, elapsedSec: 0, running: false });
+      scheduleSave(); renderAll();
+    }
+    function removeCourt(courtId) {
+      if (state.courts.length <= 1) return;
+      state.courts = state.courts.filter(c => c.id !== courtId);
+      scheduleSave(); renderAll();
+    }
+    function selectCourtSlot(courtId, slotIdx) {
+      const c = state.courts.find(x => x.id === courtId);
+      if (!c) return;
+      if (c.slots[slotIdx] !== null) { c.slots[slotIdx] = null; selectedSlot = null; scheduleSave(); renderAll(); return; }
+      selectedSlot = { courtId, slotIdx }; renderCourts();
+    }
+    function assignPlayerToCourt(playerId) {
+      let target = selectedSlot;
+      if (!target) {
+        for (const c of state.courts) {
+          const i = c.slots.indexOf(null);
+          if (i !== -1) { target = { courtId: c.id, slotIdx: i }; break; }
+        }
+      }
+      if (!target) { showToast('Tất cả sân đều đã kín!'); return; }
+      const c = state.courts.find(x => x.id === target.courtId);
+      if (!c) return;
+      c.slots[target.slotIdx] = playerId;
+      const nextEmpty = c.slots.indexOf(null);
+      selectedSlot = nextEmpty !== -1 ? { courtId: c.id, slotIdx: nextEmpty } : null;
+      scheduleSave(); renderAll();
+    }
+    function autoMatchCourt(courtId) {
+      const court = state.courts.find(c => c.id === courtId);
+      if (!court) return;
+      const curTimeMin = timeToMinutes(document.getElementById('currentCourtTime').value);
+      const onOther = new Set();
+      state.courts.forEach(c => { if (c.id !== courtId) c.slots.forEach(id => { if (id) onOther.add(id); }); });
+      const candidates = state.players.filter(p => !onOther.has(p.id) && timeToMinutes(p.playTime) <= curTimeMin);
+      if (candidates.length < 4) { showToast('Không đủ 4 người rảnh trong khung giờ này!'); return; }
+
+      candidates.sort((a, b) => (countPlayerSets(a) - countPlayerSets(b)) || (Math.random() - 0.5));
+      const anchor = candidates[0];
+      const anchorRank = getRankObj(anchor.rank).score;
+      const rest = candidates.slice(1).sort((a, b) =>
+        (Math.abs(getRankObj(a.rank).score - anchorRank) * 2.5 + countPlayerSets(a)) -
+        (Math.abs(getRankObj(b.rank).score - anchorRank) * 2.5 + countPlayerSets(b))
+      );
+      const picked = [anchor, rest[0], rest[1], rest[2]].sort((a, b) => getRankObj(b.rank).score - getRankObj(a.rank).score);
+      court.slots = [picked[0].id, picked[3].id, picked[1].id, picked[2].id];
+      court.elapsedSec = 0; court.running = true; court.startedAt = Date.now();
+      selectedSlot = null; scheduleSave(); renderAll();
+      showToast(`Đã gợi ý kèo cân cho ${court.name}!`);
+    }
+    function toggleCourtTimer(courtId) {
+      const c = state.courts.find(x => x.id === courtId);
+      if (!c) return;
+      if (c.running) { c.elapsedSec += Math.floor((Date.now() - c.startedAt) / 1000); c.running = false; c.startedAt = null; }
+      else { c.running = true; c.startedAt = Date.now(); }
+      scheduleSave(); renderCourts();
+    }
+    function finishCourtMatch(courtId) {
+      const c = state.courts.find(x => x.id === courtId);
+      if (!c) return;
+      const ids = c.slots.filter(Boolean);
+      if (!ids.length) { showToast('Sân đang trống!'); return; }
+      const names = [];
+      ids.forEach(pid => {
+        const p = state.players.find(x => x.id === pid);
+        if (!p) return;
+        names.push(p.name);
+        if (!p.sets) p.sets = {};
+        let targetSet = null;
+        for (let s = 1; s <= state.numSets; s++) if (!p.sets[s]) { targetSet = s; break; }
+        if (!targetSet) { state.numSets++; targetSet = state.numSets; }
+        p.sets[targetSet] = true;
+      });
+      const dur = c.running ? c.elapsedSec + Math.floor((Date.now() - c.startedAt) / 1000) : c.elapsedSec;
+      const teamA = [c.slots[0], c.slots[1]].filter(Boolean).map(id => (state.players.find(x => x.id === id) || {}).name).join(' + ');
+      const teamB = [c.slots[2], c.slots[3]].filter(Boolean).map(id => (state.players.find(x => x.id === id) || {}).name).join(' + ');
+      state.matchHistory.unshift({
+        id: Date.now(), courtName: c.name, teamA: teamA || '—', teamB: teamB || '—',
+        duration: formatTimer(dur), finishedAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+      });
+      c.slots = [null, null, null, null]; c.elapsedSec = 0; c.running = false; c.startedAt = null;
+      scheduleSave(); renderAll(); showToast(`Đã +1 Set cho ${names.join(', ')}!`);
+    }
+    function clearCourt(courtId) {
+      const c = state.courts.find(x => x.id === courtId);
+      if (!c) return;
+      c.slots = [null, null, null, null]; c.elapsedSec = 0; c.running = false; c.startedAt = null;
+      scheduleSave(); renderAll();
+    }
+    function setQueueSort(mode) {
+      state.queueSort = mode;
+      ['sets', 'rank', 'time'].forEach(m => {
+        const el = document.getElementById('qSort' + m.charAt(0).toUpperCase() + m.slice(1));
+        if (el) el.classList.toggle('active', mode === m);
+      });
+      renderCourts();
+    }
+
+    function renderCourts() {
+      const curTimeMin = timeToMinutes(document.getElementById('currentCourtTime').value);
+      let html = '';
+      state.courts.forEach(c => {
+        const sec = c.running ? c.elapsedSec + Math.floor((Date.now() - c.startedAt) / 1000) : c.elapsedSec;
+        const renderSlot = (slotIdx) => {
+          const pid = c.slots[slotIdx];
+          const isSel = selectedSlot && selectedSlot.courtId === c.id && selectedSlot.slotIdx === slotIdx;
+          if (!pid) return `<div class="slot-box empty ${isSel ? 'selected-slot' : ''}" onclick="selectCourtSlot(${c.id}, ${slotIdx})">${isSel ? '👇 Chọn dưới' : '+ Chọn'}</div>`;
+          const p = state.players.find(x => x.id === pid);
+          if (!p) return '';
+          const r = getRankObj(p.rank);
+          return `<div class="slot-box" onclick="selectCourtSlot(${c.id}, ${slotIdx})">
+            <div style="min-width:0;">
+              <strong style="font-size:13px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(p.name)}</strong>
+              <span style="font-size:11px; color:var(--text-muted);">${countPlayerSets(p)} set • ${p.playTime}</span>
+            </div>
+            <span class="${r.cls}" style="font-size:10px; font-weight:700; padding:2px 6px; border-radius:99px;">${r.label}</span>
+          </div>`;
+        };
+        const full = c.slots.every(Boolean);
+        let balanceBadge = '';
+        if (full) {
+          const sc = c.slots.map(id => getRankObj((state.players.find(x => x.id === id) || {}).rank).score);
+          balanceBadge = Math.abs((sc[0] + sc[1]) - (sc[2] + sc[3])) <= 1
+            ? '<span style="font-size:11px; background:#d1fae5; color:#065f46; padding:2px 7px; border-radius:99px; font-weight:700;">⚖️ Cân</span>'
+            : '<span style="font-size:11px; background:#fef3c7; color:#92400e; padding:2px 7px; border-radius:99px; font-weight:700;">⚡ Lệch</span>';
+        }
+        html += `<div class="court-card">
+          <div class="court-head">
+            <div style="display:flex; align-items:center; gap:7px;"><strong>🏟️ ${escapeHtml(c.name)}</strong>${balanceBadge}</div>
+            <div style="display:flex; align-items:center; gap:5px;">
+              <span class="court-timer tabular" id="timer_${c.id}">${formatTimer(sec)}</span>
+              <button class="btn btn-xs btn-ghost-light" onclick="toggleCourtTimer(${c.id})">${c.running ? '⏸' : '▶'}</button>
+              ${state.courts.length > 1 ? `<button class="btn btn-xs btn-ghost-light" onclick="removeCourt(${c.id})">✕</button>` : ''}
+            </div>
+          </div>
+          <div class="court-surface"><div class="court-lines">
+            <div class="team-col">${renderSlot(0)}${renderSlot(1)}</div>
+            <div class="court-net"><span>VS</span></div>
+            <div class="team-col">${renderSlot(2)}${renderSlot(3)}</div>
+          </div></div>
+          <div class="court-foot">
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-sm" onclick="autoMatchCourt(${c.id})">✨ Gợi ý kèo</button>
+              <button class="btn btn-sm" onclick="clearCourt(${c.id})">Xóa</button>
+            </div>
+            <button class="btn btn-sm btn-primary" onclick="finishCourtMatch(${c.id})">✅ Xong (+1 Set)</button>
+          </div>
+        </div>`;
+      });
+      document.getElementById('courtsContainer').innerHTML = html;
+
+      const onCourts = new Set();
+      state.courts.forEach(c => c.slots.forEach(id => { if (id) onCourts.add(id); }));
+      const queue = [...state.players].sort((a, b) => {
+        if (state.queueSort === 'sets') return (countPlayerSets(a) - countPlayerSets(b)) || (getRankObj(b.rank).score - getRankObj(a.rank).score);
+        if (state.queueSort === 'rank') return (getRankObj(b.rank).score - getRankObj(a.rank).score) || (countPlayerSets(a) - countPlayerSets(b));
+        return timeToMinutes(a.playTime) - timeToMinutes(b.playTime);
+      });
+      document.getElementById('waitingQueue').innerHTML = queue.map(p => {
+        const isPlaying = onCourts.has(p.id);
+        const notArrived = timeToMinutes(p.playTime) > curTimeMin;
+        const r = getRankObj(p.rank);
+        return `<div class="queue-chip ${isPlaying ? 'on-court' : ''}" onclick="assignPlayerToCourt(${p.id})" style="${notArrived ? 'border-style:dashed; opacity:0.7;' : ''}">
+          <span class="${r.cls}" style="font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:99px;">${r.label}</span>
+          <strong style="font-size:13px;">${escapeHtml(p.name)}</strong>
+          <span class="tabular" style="font-size:11.5px; font-weight:700; color:#059669; background:#ecfdf5; padding:1px 6px; border-radius:6px;">${countPlayerSets(p)} set</span>
+          <span style="font-size:11px; color:${notArrived ? '#c2410c' : 'var(--text-muted)'};">${p.playTime}</span>
+        </div>`;
+      }).join('');
+
+      document.getElementById('matchHistoryCount').textContent = `${state.matchHistory.length} trận`;
+      document.getElementById('matchHistoryList').innerHTML = state.matchHistory.length
+        ? state.matchHistory.map((m, i) => `<div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border); gap:8px; flex-wrap:wrap;">
+            <div><strong style="color:#065f46;">#${state.matchHistory.length - i} • ${escapeHtml(m.courtName)}</strong> <span style="margin-left:6px;"><strong>${escapeHtml(m.teamA)}</strong> vs <strong>${escapeHtml(m.teamB)}</strong></span></div>
+            <div style="font-size:12px; color:var(--text-muted);" class="tabular">⏱ ${m.duration} • ${m.finishedAt}</div>
+          </div>`).join('')
+        : '<div style="color:var(--text-muted); font-size:13px;">Chưa có trận nào hoàn thành.</div>';
+    }
+
+    setInterval(() => {
+      state.courts.forEach(c => {
+        if (c.running) {
+          const el = document.getElementById('timer_' + c.id);
+          if (el) el.textContent = formatTimer(c.elapsedSec + Math.floor((Date.now() - c.startedAt) / 1000));
+        }
+      });
+    }, 1000);
+
+    // =========================================================================
+    // BILL & EXPORT
+    // =========================================================================
+    function renderBill() {
+      const pricing = calculatePricing();
+      const b = state.billInfo;
+      const lines = [];
+      lines.push(`🏸 TỔNG KẾT TIỀN SÂN: ${(b.sessionName || 'KÈO CẦU LÔNG').toUpperCase()}`);
+      lines.push(`━━━━━━━━━━━━━━━━━━━━━━`);
+      if (state.config.mode === 'per_set') {
+        lines.push(`📌 Đơn giá: Nam ${formatVND(state.config.priceMale)}/set | Nữ ${formatVND(state.config.priceFemale)}/set`);
+      } else {
+        lines.push(`📌 Sân: ${formatVND(state.config.courtCost)} | Cầu: ${state.config.shuttleQty} trái (${formatVND(pricing.shuttleTotal)})`);
+        if (state.config.otherCost > 0) lines.push(`📌 Phụ phí chung: ${formatVND(state.config.otherCost)}`);
+      }
+      lines.push(`📌 Tổng lượt đánh: ${pricing.totalSets} set`);
+      lines.push('');
+
+      const sorted = [...state.players].sort((a, b2) => (a.done === b2.done) ? (countPlayerSets(b2) - countPlayerSets(a)) : (a.done ? 1 : -1));
+      sorted.forEach((p, idx) => {
+        const s = countPlayerSets(p);
+        const c = pricing.costs[p.id] || 0;
+        const notePart = p.note ? ` (${p.note})` : '';
+        lines.push(`${String(idx + 1).padStart(2, '0')}. ${p.done ? '✅' : '⏳'} ${p.name}${notePart} — ${s} set: ${formatVND(c)}`);
+      });
+
+      lines.push('');
+      lines.push(`💰 Đã thu: ${formatVND(pricing.totalPaid)} / ${formatVND(pricing.totalCollect)}`);
+      if (b.accountNo) {
+        lines.push(`━━━━━━━━━━━━━━━━━━━━━━`);
+        lines.push(`🏦 CK: ${b.bankCode} - ${b.accountNo}`);
+        if (b.accountOwner) lines.push(`👤 Chủ TK: ${b.accountOwner}`);
+        lines.push(`📝 Nội dung: [Tên] + Cau long`);
+      }
+      document.getElementById('zaloPreview').value = lines.join('\n');
+
+      const diff = pricing.totalCollect - pricing.sessionActualCost;
+      const unpaidList = state.players.filter(p => !p.done && (pricing.costs[p.id] || 0) > 0);
+      document.getElementById('reconcileBox').innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:9px;">
+          <div style="display:flex; justify-content:space-between; padding:10px 12px; background:#f8fafc; border-radius:8px;">
+            <span>Chi phí sân + cầu + nước</span><strong class="tabular">${formatVND(pricing.sessionActualCost)}</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; padding:10px 12px; background:#f8fafc; border-radius:8px;">
+            <span>Tổng dự thu (${state.players.length} người)</span><strong class="tabular" style="color:#065f46;">${formatVND(pricing.totalCollect)}</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; padding:10px 12px; background:${diff >= 0 ? '#ecfdf5' : '#fef2f2'}; border:1px solid ${diff >= 0 ? '#a7f3d0' : '#fecaca'}; border-radius:8px;">
+            <strong>Chênh lệch quỹ</strong><strong class="tabular" style="color:${diff >= 0 ? '#059669' : '#dc2626'};">${diff >= 0 ? '+' : ''}${formatVND(diff)}</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; padding:10px 12px; background:#fffbeb; border:1px solid #fde68a; border-radius:8px;">
+            <strong>Còn thiếu (${unpaidList.length} người)</strong><strong class="tabular" style="color:#b45309;">${formatVND(pricing.totalCollect - pricing.totalPaid)}</strong>
+          </div>
+        </div>
+        <div style="margin-top:14px;">
+          <strong style="font-size:13px; display:block; margin-bottom:8px;">📱 Chưa đóng tiền (bấm QR hoặc tick Done):</strong>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            ${unpaidList.length
+              ? unpaidList.map(p => `<div style="display:inline-flex; gap:3px; align-items:center; border:1px solid var(--border); padding:3px 6px; border-radius:8px; background:#fff;">
+                  <button class="btn btn-xs" style="border:none; background:transparent; padding:2px 4px;" onclick="toggleDone(${p.id}); renderBill();">⬜ ${escapeHtml(p.name)} (${formatVND(pricing.costs[p.id])})</button>
+                  <button class="qr-mini-btn" onclick="openQrModal(${p.id})">QR</button>
+                </div>`).join('')
+              : '<span style="color:#059669; font-weight:700; font-size:13px;">🎉 Đã thu đủ 100%!</span>'}
+          </div>
+        </div>`;
+    }
+
+    function copyZaloBill() {
+      const txt = document.getElementById('zaloPreview').value;
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => showToast('Đã copy tin nhắn Zalo!'));
+      else { document.getElementById('zaloPreview').select(); document.execCommand('copy'); showToast('Đã copy!'); }
+    }
+
+    function exportCSV() {
+      const pricing = calculatePricing();
+      const headers = ['STT', 'Rank', 'GioiTinh', 'TenNguoiChoi', 'GioChoi', 'SoSet'];
+      for (let s = 1; s <= state.numSets; s++) headers.push('Set ' + s);
+      headers.push('PhuThu', 'TongChiPhi', 'GhiChu', 'Done');
+      const rows = [headers.join(',')];
+      state.players.forEach((p, idx) => {
+        const r = [idx + 1, `"${p.rank}"`, p.gender === 'F' ? 'Nữ' : 'Nam', `"${p.name}"`, p.playTime, countPlayerSets(p)];
+        for (let s = 1; s <= state.numSets; s++) r.push((p.sets && p.sets[s]) ? 1 : 0);
+        r.push(p.extra || 0, pricing.costs[p.id] || 0, `"${p.note || ''}"`, p.done ? 'Done' : '');
+        rows.push(r.join(','));
+      });
+      const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `cau-long-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function renderAll() {
+      renderTable();
+      if (!document.getElementById('tab-courts').classList.contains('hidden')) renderCourts();
+      if (!document.getElementById('tab-bill').classList.contains('hidden')) renderBill();
+    }
+
+    // =========================================================================
+    // INSTANT BOOTSTRAP (Hiển thị tức thì 0ms từ cache, rồi sync ngầm từ Sheet)
+    // =========================================================================
+    loadLocalCache();
+    syncConfigInputs();
+    syncBillInputs();
+    renderAll();
+    fetchFromSheet(false);
+  </script>
+</body>
+</html>

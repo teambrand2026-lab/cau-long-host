@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#065f46" />
+  <meta name="theme-color" content="#F0EEE9" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Cầu Lông Host" />
   <title>Badminton Host Pro — Quản lý Set, Xếp Sân & Tính Tiền</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,43 +13,68 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f4f7f6;
+      /* === ABERA QA BASE DESIGN TOKENS === */
+      --aqua: #85CED1;
+      --aqua-border: #4a9a9f;
+      --aqua-ink: #08272b;
+      --cloud: #F0EEE9;
+      --cloud-border: #b5b0a4;
+      --peach: #FFBE98;
+      --peach-soft: #FFF4ED;
+      --bg: #f5f7fa;
       --surface: #ffffff;
       --surface-2: #f8fafc;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
+      --border: #b4beca;
+      --border-soft: #c7d0db;
+      --border-strong: #9aa8ba;
       --text: #0f172a;
+      --text-2: #334155;
       --text-muted: #64748b;
-      --primary: #059669;
-      --primary-hover: #047857;
-      --primary-soft: #ecfdf5;
-      --primary-border: #a7f3d0;
-      --danger: #dc2626;
-      --danger-soft: #fef2f2;
-      --warning: #d97706;
-      --warning-soft: #fffbeb;
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --primary: #1456f0;
+      --primary-hover: #0d3db8;
+      --primary-soft: #eef2ff;
+      --primary-border: #91a4fb;
+      --indigo: #3b49df;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --green-bd: #72e69c;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --amber-bd: #f2c444;
+      --orange: #c2410c;
+      --orange-bg: #ffedd5;
+      --orange-bd: #f59238;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --red-bd: #f99090;
+      --blue-bg: #e0f2fe;
+      --blue-bd: #75cafb;
+      --violet-bg: #f5f3ff;
+      --violet-bd: #b4a2fb;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
       --radius: 12px;
+      --radius-sm: 8px;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0; padding: 0;
-      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, 'Be Vietnam Pro', Arial, sans-serif;
       background: var(--bg); color: var(--text);
-      font-size: 14px; line-height: 1.45;
+      font-size: 13.5px; line-height: 1.45;
       -webkit-font-smoothing: antialiased;
     }
     .tabular { font-variant-numeric: tabular-nums; }
 
-    /* Top Header */
+    /* Top Header — PA3 Cloud Dancer (#F0EEE9) + 3px Peach Fuzz (#FFBE98) */
     .topbar {
-      background: linear-gradient(135deg, #064e3b 0%, #047857 55%, #059669 100%);
-      color: #fff;
-      padding: 12px 16px;
+      background: var(--cloud);
+      color: var(--text);
+      border-bottom: 3px solid var(--peach);
+      padding: 11px 18px;
       position: sticky; top: 0; z-index: 40;
-      box-shadow: 0 2px 10px rgba(6, 78, 59, 0.22);
+      box-shadow: var(--shadow-sm);
     }
     .topbar-inner {
       max-width: 1480px; margin: 0 auto;
@@ -58,228 +83,257 @@
     }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-icon {
-      width: 36px; height: 36px; border-radius: 10px;
-      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.24);
+      width: 38px; height: 38px; border-radius: 10px;
+      background: var(--aqua); border: 1.5px solid var(--aqua-border);
+      color: var(--aqua-ink);
       display: grid; place-items: center; font-size: 19px; flex-shrink: 0;
+      box-shadow: 0 2px 5px rgba(11, 46, 51, 0.14);
     }
-    .brand h1 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
-    .brand p { margin: 2px 0 0; font-size: 11.5px; opacity: 0.92; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .brand h1 { margin: 0; font-size: 16.5px; font-weight: 800; color: var(--text); letter-spacing: -0.01em; }
+    .brand p { margin: 2px 0 0; font-size: 11.5px; color: var(--text-2); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
     .sync-pill {
-      display: inline-flex; align-items: center; gap: 4px;
-      padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700;
-      background: rgba(255,255,255,0.2); color: #ecfdf5; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 2px 9px; border-radius: 999px; font-size: 11.2px; font-weight: 700;
+      background: var(--green-bg); color: var(--green); border: 1px solid var(--green-bd);
+      cursor: pointer;
     }
-    .sync-pill.saving { background: #fef3c7; color: #92400e; }
-    .sync-pill.error { background: #fee2e2; color: #b91c1c; }
+    .sync-pill.saving { background: var(--blue-bg); color: #0369a1; border-color: var(--blue-bd); }
+    .sync-pill.error { background: var(--danger-soft); color: var(--danger); border-color: var(--red-bd); }
 
     .nav-tabs {
-      display: flex; gap: 4px; background: rgba(0,0,0,0.18); padding: 4px; border-radius: 10px;
+      display: flex; gap: 6px;
+      background: rgba(133, 206, 209, 0.28);
+      border: 1.5px solid var(--aqua-border);
+      padding: 4px; border-radius: 10px;
     }
     .nav-tab {
-      border: none; background: transparent; color: rgba(255,255,255,0.88);
-      padding: 7px 12px; border-radius: 7px; font-family: inherit; font-size: 13px; font-weight: 600;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s;
+      border: 1.5px solid transparent; background: rgba(255,255,255,0.68); color: var(--aqua-ink);
+      padding: 6px 12px; border-radius: 7px; font-family: inherit; font-size: 12.8px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: 0.14s ease;
     }
-    .nav-tab.active { background: #fff; color: #065f46; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
-    .nav-badge { background: #10b981; color: #fff; font-size: 11px; padding: 1px 6px; border-radius: 99px; font-weight: 700; }
-    .nav-tab.active .nav-badge { background: #065f46; }
+    .nav-tab:hover { background: #ffffff; border-color: var(--aqua-border); }
+    .nav-tab.active {
+      background: var(--primary); color: #ffffff;
+      border-color: var(--primary-hover);
+      border-left: 3.5px solid var(--peach);
+      box-shadow: 0 3px 10px rgba(20, 86, 240, 0.28);
+    }
+    .nav-badge {
+      background: rgba(11, 46, 51, 0.14); color: var(--aqua-ink);
+      font-size: 11px; padding: 1px 6px; border-radius: 999px; font-weight: 800;
+    }
+    .nav-tab.active .nav-badge { background: rgba(255,255,255,0.22); color: #ffffff; }
 
     .topbar-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 
-    /* Buttons */
+    /* Buttons — crisp 1.5px borders matching Abera QA */
     .btn {
-      border: 1px solid var(--border); background: var(--surface); color: var(--text);
-      padding: 7px 11px; border-radius: 8px; font-family: inherit; font-size: 13px; font-weight: 600;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all 0.12s;
+      border: 1.5px solid var(--border); background: #ffffff; color: var(--text);
+      padding: 6px 12px; border-radius: 8px; font-family: inherit; font-size: 12.8px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: 0.14s ease;
       white-space: nowrap; text-decoration: none;
     }
-    .btn:hover { background: var(--surface-2); border-color: var(--border-strong); }
+    .btn:hover { background: #f8fafc; border-color: #8f9eb2; }
     .btn:active { transform: scale(0.98); }
-    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
-    .btn-ghost-light { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.26); color: #fff; }
-    .btn-ghost-light:hover { background: rgba(255,255,255,0.25); }
-    .btn-danger-soft { background: var(--danger-soft); border-color: #fecaca; color: var(--danger); }
-    .btn-sm { padding: 5px 9px; font-size: 12px; }
-    .btn-xs { padding: 3px 7px; font-size: 11px; border-radius: 6px; }
+    .btn-primary { background: var(--primary); border-color: var(--primary-hover); color: #ffffff; }
+    .btn-primary:hover { background: var(--primary-hover); border-color: #0a2e8c; }
+    .btn-ghost-light {
+      background: #ffffff; border: 1.5px solid var(--border); color: var(--text);
+    }
+    .btn-ghost-light:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+    .btn-peach {
+      background: var(--peach-soft); color: #9a3412; border: 1.5px solid #f2a274;
+    }
+    .btn-peach:hover { background: #ffe4d3; border-color: #e6824a; }
+    .btn-danger-soft { background: var(--danger-soft); border-color: var(--red-bd); color: var(--danger); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+    .btn-xs { padding: 3px 8px; font-size: 11.2px; border-radius: 6px; }
 
-    .container { max-width: 1480px; margin: 0 auto; padding: 14px 16px 64px; }
+    .container { max-width: 1480px; margin: 0 auto; padding: 16px 18px 64px; }
 
-    /* KPI Grid */
-    .kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+    /* KPI Grid — ws-mini-card style (1.5px border + 3.5px colored top accent) */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; margin-bottom: 15px; }
     .kpi-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 12px 14px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 3px;
+      background: var(--surface); border: 1.5px solid var(--border); border-top: 3.5px solid var(--indigo);
+      border-radius: 11px; padding: 12px 14px; box-shadow: var(--shadow-sm);
+      display: flex; flex-direction: column; gap: 3px; transition: 0.14s ease;
     }
-    .kpi-label { font-size: 12px; font-weight: 600; color: var(--text-muted); display: flex; justify-content: space-between; }
-    .kpi-value { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
-    .kpi-value.green { color: var(--primary); }
-    .kpi-sub { font-size: 11.5px; color: var(--text-muted); }
+    .kpi-card:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(15,23,42,0.08); }
+    .kpi-card:nth-child(1) { border-color: var(--blue-bd); border-top-color: #0284c7; }
+    .kpi-card:nth-child(2) { border-color: var(--violet-bd); border-top-color: #7c3aed; }
+    .kpi-card:nth-child(3) { border-color: #7389f7; border-top-color: var(--indigo); }
+    .kpi-card:nth-child(4) { border-color: var(--green-bd); border-top-color: #16a34a; }
 
-    /* Cards & Forms */
+    .kpi-label { font-size: 12px; font-weight: 700; color: var(--text-2); display: flex; justify-content: space-between; }
+    .kpi-value { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); line-height: 1.15; }
+    .kpi-value.green { color: var(--green); }
+    .kpi-sub { font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+
+    /* Cards / Panels — exact Abera QA .panel styling */
     .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      box-shadow: var(--shadow-sm); margin-bottom: 14px; overflow: hidden;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-top: 3.5px solid var(--indigo);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+      overflow: hidden;
     }
+    .card.accent-aqua { border-color: var(--aqua-border); border-top-color: var(--aqua-border); }
     .card-header {
-      padding: 11px 15px; border-bottom: 1px solid var(--border);
+      padding: 12px 16px; border-bottom: 1.5px solid var(--border-soft);
       display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-      background: #fbfdfc;
+      background: #f8fafc;
     }
-    .card-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 7px; }
-    .card-body { padding: 14px 15px; }
-
-    .pricing-modes { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-    .mode-pill {
-      border: 1.5px solid var(--border); background: var(--surface); padding: 8px 12px; border-radius: 10px;
-      cursor: pointer; font-family: inherit; text-align: left; flex: 1; min-width: 190px;
-    }
-    .mode-pill.active { border-color: var(--primary); background: var(--primary-soft); }
-    .mode-pill strong { display: block; font-size: 13px; color: var(--text); }
-    .mode-pill.active strong { color: #065f46; }
-    .mode-pill span { font-size: 11.5px; color: var(--text-muted); }
+    .card-title { font-size: 14.5px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 7px; }
+    .card-body { padding: 15px 16px; }
 
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; }
-    .field label { display: block; font-size: 11.5px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+    .field label { display: block; font-size: 11.5px; font-weight: 700; color: var(--text-2); margin-bottom: 4px; }
     .input, .select {
-      width: 100%; padding: 7px 10px; border: 1px solid var(--border-strong); border-radius: 8px;
-      font-family: inherit; font-size: 13px; background: #fff; color: var(--text); outline: none;
+      width: 100%; padding: 7px 10px; border: 1.5px solid var(--border-strong); border-radius: 8px;
+      font-family: inherit; font-size: 13px; background: #ffffff; color: var(--text); outline: none;
     }
-    .input:focus, .select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12); }
+    .input:focus, .select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(20, 86, 240, 0.12); }
 
-    /* Toolbar */
+    /* Toolbar & Sort Pills (matching .pill-btn in Abera QA) */
     .toolbar {
       display: flex; align-items: center; justify-content: space-between; gap: 9px; flex-wrap: wrap;
-      padding: 11px 14px; border-bottom: 1px solid var(--border); background: #fff;
+      padding: 11px 15px; border-bottom: 1.5px solid var(--border-soft); background: #ffffff;
     }
     .toolbar-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .search-box { position: relative; min-width: 170px; }
     .search-box input { padding-left: 29px; }
     .search-box::before { content: "🔍"; position: absolute; left: 9px; top: 50%; transform: translateY(-50%); font-size: 12px; opacity: 0.65; }
     .sort-chip {
-      border: 1px solid var(--border); background: var(--surface-2); color: var(--text-muted);
-      padding: 6px 10px; border-radius: 99px; font-family: inherit; font-size: 12px; font-weight: 600;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+      border: 1.5px solid var(--border); background: #ffffff; color: var(--text-2);
+      padding: 6px 11px; border-radius: 8px; font-family: inherit; font-size: 12.2px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: 0.13s ease;
     }
-    .sort-chip.active { background: #065f46; border-color: #065f46; color: #fff; }
+    .sort-chip:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+    .sort-chip.active { background: #0f172a; border-color: #0f172a; color: #ffffff; }
 
-    /* Table */
+    /* Table — crisp 1.5px borders */
     .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; position: relative; }
-    table.sheet { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+    table.sheet { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12.8px; }
     table.sheet thead th {
-      background: #eef5f2; color: #064e3b; font-weight: 700; font-size: 12px;
-      padding: 10px 7px; border-bottom: 2px solid #c7e0d6; border-right: 1px solid #dbe9e3;
+      background: #f1f5f9; color: var(--text); font-weight: 800; font-size: 11.5px;
+      text-transform: uppercase; letter-spacing: 0.03em;
+      padding: 10px 7px; border-bottom: 1.5px solid var(--border); border-right: 1px solid var(--border-soft);
       text-align: center; white-space: nowrap; position: sticky; top: 0; z-index: 5;
     }
     table.sheet thead th.th-left { text-align: left; }
     table.sheet tbody td {
-      padding: 6px 6px; border-bottom: 1px solid var(--border); border-right: 1px solid #f1f5f9;
-      vertical-align: middle; text-align: center; background: #fff;
+      padding: 6px 6px; border-bottom: 1px solid var(--border-soft); border-right: 1px solid #e2e8f0;
+      vertical-align: middle; text-align: center; background: #ffffff;
     }
-    table.sheet tbody tr:nth-child(even) td { background: #fafdfb; }
-    table.sheet tbody tr:hover td { background: #ecfdf5; }
-    table.sheet tbody tr.row-done td { background: #f0fdf4; opacity: 0.78; }
-    table.sheet tbody tr.row-on-court td { background: #eff6ff !important; }
+    table.sheet tbody tr:nth-child(even) td { background: #fafbfd; }
+    table.sheet tbody tr:hover td { background: var(--primary-soft); }
+    table.sheet tbody tr.row-done td { background: #f0fdf4; opacity: 0.82; }
+    table.sheet tbody tr.row-on-court td { background: var(--blue-bg) !important; }
 
     .col-stt { position: sticky; left: 0; z-index: 3; width: 38px; min-width: 38px; }
     .col-rank { position: sticky; left: 38px; z-index: 3; min-width: 100px; }
-    .col-name { position: sticky; left: 138px; z-index: 3; min-width: 155px; text-align: left !important; box-shadow: 2px 0 6px rgba(15,23,42,0.04); }
+    .col-name { position: sticky; left: 138px; z-index: 3; min-width: 155px; text-align: left !important; border-right: 1.5px solid var(--border) !important; box-shadow: 2px 0 6px rgba(15,23,42,0.05); }
     table.sheet thead th.col-stt,
     table.sheet thead th.col-rank,
-    table.sheet thead th.col-name { z-index: 10; background: #e6f2ed; }
+    table.sheet thead th.col-name { z-index: 10; background: #e8eef5; }
 
     .rank-select {
-      appearance: none; -webkit-appearance: none; border: none; border-radius: 99px;
+      appearance: none; -webkit-appearance: none; border: 1px solid rgba(15,23,42,0.12); border-radius: 999px;
       padding: 4px 18px 4px 8px; font-family: inherit; font-size: 11.5px; font-weight: 700;
       cursor: pointer; text-align: center; outline: none; min-width: 84px;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
       background-repeat: no-repeat; background-position: right 5px center;
     }
-    .rank-K { background-color: #991b1b; color: #fff; }
-    .rank-TBp { background-color: #3730a3; color: #fff; }
+    .rank-K { background-color: #b91c1c; color: #fff; }
+    .rank-TBp { background-color: #3b49df; color: #fff; }
     .rank-TB { background-color: #6d28d9; color: #fff; }
     .rank-TBY_TBm { background-color: #0f766e; color: #fff; }
-    .rank-TBYm_Ypp { background-color: #e9d5ff; color: #581c87; }
-    .rank-Yp { background-color: #dbeafe; color: #1e40af; }
-    .rank-Y { background-color: #e2e8f0; color: #334155; }
+    .rank-TBYm_Ypp { background-color: #f5f3ff; color: #6d28d9; border-color: var(--violet-bd); }
+    .rank-Yp { background-color: var(--blue-bg); color: #0369a1; border-color: var(--blue-bd); }
+    .rank-Y { background-color: #f1f5f9; color: #334155; border-color: var(--border); }
 
     .name-cell { display: flex; align-items: center; gap: 5px; }
     .gender-dot {
-      width: 22px; height: 22px; border-radius: 6px; border: none; font-size: 11px; font-weight: 800;
+      width: 22px; height: 22px; border-radius: 6px; border: 1px solid transparent; font-size: 11px; font-weight: 800;
       cursor: pointer; display: grid; place-items: center; flex-shrink: 0;
     }
-    .gender-M { background: #fde68a; color: #92400e; }
-    .gender-F { background: #fecdd3; color: #be123c; }
+    .gender-M { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-bd); }
+    .gender-F { background: var(--danger-soft); color: var(--danger); border-color: var(--red-bd); }
     .name-pill {
-      flex: 1; padding: 4px 8px; border-radius: 99px; font-weight: 600; font-size: 13px;
+      flex: 1; padding: 3px 8px; border-radius: 8px; border: 1px solid transparent; font-weight: 700; font-size: 13px;
       display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 108px;
     }
-    .name-pill.M { background: #fef3c7; color: #78350f; }
-    .name-pill.F { background: #ffe4e6; color: #9f1239; }
-    .name-input { border: none; background: transparent; font-family: inherit; font-size: 13px; font-weight: 600; color: inherit; width: 100%; outline: none; }
-    .court-tag { font-size: 10px; font-weight: 800; background: #2563eb; color: #fff; padding: 1px 5px; border-radius: 4px; white-space: nowrap; }
+    .name-pill.M { background: #fef9e7; color: #78350f; border-color: #f2c444; }
+    .name-pill.F { background: #fff1f2; color: #9f1239; border-color: #f997a3; }
+    .name-input { border: none; background: transparent; font-family: inherit; font-size: 13px; font-weight: 700; color: inherit; width: 100%; outline: none; }
+    .court-tag { font-size: 10px; font-weight: 800; background: var(--primary); color: #fff; padding: 1px 5px; border-radius: 4px; white-space: nowrap; }
 
-    .time-select { border: 1px solid var(--border); border-radius: 6px; padding: 4px 5px; font-family: inherit; font-size: 12px; font-weight: 600; background: #fff; cursor: pointer; }
-    .time-late { background: #fff7ed; border-color: #fdba74; color: #c2410c; }
+    .time-select { border: 1.5px solid var(--border); border-radius: 6px; padding: 4px 5px; font-family: inherit; font-size: 12px; font-weight: 700; background: #fff; cursor: pointer; color: var(--text); }
+    .time-late { background: var(--orange-bg); border-color: var(--orange-bd); color: var(--orange); }
 
     .set-count-badge {
       display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 26px;
-      border-radius: 8px; font-weight: 800; font-size: 13px; background: #f1f5f9; color: #334155;
+      border-radius: 7px; border: 1px solid var(--border-soft); font-weight: 800; font-size: 13px; background: #f1f5f9; color: var(--text-2);
     }
-    .set-count-badge.low { background: #fef3c7; color: #b45309; }
-    .set-count-badge.active { background: #d1fae5; color: #065f46; }
-    .set-count-badge.high { background: #dbeafe; color: #1d4ed8; }
+    .set-count-badge.low { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-bd); }
+    .set-count-badge.active { background: var(--green-bg); color: var(--green); border-color: var(--green-bd); }
+    .set-count-badge.high { background: var(--blue-bg); color: #0369a1; border-color: var(--blue-bd); }
 
     .set-check {
-      width: 26px; height: 26px; border-radius: 7px; border: 2px solid #cbd5e1;
-      background: #fff; cursor: pointer; display: inline-grid; place-items: center;
-      color: transparent; font-size: 14px; font-weight: 900; user-select: none; transition: all 0.08s;
+      width: 25px; height: 25px; border-radius: 7px; border: 1.5px solid var(--border-strong);
+      background: #ffffff; cursor: pointer; display: inline-grid; place-items: center;
+      color: transparent; font-size: 14px; font-weight: 900; user-select: none; transition: 0.1s ease;
     }
-    .set-check.checked { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 2px 5px rgba(5, 150, 105, 0.25); }
+    .set-check:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .set-check.checked { background: var(--primary); border-color: var(--primary-hover); color: #fff; box-shadow: 0 2px 6px rgba(20, 86, 240, 0.28); }
 
     .done-check {
-      width: 26px; height: 26px; border-radius: 99px; border: 2px solid #cbd5e1;
-      background: #fff; cursor: pointer; display: inline-grid; place-items: center;
-      font-size: 13px; font-weight: 900; color: transparent;
+      width: 25px; height: 25px; border-radius: 999px; border: 1.5px solid var(--border-strong);
+      background: #ffffff; cursor: pointer; display: inline-grid; place-items: center;
+      font-size: 13px; font-weight: 900; color: transparent; transition: 0.1s ease;
     }
-    .done-check.checked { background: #16a34a; border-color: #16a34a; color: #fff; }
+    .done-check:hover { border-color: var(--green); background: var(--green-bg); }
+    .done-check.checked { background: var(--green); border-color: #166534; color: #fff; }
 
     .cost-wrap { display: inline-flex; align-items: center; gap: 5px; }
     .cost-cell { font-weight: 800; font-size: 13px; white-space: nowrap; cursor: pointer; padding: 3px 6px; border-radius: 6px; }
-    .cost-cell:hover { background: #e2e8f0; }
-    .extra-tag { display: block; font-size: 10px; font-weight: 600; color: #d97706; }
+    .cost-cell:hover { background: var(--primary-soft); color: var(--primary); }
+    .extra-tag { display: block; font-size: 10px; font-weight: 700; color: var(--orange); }
     .qr-mini-btn {
-      border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a;
-      font-size: 10.5px; font-weight: 800; padding: 3px 6px; border-radius: 6px; cursor: pointer;
+      border: 1.5px solid var(--border); background: #ffffff; color: var(--text);
+      font-size: 10.5px; font-weight: 800; padding: 3px 6px; border-radius: 6px; cursor: pointer; transition: 0.12s;
     }
-    .qr-mini-btn:hover { background: #065f46; color: #fff; border-color: #065f46; }
+    .qr-mini-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary-hover); }
 
-    .note-input { width: 100px; border: 1px solid transparent; background: transparent; padding: 4px 6px; border-radius: 6px; font-family: inherit; font-size: 12px; }
+    .note-input { width: 100px; border: 1.5px solid transparent; background: transparent; padding: 4px 6px; border-radius: 6px; font-family: inherit; font-size: 12px; color: var(--text); }
     .note-input:hover, .note-input:focus { border-color: var(--border-strong); background: #fff; outline: none; }
 
-    table.sheet tfoot td { background: #f1f5f9; font-weight: 700; font-size: 12px; padding: 9px 6px; border-top: 2px solid #cbd5e1; text-align: center; }
-    .col-count-ok { color: #059669; background: #d1fae5; padding: 2px 6px; border-radius: 6px; }
-    .col-count-warn { color: #b45309; background: #fef3c7; padding: 2px 6px; border-radius: 6px; }
+    table.sheet tfoot td { background: #f1f5f9; font-weight: 800; font-size: 12px; padding: 9px 6px; border-top: 1.5px solid var(--border); text-align: center; }
+    .col-count-ok { color: var(--green); background: var(--green-bg); border: 1px solid var(--green-bd); padding: 2px 6px; border-radius: 6px; }
+    .col-count-warn { color: var(--amber); background: var(--amber-bg); border: 1px solid var(--amber-bd); padding: 2px 6px; border-radius: 6px; }
     .col-count-zero { color: #94a3b8; }
 
-    /* Courts */
+    /* Courts — Aqua Splash header + crisp borders */
     .courts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-bottom: 16px; }
-    .court-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); }
-    .court-head { background: #065f46; color: #fff; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; }
-    .court-timer { font-size: 14px; font-weight: 800; background: rgba(0,0,0,0.22); padding: 3px 9px; border-radius: 99px; }
-    .court-surface { background: linear-gradient(180deg, #10b981 0%, #059669 100%); padding: 14px; }
-    .court-lines { border: 2px solid rgba(255,255,255,0.75); border-radius: 8px; padding: 10px; display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
+    .court-card { background: var(--surface); border: 1.5px solid var(--aqua-border); border-radius: 13px; overflow: hidden; box-shadow: var(--shadow-sm); }
+    .court-head { background: var(--aqua); color: var(--aqua-ink); border-bottom: 2px solid var(--aqua-border); padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; }
+    .court-timer { font-size: 13.5px; font-weight: 800; background: rgba(255,255,255,0.68); color: var(--aqua-ink); border: 1px solid rgba(11,46,51,0.22); padding: 2px 9px; border-radius: 999px; }
+    .court-surface { background: linear-gradient(180deg, #16a34a 0%, #15803d 100%); padding: 14px; }
+    .court-lines { border: 2px solid rgba(255,255,255,0.82); border-radius: 8px; padding: 10px; display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
     .court-net { width: 2px; height: 100%; min-height: 106px; border-left: 2px dashed rgba(255,255,255,0.85); display: grid; place-items: center; }
-    .court-net span { background: #064e3b; color: #fff; font-size: 10px; font-weight: 800; padding: 3px 5px; border-radius: 99px; }
+    .court-net span { background: #0f172a; color: #fff; font-size: 10px; font-weight: 800; padding: 3px 5px; border-radius: 999px; }
     .team-col { display: flex; flex-direction: column; gap: 8px; }
-    .slot-box { background: rgba(255,255,255,0.95); border-radius: 8px; padding: 8px 9px; min-height: 46px; display: flex; align-items: center; justify-content: space-between; gap: 5px; cursor: pointer; border: 2px solid transparent; }
-    .slot-box.empty { background: rgba(255,255,255,0.18); border: 1.5px dashed rgba(255,255,255,0.65); color: #fff; justify-content: center; font-size: 12px; font-weight: 600; }
-    .slot-box.selected-slot { border-color: #facc15; box-shadow: 0 0 0 3px rgba(250,204,21,0.4); }
-    .court-foot { padding: 10px 13px; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; background: #fff; }
+    .slot-box { background: rgba(255,255,255,0.96); border-radius: 8px; padding: 8px 9px; min-height: 46px; display: flex; align-items: center; justify-content: space-between; gap: 5px; cursor: pointer; border: 1.5px solid var(--border); }
+    .slot-box.empty { background: rgba(255,255,255,0.18); border: 1.5px dashed rgba(255,255,255,0.75); color: #fff; justify-content: center; font-size: 12px; font-weight: 700; }
+    .slot-box.selected-slot { border-color: var(--peach); box-shadow: 0 0 0 3px rgba(255,190,152,0.55); }
+    .court-foot { padding: 10px 13px; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; background: #ffffff; border-top: 1px solid var(--border-soft); }
 
     .queue-grid { display: flex; flex-wrap: wrap; gap: 7px; }
-    .queue-chip { border: 1px solid var(--border); background: #fff; border-radius: 10px; padding: 7px 10px; display: flex; align-items: center; gap: 7px; cursor: pointer; }
+    .queue-chip { border: 1.5px solid var(--border); border-left: 3.5px solid var(--indigo); background: #fff; border-radius: 9px; padding: 7px 10px; display: flex; align-items: center; gap: 7px; cursor: pointer; transition: 0.13s; }
+    .queue-chip:hover { border-color: var(--primary); background: var(--primary-soft); }
     .queue-chip.on-court { opacity: 0.42; pointer-events: none; background: #f1f5f9; }
 
     /* Bill */
@@ -287,26 +341,26 @@
     .zalo-preview {
       width: 100%; min-height: 340px; font-family: 'Consolas', 'Courier New', monospace;
       font-size: 13px; line-height: 1.55; padding: 13px;
-      border: 1px solid var(--border-strong); border-radius: 10px; background: #f8fafc; resize: vertical;
+      border: 1.5px solid var(--border-strong); border-radius: 10px; background: #f8fafc; resize: vertical;
     }
 
     /* Modals */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(2px);
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.48); backdrop-filter: blur(2px);
       display: none; align-items: center; justify-content: center; z-index: 100; padding: 14px;
     }
     .modal-backdrop.open { display: flex; }
-    .modal { background: #fff; border-radius: 14px; width: 100%; max-width: 440px; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28); overflow: hidden; }
-    .modal-head { padding: 13px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 15px; }
+    .modal { background: #fff; border: 1.5px solid var(--border); border-top: 3.5px solid var(--indigo); border-radius: 14px; width: 100%; max-width: 440px; box-shadow: var(--shadow); overflow: hidden; }
+    .modal-head { padding: 13px 16px; border-bottom: 1.5px solid var(--border-soft); background: var(--cloud); display: flex; align-items: center; justify-content: space-between; font-weight: 800; font-size: 15px; }
     .modal-body { padding: 15px 16px; display: flex; flex-direction: column; gap: 11px; }
-    .modal-foot { padding: 11px 16px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; background: #f8fafc; }
-    .qr-img-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
+    .modal-foot { padding: 11px 16px; border-top: 1.5px solid var(--border-soft); display: flex; justify-content: flex-end; gap: 8px; background: #f8fafc; }
+    .qr-img-box { background: #f8fafc; border: 1.5px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
     .qr-img-box img { max-width: 260px; width: 100%; height: auto; border-radius: 8px; }
 
     .toast {
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(80px);
-      background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 99px;
-      font-size: 13px; font-weight: 600; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; box-shadow: var(--shadow);
       opacity: 0; transition: all 0.22s; z-index: 200; max-width: 92vw; text-align: center;
     }
     .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
@@ -345,15 +399,15 @@
 
       <nav class="nav-tabs">
         <button class="nav-tab active" data-tab="sheet" onclick="switchTab('sheet')">📋 Bảng Set</button>
-        <button class="nav-tab" data-tab="courts" onclick="switchTab('courts')">🏟️ Xếp Sân <span class="nav-badge" id="navActiveCourts">2</span></button>
+        <button class="nav-tab" data-tab="courts" onclick="switchTab('courts')">🏟️ Xếp Sân <span class="nav-badge" id="navActiveCourts">4</span></button>
         <button class="nav-tab" data-tab="bill" onclick="switchTab('bill')">💸 Bill & QR</button>
       </nav>
 
       <div class="topbar-actions">
-        <button class="btn btn-ghost-light btn-sm" onclick="openAddPlayerModal()">➕ Thêm</button>
+        <button class="btn btn-primary btn-sm" onclick="openAddPlayerModal()">➕ Thêm</button>
         <button class="btn btn-ghost-light btn-sm" onclick="fetchFromSheet(true)" title="Tải lại từ Google Sheet">🔄 Tải lại</button>
         <a class="btn btn-ghost-light btn-sm hidden" id="btnOpenSheet" href="#" target="_blank" rel="noopener">📊 Sheet</a>
-        <button class="btn btn-ghost-light btn-sm" onclick="archiveAndResetSession()">📁 Chốt buổi</button>
+        <button class="btn btn-peach btn-sm" onclick="archiveAndResetSession()">📁 Chốt buổi</button>
         <button class="btn btn-ghost-light btn-sm" onclick="openApiSettingsModal()" title="Cài đặt kết nối API & Mã PIN">⚙️</button>
       </div>
     </div>
@@ -373,13 +427,8 @@
         <div class="kpi-sub" id="kpiSetsSub">≈ 0 trận</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label"><span id="kpiUnitLabel">Tiền / Người (Buổi)</span><span>🏸</span></div>
-        <div class="kpi-value tabular green" id="kpiUnitPrice">0đ</div>
-        <div class="kpi-sub" id="kpiUnitSub">—</div>
-      </div>
-      <div class="kpi-card">
         <div class="kpi-label"><span>Tổng cần thu</span><span>💰</span></div>
-        <div class="kpi-value tabular" id="kpiTotalCollect">0đ</div>
+        <div class="kpi-value tabular green" id="kpiTotalCollect">0đ</div>
         <div class="kpi-sub" id="kpiCostCompare">—</div>
       </div>
       <div class="kpi-card">
@@ -391,89 +440,101 @@
 
     <!-- ==================== TAB 1: BẢNG SET & TIỀN ==================== -->
     <div id="tab-sheet">
-      <section class="card">
+      <section class="card accent-aqua">
         <div class="card-header">
-          <div class="card-title">⚙️ Chỉnh giá buổi chơi & Số cầu đã dùng</div>
-          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-            <span id="pricingBadgeSummary" style="font-size:12px; color:#065f46; font-weight:600; background:#ecfdf5; padding:4px 10px; border-radius:99px; border:1px solid #a7f3d0;"></span>
+          <div class="card-title">⚙️ Tính tiền buổi chơi (Sân + Cầu)</div>
+          <div style="display:flex; gap:7px; align-items:center; flex-wrap:wrap;">
+            <span id="pricingBadgeSummary" style="font-size:12px; color:#0369a1; font-weight:800; background:var(--blue-bg); padding:4px 10px; border-radius:999px; border:1px solid var(--blue-bd);"></span>
+            <button type="button" class="btn btn-peach btn-sm" id="btnProfitLock" onclick="toggleProfitPin()" title="Nhập mã PIN Host để xem/chỉnh lợi nhuận">🔒</button>
             <button class="btn btn-sm" onclick="togglePricingBody()" id="btnTogglePricing">Thu gọn ▲</button>
           </div>
         </div>
         <div class="card-body" id="pricingBody">
-          <div class="pricing-modes">
-            <button class="mode-pill active" data-mode="session_split" onclick="setPricingMode('session_split')">
-              <strong>1. Chia đều theo buổi + Tiền cầu</strong>
-              <span>(Tiền sân + Số cầu × Giá cầu + Phụ phí) ÷ Số người</span>
-            </button>
-            <button class="mode-pill" data-mode="session_fixed" onclick="setPricingMode('session_fixed')">
-              <strong>2. Giá buổi cố định + Tiền cầu chia đều</strong>
-              <span>Phí buổi cố định Nam/Nữ + (Tiền cầu ÷ Số người)</span>
-            </button>
-            <button class="mode-pill" data-mode="per_set" onclick="setPricingMode('per_set')">
-              <strong>3. Tính theo số Set (Tùy chọn phụ)</strong>
-              <span>Số Set đã đánh × Đơn giá/Set (Nam / Nữ)</span>
-            </button>
-          </div>
-
-          <!-- Mode 1 & 2: Session + Shuttlecocks -->
-          <div id="pricingInputs_session">
-            <div class="form-grid">
-              <div class="field" id="fieldCourtCost">
-                <label>Tổng tiền sân cả buổi (VNĐ)</label>
-                <input type="number" class="input tabular" id="cfgCourtCost" step="10000" oninput="updateConfig()" />
-              </div>
-              <div class="field hidden" id="fieldSessionFixedMale">
-                <label>Giá buổi cố định — Nam (VNĐ)</label>
-                <input type="number" class="input tabular" id="cfgSessionFixedMale" step="5000" oninput="updateConfig()" />
-              </div>
-              <div class="field hidden" id="fieldSessionFixedFemale">
-                <label>Giá buổi cố định — Nữ (VNĐ)</label>
-                <input type="number" class="input tabular" id="cfgSessionFixedFemale" step="5000" oninput="updateConfig()" />
-              </div>
-              <div class="field">
-                <label>Số trái cầu đã dùng (<span id="shuttleTotalPreview" style="color:#059669; font-weight:700;">0đ</span>)</label>
-                <div style="display:flex; gap:5px; align-items:center;">
-                  <button type="button" class="btn btn-sm" style="padding:6px 11px; font-weight:800;" onclick="stepShuttle(-1)">−</button>
-                  <input type="number" class="input tabular" id="cfgShuttleQty" min="0" step="1" style="text-align:center; font-weight:800;" oninput="updateConfig()" />
-                  <button type="button" class="btn btn-sm btn-primary" style="padding:6px 11px; font-weight:800;" onclick="stepShuttle(1)">+</button>
-                </div>
-              </div>
-              <div class="field">
-                <label>Đơn giá 1 trái cầu (VNĐ)</label>
-                <input type="number" class="input tabular" id="cfgShuttlePrice" step="1000" oninput="updateConfig()" />
-              </div>
-              <div class="field">
-                <label>Phụ phí chung (nước, trà đá...)</label>
-                <input type="number" class="input tabular" id="cfgOtherCost" step="5000" oninput="updateConfig()" />
-              </div>
-              <div class="field" id="fieldFemaleDiscountVnd">
-                <label>Giảm cho Nữ / buổi (VNĐ)</label>
-                <input type="number" class="input tabular" id="cfgFemaleDiscountVnd" step="5000" min="0" oninput="updateConfig()" />
-              </div>
-              <div class="field">
-                <label>Làm tròn tiền</label>
-                <select class="select" id="cfgRounding" onchange="updateConfig()">
-                  <option value="1000">Làm tròn lên 1.000đ</option>
-                  <option value="5000">Làm tròn lên 5.000đ</option>
-                  <option value="1">Không làm tròn</option>
-                </select>
-              </div>
-            </div>
-            <div style="margin-top:10px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:12.5px; color:var(--text-muted);">
-              <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:600; color:var(--text);">
-                <input type="checkbox" id="cfgOnlyPlayedSets" onchange="updateConfig()" style="width:16px; height:16px; accent-color:#059669;" />
-                Chỉ tính tiền người đã đánh ≥ 1 Set (bỏ tích = chia cho tất cả người có tên trong danh sách)
+          <div class="form-grid">
+            <div class="field">
+              <label style="display:flex; align-items:center; justify-content:space-between; gap:4px;">
+                <span>Số người (Nam / Nữ)</span>
+                <button type="button" class="btn btn-xs" style="padding:1px 6px; font-size:10.5px;" onclick="resetAutoPlayerCounts()" title="Xóa nhập tay để tự đếm theo bảng dưới">Tự đếm</button>
               </label>
-              <span id="sessionBreakdownHint" class="tabular" style="font-weight:600; color:#065f46;"></span>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px;">
+                <input type="number" class="input tabular" id="cfgCustomMaleCount" min="0" step="1" placeholder="♂ Nam" title="Số Nam (để trống = tự đếm bảng)" style="background:#fffbeb; border-color:#fcd34d; font-weight:700;" oninput="updateConfig()" />
+                <input type="number" class="input tabular" id="cfgCustomFemaleCount" min="0" step="1" placeholder="♀ Nữ" title="Số Nữ (để trống = tự đếm bảng)" style="background:#fff1f2; border-color:#fda4af; font-weight:700;" oninput="updateConfig()" />
+              </div>
+              <div id="autoPlayersHint" style="font-size:11px; color:#059669; font-weight:700; margin-top:3px;"></div>
+            </div>
+            <div class="field">
+              <label>Số sân</label>
+              <div style="display:flex; gap:4px; align-items:center;">
+                <button type="button" class="btn btn-sm" style="padding:6px 10px; font-weight:800;" onclick="stepCourtCount(-1)">−</button>
+                <input type="number" class="input tabular" id="cfgCourtCount" min="1" step="1" style="text-align:center; font-weight:800;" oninput="updateConfig()" />
+                <button type="button" class="btn btn-sm btn-primary" style="padding:6px 10px; font-weight:800;" onclick="stepCourtCount(1)">+</button>
+              </div>
+              <div id="courtTotalPreview" style="font-size:11px; color:#059669; font-weight:700; margin-top:3px;"></div>
+            </div>
+            <div class="field">
+              <label>Giá 1 sân / buổi (VNĐ)</label>
+              <input type="number" class="input tabular" id="cfgPricePerCourt" step="10000" min="0" oninput="updateConfig()" />
+            </div>
+            <div class="field">
+              <label style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                <span>Loại cầu (ống 12 trái)</span>
+                <button type="button" class="btn btn-xs" style="padding:1px 6px; font-size:10.5px;" onclick="openShuttleCatalogModal()">✏️ Bảng giá cầu</button>
+              </label>
+              <select class="select" id="cfgShuttleTypeId" onchange="onSelectShuttleType(this.value)"></select>
+              <div id="shuttleUnitInfo" style="font-size:11px; color:#059669; font-weight:600; margin-top:3px;"></div>
+            </div>
+            <div class="field">
+              <label>Số trái cầu (<span id="shuttleTotalPreview" style="color:#059669; font-weight:700;">0đ</span>)</label>
+              <div style="display:flex; gap:4px; align-items:center;">
+                <button type="button" class="btn btn-sm" style="padding:6px 10px; font-weight:800;" onclick="stepShuttle(-1)">−</button>
+                <input type="number" class="input tabular" id="cfgShuttleQty" min="0" step="1" style="text-align:center; font-weight:800; min-width:52px;" oninput="updateConfig()" />
+                <button type="button" class="btn btn-sm btn-primary" style="padding:6px 10px; font-weight:800;" onclick="stepShuttle(1)">+</button>
+                <button type="button" class="btn btn-sm" style="padding:6px 8px; font-size:11.5px; font-weight:700;" title="Cộng nhanh 1 ống 12 trái" onclick="stepShuttle(12)">+1 ống</button>
+              </div>
+              <div id="shuttleTubesHint" style="font-size:11px; color:var(--text-muted); margin-top:3px;"></div>
+            </div>
+            <div class="field">
+              <label>Nam hơn Nữ (VNĐ)</label>
+              <input type="number" class="input tabular" id="cfgMaleExtraDiff" step="5000" min="0" oninput="updateConfig()" />
+            </div>
+            <div class="field">
+              <label>Làm tròn tiền</label>
+              <select class="select" id="cfgRounding" onchange="updateConfig()">
+                <option value="1000">Làm tròn lên 1.000đ</option>
+                <option value="5000">Làm tròn lên 5.000đ</option>
+                <option value="1">Không làm tròn</option>
+              </select>
             </div>
           </div>
 
-          <!-- Mode 3: Per Set (optional) -->
-          <div id="pricingInputs_per_set" class="form-grid hidden">
-            <div class="field"><label>Giá 1 Set — Nam (VNĐ)</label><input type="number" class="input tabular" id="cfgPriceMale" step="1000" oninput="updateConfig()" /></div>
-            <div class="field"><label>Giá 1 Set — Nữ (VNĐ)</label><input type="number" class="input tabular" id="cfgPriceFemale" step="1000" oninput="updateConfig()" /></div>
-            <div class="field"><label>Phụ phí cố định / người</label><input type="number" class="input tabular" id="cfgFixedFee" step="5000" oninput="updateConfig()" /></div>
-            <div class="field"><label>Chi phí thực Sân+Cầu (đối soát)</label><input type="number" class="input tabular" id="cfgActualCostRef" step="10000" oninput="updateConfig()" /></div>
+          <!-- Vùng ẩn lợi nhuận — phong cách .snop-strip Amber từ abera-qa-base -->
+          <div id="profitSecretBox" class="hidden" style="margin-top:12px; padding:12px 14px; background:#fffbeb; border:1.5px solid var(--amber-bd); border-left:4px solid #d97706; border-radius:10px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+              <strong style="font-size:13px; color:#92400e;">🔓 Khu vực riêng của Host (Đã mở khóa bằng PIN)</strong>
+              <button type="button" class="btn btn-xs" onclick="lockProfitPin()">🔒 Ẩn ngay</button>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Tiền lợi nhuận mong muốn (VNĐ)</label>
+                <input type="number" class="input tabular" id="cfgProfitTarget" step="10000" min="0" oninput="updateConfig()" />
+              </div>
+              <div class="field">
+                <label>Phụ phí chung khác (nước, đá...)</label>
+                <input type="number" class="input tabular" id="cfgOtherCost" step="5000" min="0" oninput="updateConfig()" />
+              </div>
+              <div class="field" style="grid-column: span 2;">
+                <label>Tổng kết nội bộ Host</label>
+                <div id="profitSecretSummary" class="tabular" style="padding:7px 10px; background:#fff; border:1px solid #fde68a; border-radius:8px; font-size:12.5px; font-weight:700; color:#78350f;">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:10px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:12.5px; color:var(--text-muted);">
+            <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:600; color:var(--text);">
+              <input type="checkbox" id="cfgOnlyPlayedSets" onchange="updateConfig()" style="width:16px; height:16px; accent-color:#059669;" />
+              Chỉ tính tiền người đã đánh ≥ 1 Set
+            </label>
+            <span id="sessionBreakdownHint" class="tabular" style="font-weight:700; color:#065f46;"></span>
           </div>
         </div>
       </section>
@@ -702,6 +763,72 @@
     </div>
   </div>
 
+  <!-- SHUTTLE CATALOG MODAL -->
+  <div class="modal-backdrop" id="shuttleCatalogModal">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-head">
+        <span>🏸 Bảng giá các loại cầu (Ống 12 trái)</span>
+        <button class="btn btn-xs" onclick="closeModal('shuttleCatalogModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:12px; color:var(--text-muted);">
+          Nhập <strong>Tên cầu</strong> và <strong>Giá 1 ống (12 trái)</strong> — hệ thống tự tính đơn giá từng trái. Bấm sửa trực tiếp hoặc thêm loại cầu mới bên dưới.
+        </div>
+        <div style="max-height:280px; overflow-y:auto; border:1px solid var(--border); border-radius:10px;">
+          <table style="width:100%; border-collapse:collapse; font-size:13px;">
+            <thead>
+              <tr style="background:#eef5f2; color:#064e3b; font-size:12px;">
+                <th style="padding:8px; text-align:left; border-bottom:1px solid var(--border);">Tên loại cầu</th>
+                <th style="padding:8px; text-align:right; border-bottom:1px solid var(--border); width:135px;">Giá 1 ống (12 trái)</th>
+                <th style="padding:8px; text-align:right; border-bottom:1px solid var(--border); width:95px;">Giá / 1 trái</th>
+                <th style="padding:8px; text-align:center; border-bottom:1px solid var(--border); width:40px;"></th>
+              </tr>
+            </thead>
+            <tbody id="shuttleCatalogBody"></tbody>
+          </table>
+        </div>
+        <div style="background:#f8fafc; border:1px dashed var(--border-strong); border-radius:10px; padding:10px;">
+          <div style="font-size:12px; font-weight:700; color:#065f46; margin-bottom:7px;">➕ Thêm loại cầu mới</div>
+          <div style="display:grid; grid-template-columns:1.3fr 1fr auto; gap:8px; align-items:end;">
+            <div class="field">
+              <label>Tên cầu</label>
+              <input type="text" class="input" id="newShuttleName" placeholder="VD: Hải Yến S70, Ba Sao..." />
+            </div>
+            <div class="field">
+              <label>Giá 1 ống (VNĐ)</label>
+              <input type="number" class="input tabular" id="newShuttleTubePrice" step="5000" placeholder="VD: 264000" />
+            </div>
+            <button type="button" class="btn btn-primary" onclick="addShuttleType()">Thêm</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-primary" onclick="closeModal('shuttleCatalogModal')">Xong</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFIT PIN MODAL -->
+  <div class="modal-backdrop" id="profitPinModal">
+    <div class="modal" style="max-width:340px;">
+      <div class="modal-head">
+        <span>🔐 Nhập mã PIN Host</span>
+        <button class="btn btn-xs" onclick="closeModal('profitPinModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>Mã PIN để xem & chỉnh tiền lợi nhuận</label>
+          <input type="password" inputmode="numeric" maxlength="8" class="input tabular" id="profitPinInput" placeholder="••••" onkeydown="if(event.key==='Enter') confirmProfitPin()" style="text-align:center; font-size:20px; letter-spacing:8px; font-weight:800;" />
+        </div>
+        <div id="profitPinError" style="color:#dc2626; font-size:12px; font-weight:600; display:none;">Sai mã PIN! Vui lòng thử lại.</div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeModal('profitPinModal')">Đóng</button>
+        <button class="btn btn-primary" onclick="confirmProfitPin()">Mở khóa</button>
+      </div>
+    </div>
+  </div>
+
   <!-- API SETTINGS MODAL -->
   <div class="modal-backdrop" id="apiSettingsModal">
     <div class="modal">
@@ -732,9 +859,18 @@
     // =========================================================================
     // CẤU HÌNH API GOOGLE APPS SCRIPT (ĐÃ GẮN SẴN LINK CỦA BẠN)
     // =========================================================================
+    const DEFAULT_SHUTTLE_TYPES = [
+      { id: 'tc',  name: 'Thành Công',  tubePrice: 240000, perTube: 12 },
+      { id: 'hy',  name: 'Hải Yến S70', tubePrice: 264000, perTube: 12 },
+      { id: 'vs',  name: 'VinaStar',    tubePrice: 252000, perTube: 12 },
+      { id: 's88', name: 'Cầu 88',      tubePrice: 276000, perTube: 12 },
+      { id: 'ynx', name: 'Yonex AS-30', tubePrice: 660000, perTube: 12 }
+    ];
+
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzVj0vVC0FVeMarjbHAaLEqcgcQtq_p9gmkbQcbqSQghTX8DB9OxKMfqPYTSB7xcHhk/exec';
-    const CACHE_KEY = 'badminton_ghp_cache_v2';
+    const CACHE_KEY = 'badminton_ghp_cache_v8';
     const SETTINGS_KEY = 'badminton_ghp_settings_v1';
+    const PROFIT_PIN = '0000';
 
     const RANKS = [
       { id: 'K',          label: 'Khá (K)',   score: 7, cls: 'rank-K' },
@@ -781,20 +917,21 @@
       queueSort: 'sets',
       spreadsheetUrl: '',
       config: {
-        cfgVersion: 2,
-        mode: 'session_split',
+        cfgVersion: 8,
+        mode: 'session_profit',
+        customMaleCount: '',
+        customFemaleCount: '',
+        courtCount: 2,
+        pricePerCourt: 240000,
         courtCost: 480000,
+        shuttleTypeId: 'hy',
         shuttleQty: 20,
-        shuttlePrice: 23000,
+        shuttlePrice: 22000,
+        shuttleTypes: JSON.parse(JSON.stringify(DEFAULT_SHUTTLE_TYPES)),
         otherCost: 0,
-        femaleDiscountVnd: 10000,
-        sessionFixedMale: 50000,
-        sessionFixedFemale: 40000,
+        profitTarget: 0,
+        maleExtraDiff: 10000,
         onlyPlayedSets: false,
-        priceMale: 15000,
-        priceFemale: 12000,
-        fixedFee: 0,
-        actualCostRef: 950000,
         rounding: 1000
       },
       billInfo: {
@@ -803,7 +940,9 @@
       },
       courts: [
         { id: 1, name: 'Sân 1', slots: [null, null, null, null], startedAt: null, elapsedSec: 0, running: false },
-        { id: 2, name: 'Sân 2', slots: [null, null, null, null], startedAt: null, elapsedSec: 0, running: false }
+        { id: 2, name: 'Sân 2', slots: [null, null, null, null], startedAt: null, elapsedSec: 0, running: false },
+        { id: 3, name: 'Sân 3', slots: [null, null, null, null], startedAt: null, elapsedSec: 0, running: false },
+        { id: 4, name: 'Sân 4', slots: [null, null, null, null], startedAt: null, elapsedSec: 0, running: false }
       ],
       matchHistory: []
     };
@@ -814,6 +953,7 @@
     let saveDebounceTimer = null;
     let isSaving = false;
     let pendingResave = false;
+    let profitUnlocked = false;
 
     // =========================================================================
     // API SYNC ENGINE (FETCH + STALE-WHILE-REVALIDATE CACHE)
@@ -861,16 +1001,35 @@
       if (Array.isArray(data.players)) state.players = data.players;
       state.numSets = data.numSets || 9;
       state.nextId = data.nextId || (state.players.length + 1);
+      const wasOldVersion = !data.config || !data.config.cfgVersion || data.config.cfgVersion < 7;
       if (data.config) {
         const merged = { ...state.config, ...data.config };
-        if (!data.config.cfgVersion || data.config.cfgVersion < 2) {
-          merged.mode = 'session_split';
-          merged.cfgVersion = 2;
+        if (!Array.isArray(merged.shuttleTypes) || !merged.shuttleTypes.length) {
+          merged.shuttleTypes = JSON.parse(JSON.stringify(DEFAULT_SHUTTLE_TYPES));
+        }
+        if (!merged.shuttleTypeId) merged.shuttleTypeId = merged.shuttleTypes[0].id;
+        if (merged.courtCount === undefined) merged.courtCount = 2;
+        if (merged.pricePerCourt === undefined) {
+          merged.pricePerCourt = Math.round((Number(merged.courtCost) || 480000) / Math.max(1, Number(merged.courtCount) || 2));
+        }
+        if (wasOldVersion) {
+          merged.mode = 'session_profit';
+          merged.cfgVersion = 7;
+          if (merged.maleExtraDiff === undefined) merged.maleExtraDiff = 10000;
+          if (merged.profitTarget === undefined) merged.profitTarget = 0;
         }
         state.config = merged;
       }
       if (data.billInfo) state.billInfo = { ...state.billInfo, ...data.billInfo };
-      if (Array.isArray(data.courts) && data.courts.length) state.courts = data.courts;
+      if (Array.isArray(data.courts) && data.courts.length) {
+        state.courts = data.courts;
+        if (wasOldVersion) {
+          while (state.courts.length < 4) {
+            const n = state.courts.length + 1;
+            state.courts.push({ id: n, name: `Sân ${n}`, slots: [null, null, null, null], startedAt: null, elapsedSec: 0, running: false });
+          }
+        }
+      }
       if (Array.isArray(data.matchHistory)) state.matchHistory = data.matchHistory;
       if (data.spreadsheetUrl) {
         state.spreadsheetUrl = data.spreadsheetUrl;
@@ -1061,10 +1220,166 @@
     }
 
     // =========================================================================
-    // PRICING ENGINE (Tính theo buổi + Số trái cầu đã dùng)
+    // SHUTTLECOCK CATALOG (Tên cầu + Giá 1 ống 12 trái)
+    // =========================================================================
+    function getShuttleTypes() {
+      if (!Array.isArray(state.config.shuttleTypes) || !state.config.shuttleTypes.length) {
+        state.config.shuttleTypes = JSON.parse(JSON.stringify(DEFAULT_SHUTTLE_TYPES));
+      }
+      return state.config.shuttleTypes;
+    }
+
+    function getActiveShuttle() {
+      const list = getShuttleTypes();
+      const found = list.find(s => s.id === state.config.shuttleTypeId) || list[0];
+      const perTube = Number(found.perTube) || 12;
+      const unitPrice = Math.round((Number(found.tubePrice) || 0) / perTube);
+      return { ...found, perTube, unitPrice };
+    }
+
+    function renderShuttleSelect() {
+      const sel = document.getElementById('cfgShuttleTypeId');
+      if (!sel) return;
+      const list = getShuttleTypes();
+      const active = getActiveShuttle();
+      state.config.shuttleTypeId = active.id;
+      state.config.shuttlePrice = active.unitPrice;
+      sel.innerHTML = list.map(s => {
+        const u = Math.round((Number(s.tubePrice) || 0) / (Number(s.perTube) || 12));
+        return `<option value="${escapeHtml(s.id)}" ${s.id === active.id ? 'selected' : ''}>${escapeHtml(s.name)} — ${formatVND(s.tubePrice)}/ống (${formatVND(u)}/trái)</option>`;
+      }).join('');
+      const infoEl = document.getElementById('shuttleUnitInfo');
+      if (infoEl) infoEl.textContent = `${formatVND(active.tubePrice)} ÷ ${active.perTube} trái = ${formatVND(active.unitPrice)} / trái`;
+    }
+
+    function onSelectShuttleType(id) {
+      state.config.shuttleTypeId = id;
+      const active = getActiveShuttle();
+      state.config.shuttlePrice = active.unitPrice;
+      renderShuttleSelect();
+      scheduleSave();
+      renderAll();
+    }
+
+    function openShuttleCatalogModal() {
+      renderShuttleCatalog();
+      document.getElementById('newShuttleName').value = '';
+      document.getElementById('newShuttleTubePrice').value = '';
+      document.getElementById('shuttleCatalogModal').classList.add('open');
+    }
+
+    function renderShuttleCatalog() {
+      const list = getShuttleTypes();
+      const tbody = document.getElementById('shuttleCatalogBody');
+      tbody.innerHTML = list.map((s, idx) => {
+        const unit = Math.round((Number(s.tubePrice) || 0) / (Number(s.perTube) || 12));
+        return `<tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:6px 8px;">
+            <input class="input" style="padding:5px 8px; font-weight:600;" value="${escapeHtml(s.name)}" onchange="updateShuttleTypeField(${idx}, 'name', this.value)" />
+          </td>
+          <td style="padding:6px 8px;">
+            <input type="number" class="input tabular" style="padding:5px 8px; text-align:right; font-weight:700;" step="1000" value="${Number(s.tubePrice) || 0}" onchange="updateShuttleTypeField(${idx}, 'tubePrice', this.value)" />
+          </td>
+          <td class="tabular" style="padding:6px 8px; text-align:right; font-weight:700; color:#059669;">${formatVND(unit)}</td>
+          <td style="padding:6px 4px; text-align:center;">
+            ${list.length > 1 ? `<button type="button" class="btn btn-xs" style="border:none; background:transparent; color:#94a3b8;" onclick="deleteShuttleType(${idx})">✕</button>` : ''}
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function updateShuttleTypeField(idx, field, val) {
+      const list = getShuttleTypes();
+      if (!list[idx]) return;
+      if (field === 'tubePrice') list[idx].tubePrice = Math.max(0, Number(val) || 0);
+      else list[idx].name = String(val || '').trim() || 'Cầu chưa đặt tên';
+      renderShuttleCatalog();
+      renderShuttleSelect();
+      scheduleSave();
+      renderAll();
+    }
+
+    function addShuttleType() {
+      const name = document.getElementById('newShuttleName').value.trim();
+      const tubePrice = Number(document.getElementById('newShuttleTubePrice').value) || 0;
+      if (!name) { alert('Vui lòng nhập tên loại cầu!'); return; }
+      if (tubePrice <= 0) { alert('Vui lòng nhập giá 1 ống cầu!'); return; }
+      const list = getShuttleTypes();
+      const newId = 'st_' + Date.now();
+      list.push({ id: newId, name, tubePrice, perTube: 12 });
+      state.config.shuttleTypeId = newId;
+      document.getElementById('newShuttleName').value = '';
+      document.getElementById('newShuttleTubePrice').value = '';
+      renderShuttleCatalog();
+      renderShuttleSelect();
+      scheduleSave();
+      renderAll();
+      showToast(`Đã thêm cầu "${name}" (${formatVND(tubePrice)}/ống)`);
+    }
+
+    function deleteShuttleType(idx) {
+      const list = getShuttleTypes();
+      if (list.length <= 1) return;
+      const removed = list.splice(idx, 1)[0];
+      if (state.config.shuttleTypeId === removed.id) state.config.shuttleTypeId = list[0].id;
+      renderShuttleCatalog();
+      renderShuttleSelect();
+      scheduleSave();
+      renderAll();
+    }
+
+    // =========================================================================
+    // PROFIT PIN LOCK / UNLOCK (PIN mặc định: 0000)
+    // =========================================================================
+    function toggleProfitPin() {
+      if (profitUnlocked) {
+        lockProfitPin();
+        return;
+      }
+      document.getElementById('profitPinInput').value = '';
+      document.getElementById('profitPinError').style.display = 'none';
+      document.getElementById('profitPinModal').classList.add('open');
+      setTimeout(() => document.getElementById('profitPinInput').focus(), 60);
+    }
+
+    function confirmProfitPin() {
+      const val = document.getElementById('profitPinInput').value.trim();
+      if (val !== PROFIT_PIN) {
+        document.getElementById('profitPinError').style.display = 'block';
+        document.getElementById('profitPinInput').select();
+        return;
+      }
+      profitUnlocked = true;
+      closeModal('profitPinModal');
+      updateProfitVisibility();
+      renderAll();
+      showToast('Đã mở khóa khu vực lợi nhuận Host!');
+    }
+
+    function lockProfitPin() {
+      profitUnlocked = false;
+      updateProfitVisibility();
+      renderAll();
+      showToast('Đã ẩn khu vực lợi nhuận!');
+    }
+
+    function updateProfitVisibility() {
+      const box = document.getElementById('profitSecretBox');
+      const btn = document.getElementById('btnProfitLock');
+      if (box) box.classList.toggle('hidden', !profitUnlocked);
+      if (btn) {
+        btn.textContent = profitUnlocked ? '🔓 Ẩn' : '🔒';
+        btn.title = profitUnlocked ? 'Bấm để ẩn lợi nhuận' : 'Nhập mã PIN Host để xem/chỉnh lợi nhuận';
+      }
+    }
+
+    // =========================================================================
+    // PRICING ENGINE (Số người + Tiền sân + Tiền cầu + Lợi nhuận ẩn -> Nam/Nữ)
     // =========================================================================
     function calculatePricing() {
       const cfg = state.config;
+      const activeShuttle = getActiveShuttle();
+      cfg.shuttlePrice = activeShuttle.unitPrice;
       const costs = {};
       let totalSets = 0, activePlayers = 0;
 
@@ -1074,55 +1389,49 @@
         if (s > 0) activePlayers++;
       });
 
-      const shuttleTotal = (cfg.shuttleQty || 0) * (cfg.shuttlePrice || 0);
+      const shuttleTotal = Math.round((cfg.shuttleQty || 0) * ((Number(activeShuttle.tubePrice) || 0) / activeShuttle.perTube));
       const billedPlayers = cfg.onlyPlayedSets
         ? state.players.filter(p => countPlayerSets(p) > 0)
         : state.players;
-      const billedCount = billedPlayers.length;
-      const billedFemales = billedPlayers.filter(p => p.gender === 'F').length;
+      const listCount = billedPlayers.length;
+      const listFemales = billedPlayers.filter(p => p.gender === 'F').length;
+      const listMales = listCount - listFemales;
       const billedSet = new Set(billedPlayers.map(p => p.id));
 
-      let sessionActualCost = (cfg.courtCost || 0) + shuttleTotal + (cfg.otherCost || 0);
-      let malePrice = 0, femalePrice = 0, shuttlePerPerson = 0;
+      // Nếu Host nhập tay Số Nam / Số Nữ -> dùng số đó; nếu để trống -> tự đếm theo danh sách
+      const hasCustomM = cfg.customMaleCount !== '' && cfg.customMaleCount !== null && cfg.customMaleCount !== undefined;
+      const hasCustomF = cfg.customFemaleCount !== '' && cfg.customFemaleCount !== null && cfg.customFemaleCount !== undefined;
+      const calcMales = hasCustomM ? Math.max(0, parseInt(cfg.customMaleCount, 10) || 0) : listMales;
+      const calcFemales = hasCustomF ? Math.max(0, parseInt(cfg.customFemaleCount, 10) || 0) : listFemales;
+      const calcTotalCount = calcMales + calcFemales;
 
-      if (cfg.mode === 'session_split') {
-        // Chia đều (Tiền sân + Tiền cầu + Phụ phí) theo đầu người trong buổi
-        // Nếu Nữ giảm D đồng: Nam trả X, Nữ trả max(0, X - D) sao cho tổng thu đủ 100% chi phí!
-        const disc = Math.max(0, Number(cfg.femaleDiscountVnd) || 0);
-        if (billedCount > 0) {
-          const rawMale = (sessionActualCost + billedFemales * disc) / billedCount;
-          const rawFemale = Math.max(0, rawMale - disc);
-          malePrice = roundUp(rawMale, cfg.rounding || 1000);
-          femalePrice = roundUp(rawFemale, cfg.rounding || 1000);
-          shuttlePerPerson = Math.round(shuttleTotal / billedCount);
-        }
-        state.players.forEach(p => {
-          const base = billedSet.has(p.id) ? (p.gender === 'F' ? femalePrice : malePrice) : 0;
-          costs[p.id] = Math.max(0, base + (p.extra || 0));
-        });
-      } else if (cfg.mode === 'session_fixed') {
-        // Phí buổi cố định Nam/Nữ + (Tiền cầu + Phụ phí chung) chia đều đầu người
-        const sharedPool = shuttleTotal + (cfg.otherCost || 0);
-        const sharedPerPerson = billedCount > 0 ? (sharedPool / billedCount) : 0;
-        shuttlePerPerson = billedCount > 0 ? Math.round(shuttleTotal / billedCount) : 0;
-        malePrice = roundUp((cfg.sessionFixedMale || 0) + sharedPerPerson, cfg.rounding || 1000);
-        femalePrice = roundUp((cfg.sessionFixedFemale || 0) + sharedPerPerson, cfg.rounding || 1000);
-        state.players.forEach(p => {
-          const base = billedSet.has(p.id) ? (p.gender === 'F' ? femalePrice : malePrice) : 0;
-          costs[p.id] = Math.max(0, base + (p.extra || 0));
-        });
-      } else {
-        // Mode 3: per_set (tùy chọn phụ)
-        sessionActualCost = cfg.actualCostRef || ((cfg.courtCost || 0) + shuttleTotal + (cfg.otherCost || 0));
-        malePrice = cfg.priceMale || 0;
-        femalePrice = cfg.priceFemale || 0;
-        state.players.forEach(p => {
-          const s = countPlayerSets(p);
-          const rate = (p.gender === 'F') ? (cfg.priceFemale || 0) : (cfg.priceMale || 0);
-          const base = s > 0 ? (s * rate + (cfg.fixedFee || 0)) : 0;
-          costs[p.id] = Math.max(0, base + (p.extra || 0));
-        });
+      const courtCount = Math.max(1, Number(cfg.courtCount) || 1);
+      const pricePerCourt = Math.max(0, Number(cfg.pricePerCourt) || 0);
+      const courtTotal = courtCount * pricePerCourt;
+      cfg.courtCost = courtTotal;
+
+      const sessionActualCost = courtTotal + shuttleTotal + (cfg.otherCost || 0);
+      const profitTarget = Math.max(0, Number(cfg.profitTarget) || 0);
+      const targetRevenue = sessionActualCost + profitTarget;
+      const diff = Math.max(0, Number(cfg.maleExtraDiff) || 0); // Mặc định Nam hơn Nữ 10.000đ
+
+      let malePrice = 0, femalePrice = 0;
+      if (calcTotalCount > 0) {
+        // Giải phương trình: calcMales * (xNu + diff) + calcFemales * xNu = targetRevenue
+        // => xNu = (targetRevenue - calcMales * diff) / calcTotalCount
+        // => xNam = xNu + diff
+        const rawFemale = Math.max(0, (targetRevenue - calcMales * diff) / calcTotalCount);
+        femalePrice = roundUp(rawFemale, cfg.rounding || 1000);
+        malePrice = femalePrice + diff;
       }
+
+      const plannedRevenue = calcMales * malePrice + calcFemales * femalePrice;
+      const plannedProfit = plannedRevenue - sessionActualCost;
+
+      state.players.forEach(p => {
+        const base = billedSet.has(p.id) ? (p.gender === 'F' ? femalePrice : malePrice) : 0;
+        costs[p.id] = Math.max(0, base + (p.extra || 0));
+      });
 
       let totalCollect = 0, totalPaid = 0, paidCount = 0;
       state.players.forEach(p => {
@@ -1132,10 +1441,23 @@
       });
 
       return {
-        costs, totalSets, activePlayers, billedCount,
-        malePrice, femalePrice, shuttlePerPerson,
-        sessionActualCost, shuttleTotal, totalCollect, totalPaid, paidCount
+        costs, totalSets, activePlayers,
+        billedCount: listCount, calcTotalCount, calcMales, calcFemales,
+        courtCount, pricePerCourt, courtTotal,
+        malePrice, femalePrice, diff,
+        sessionActualCost, profitTarget, targetRevenue,
+        plannedRevenue, plannedProfit,
+        actualProfit: totalCollect - sessionActualCost,
+        shuttleTotal, totalCollect, totalPaid, paidCount
       };
+    }
+
+    function stepCourtCount(delta) {
+      const next = Math.max(1, (Number(state.config.courtCount) || 1) + delta);
+      state.config.courtCount = next;
+      document.getElementById('cfgCourtCount').value = next;
+      scheduleSave();
+      renderAll();
     }
 
     function stepShuttle(delta) {
@@ -1161,40 +1483,30 @@
       document.getElementById('btnTogglePricing').textContent = hidden ? 'Mở cấu hình ▼' : 'Thu gọn ▲';
     }
 
-    function setPricingMode(mode) {
-      state.config.mode = mode;
-      syncConfigInputs();
+    function resetAutoPlayerCounts() {
+      state.config.customMaleCount = '';
+      state.config.customFemaleCount = '';
+      document.getElementById('cfgCustomMaleCount').value = '';
+      document.getElementById('cfgCustomFemaleCount').value = '';
       scheduleSave();
       renderAll();
+      showToast('Đã chuyển về tự đếm Nam/Nữ theo bảng!');
     }
 
     function syncConfigInputs() {
       const cfg = state.config;
-      document.querySelectorAll('.mode-pill').forEach(el => el.classList.toggle('active', el.dataset.mode === cfg.mode));
-      const isPerSet = cfg.mode === 'per_set';
-      const isFixed = cfg.mode === 'session_fixed';
-      document.getElementById('pricingInputs_session').classList.toggle('hidden', isPerSet);
-      document.getElementById('pricingInputs_per_set').classList.toggle('hidden', !isPerSet);
-
-      document.getElementById('fieldCourtCost').classList.toggle('hidden', isFixed);
-      document.getElementById('fieldFemaleDiscountVnd').classList.toggle('hidden', isFixed);
-      document.getElementById('fieldSessionFixedMale').classList.toggle('hidden', !isFixed);
-      document.getElementById('fieldSessionFixedFemale').classList.toggle('hidden', !isFixed);
-
-      document.getElementById('cfgCourtCost').value = cfg.courtCost;
-      document.getElementById('cfgSessionFixedMale').value = cfg.sessionFixedMale;
-      document.getElementById('cfgSessionFixedFemale').value = cfg.sessionFixedFemale;
+      document.getElementById('cfgCustomMaleCount').value = (cfg.customMaleCount !== '' && cfg.customMaleCount !== undefined && cfg.customMaleCount !== null) ? cfg.customMaleCount : '';
+      document.getElementById('cfgCustomFemaleCount').value = (cfg.customFemaleCount !== '' && cfg.customFemaleCount !== undefined && cfg.customFemaleCount !== null) ? cfg.customFemaleCount : '';
+      document.getElementById('cfgCourtCount').value = cfg.courtCount || 2;
+      document.getElementById('cfgPricePerCourt').value = cfg.pricePerCourt || 0;
       document.getElementById('cfgShuttleQty').value = cfg.shuttleQty;
-      document.getElementById('cfgShuttlePrice').value = cfg.shuttlePrice;
-      document.getElementById('cfgOtherCost').value = cfg.otherCost;
-      document.getElementById('cfgFemaleDiscountVnd').value = cfg.femaleDiscountVnd;
+      renderShuttleSelect();
+      document.getElementById('cfgMaleExtraDiff').value = cfg.maleExtraDiff !== undefined ? cfg.maleExtraDiff : 10000;
       document.getElementById('cfgRounding').value = cfg.rounding;
+      document.getElementById('cfgProfitTarget').value = cfg.profitTarget || 0;
+      document.getElementById('cfgOtherCost').value = cfg.otherCost || 0;
       document.getElementById('cfgOnlyPlayedSets').checked = !!cfg.onlyPlayedSets;
-
-      document.getElementById('cfgPriceMale').value = cfg.priceMale;
-      document.getElementById('cfgPriceFemale').value = cfg.priceFemale;
-      document.getElementById('cfgFixedFee').value = cfg.fixedFee;
-      document.getElementById('cfgActualCostRef').value = cfg.actualCostRef;
+      updateProfitVisibility();
     }
 
     function syncBillInputs() {
@@ -1207,21 +1519,22 @@
 
     function updateConfig() {
       const cfg = state.config;
-      cfg.cfgVersion = 2;
-      cfg.courtCost = Number(document.getElementById('cfgCourtCost').value) || 0;
-      cfg.sessionFixedMale = Number(document.getElementById('cfgSessionFixedMale').value) || 0;
-      cfg.sessionFixedFemale = Number(document.getElementById('cfgSessionFixedFemale').value) || 0;
+      cfg.cfgVersion = 8;
+      cfg.mode = 'session_profit';
+      const rawM = document.getElementById('cfgCustomMaleCount').value.trim();
+      const rawF = document.getElementById('cfgCustomFemaleCount').value.trim();
+      cfg.customMaleCount = rawM !== '' ? Math.max(0, parseInt(rawM, 10) || 0) : '';
+      cfg.customFemaleCount = rawF !== '' ? Math.max(0, parseInt(rawF, 10) || 0) : '';
+      cfg.courtCount = Math.max(1, Number(document.getElementById('cfgCourtCount').value) || 1);
+      cfg.pricePerCourt = Math.max(0, Number(document.getElementById('cfgPricePerCourt').value) || 0);
+      cfg.courtCost = cfg.courtCount * cfg.pricePerCourt;
       cfg.shuttleQty = Math.max(0, Number(document.getElementById('cfgShuttleQty').value) || 0);
-      cfg.shuttlePrice = Number(document.getElementById('cfgShuttlePrice').value) || 0;
-      cfg.otherCost = Number(document.getElementById('cfgOtherCost').value) || 0;
-      cfg.femaleDiscountVnd = Math.max(0, Number(document.getElementById('cfgFemaleDiscountVnd').value) || 0);
+      cfg.shuttlePrice = getActiveShuttle().unitPrice;
+      cfg.maleExtraDiff = Math.max(0, Number(document.getElementById('cfgMaleExtraDiff').value) || 0);
       cfg.rounding = Number(document.getElementById('cfgRounding').value) || 1000;
+      cfg.profitTarget = Math.max(0, Number(document.getElementById('cfgProfitTarget').value) || 0);
+      cfg.otherCost = Math.max(0, Number(document.getElementById('cfgOtherCost').value) || 0);
       cfg.onlyPlayedSets = !!document.getElementById('cfgOnlyPlayedSets').checked;
-
-      cfg.priceMale = Number(document.getElementById('cfgPriceMale').value) || 0;
-      cfg.priceFemale = Number(document.getElementById('cfgPriceFemale').value) || 0;
-      cfg.fixedFee = Number(document.getElementById('cfgFixedFee').value) || 0;
-      cfg.actualCostRef = Number(document.getElementById('cfgActualCostRef').value) || 0;
       scheduleSave();
       renderAll();
     }
@@ -1292,24 +1605,37 @@
       document.getElementById('kpiSetsSub').textContent = `≈ ${(pricing.totalSets / 4).toFixed(1).replace('.0', '')} trận`;
 
       const cfg = state.config;
+      const activeShuttle = getActiveShuttle();
+      const isCustomPlayers = (cfg.customMaleCount !== '' && cfg.customMaleCount !== undefined) || (cfg.customFemaleCount !== '' && cfg.customFemaleCount !== undefined);
+      document.getElementById('autoPlayersHint').textContent =
+        `Tổng ${pricing.calcTotalCount} (${pricing.calcMales} Nam + ${pricing.calcFemales} Nữ)${isCustomPlayers ? ' • nhập tay' : ' • tự đếm'}`;
+      document.getElementById('courtTotalPreview').textContent =
+        `Tiền sân: ${pricing.courtCount} × ${formatVND(pricing.pricePerCourt)} = ${formatVND(pricing.courtTotal)}`;
       document.getElementById('shuttleTotalPreview').textContent = formatVND(pricing.shuttleTotal);
-      if (cfg.mode === 'per_set') {
-        document.getElementById('kpiUnitLabel').textContent = 'Đơn giá / Set';
-        document.getElementById('kpiUnitPrice').textContent = formatVND(pricing.malePrice);
-        document.getElementById('kpiUnitSub').textContent = `Nam ${formatVND(cfg.priceMale)} • Nữ ${formatVND(cfg.priceFemale)}`;
-        document.getElementById('pricingBadgeSummary').textContent = `Theo Set: Nam ${formatVND(cfg.priceMale)} • Nữ ${formatVND(cfg.priceFemale)}`;
-      } else {
-        document.getElementById('kpiUnitLabel').textContent = 'Tiền / Người (Buổi)';
-        document.getElementById('kpiUnitPrice').textContent = formatVND(pricing.malePrice);
-        document.getElementById('kpiUnitSub').textContent = `Nam ${formatVND(pricing.malePrice)} • Nữ ${formatVND(pricing.femalePrice)} (cầu ${cfg.shuttleQty} trái)`;
-        document.getElementById('pricingBadgeSummary').textContent = `Sân + ${cfg.shuttleQty} cầu (${formatVND(pricing.shuttleTotal)}) → Nam ${formatVND(pricing.malePrice)} / Nữ ${formatVND(pricing.femalePrice)}`;
-        document.getElementById('sessionBreakdownHint').textContent =
-          `Chia cho ${pricing.billedCount} người • Tiền cầu: ${cfg.shuttleQty} × ${formatVND(cfg.shuttlePrice)} = ${formatVND(pricing.shuttleTotal)} (~${formatVND(pricing.shuttlePerPerson)}/người)`;
+      const tubes = Math.floor((cfg.shuttleQty || 0) / activeShuttle.perTube);
+      const rem = (cfg.shuttleQty || 0) % activeShuttle.perTube;
+      const tubesHint = document.getElementById('shuttleTubesHint');
+      if (tubesHint) {
+        tubesHint.textContent = cfg.shuttleQty > 0
+          ? `= ${tubes > 0 ? tubes + ' ống ' : ''}${rem > 0 ? rem + ' trái' : (tubes > 0 ? 'tròn' : '0 trái')}`
+          : 'Chưa tính tiền cầu';
+      }
+
+      document.getElementById('pricingBadgeSummary').textContent = `Nam ${formatVND(pricing.malePrice)} • Nữ ${formatVND(pricing.femalePrice)}`;
+      document.getElementById('sessionBreakdownHint').textContent =
+        `Sân ${formatVND(pricing.courtTotal)} + Cầu ${formatVND(pricing.shuttleTotal)} → Nam ${formatVND(pricing.malePrice)} • Nữ ${formatVND(pricing.femalePrice)}`;
+
+      if (profitUnlocked) {
+        const extraNote = (pricing.calcTotalCount !== pricing.billedCount)
+          ? ` <span style="color:#b45309; font-weight:600;">(Bảng dưới hiện có ${pricing.billedCount} người → tổng thu bảng: ${formatVND(pricing.totalCollect)})</span>`
+          : '';
+        document.getElementById('profitSecretSummary').innerHTML =
+          `Sân (${pricing.courtCount} × ${formatVND(pricing.pricePerCourt)} = <strong>${formatVND(pricing.courtTotal)}</strong>) + Cầu (<strong>${formatVND(pricing.shuttleTotal)}</strong>)${cfg.otherCost ? ' + Khác (<strong>' + formatVND(cfg.otherCost) + '</strong>)' : ''} = Chi phí <strong>${formatVND(pricing.sessionActualCost)}</strong><br>` +
+          `Dự thu ${pricing.calcTotalCount} người (${pricing.calcMales} Nam, ${pricing.calcFemales} Nữ): <strong>${formatVND(pricing.plannedRevenue)}</strong> • Lợi nhuận: <strong style="color:#059669;">${pricing.plannedProfit >= 0 ? '+' : ''}${formatVND(pricing.plannedProfit)}</strong>${extraNote}`;
       }
 
       document.getElementById('kpiTotalCollect').textContent = formatVND(pricing.totalCollect);
-      const diff = pricing.totalCollect - pricing.sessionActualCost;
-      document.getElementById('kpiCostCompare').textContent = `Chi: ${formatVND(pricing.sessionActualCost)} (${diff >= 0 ? '+' : ''}${formatVND(diff)})`;
+      document.getElementById('kpiCostCompare').textContent = `Nam ${formatVND(pricing.malePrice)} • Nữ ${formatVND(pricing.femalePrice)}`;
 
       document.getElementById('kpiPaidProgress').textContent = `${pricing.paidCount} / ${state.players.length}`;
       document.getElementById('kpiPaidAmount').textContent = `Thu: ${formatVND(pricing.totalPaid)} • Thiếu: ${formatVND(pricing.totalCollect - pricing.totalPaid)}`;
@@ -1714,19 +2040,9 @@
       const lines = [];
       lines.push(`🏸 TỔNG KẾT TIỀN SÂN: ${(b.sessionName || 'KÈO CẦU LÔNG').toUpperCase()}`);
       lines.push(`━━━━━━━━━━━━━━━━━━━━━━`);
-      if (state.config.mode === 'per_set') {
-        lines.push(`📌 Đơn giá: Nam ${formatVND(state.config.priceMale)}/set | Nữ ${formatVND(state.config.priceFemale)}/set`);
-      } else if (state.config.mode === 'session_fixed') {
-        lines.push(`📌 Phí buổi: Nam ${formatVND(state.config.sessionFixedMale)} | Nữ ${formatVND(state.config.sessionFixedFemale)}`);
-        lines.push(`📌 Tiền cầu: ${state.config.shuttleQty} trái × ${formatVND(state.config.shuttlePrice)} = ${formatVND(pricing.shuttleTotal)} (~${formatVND(pricing.shuttlePerPerson)}/người)`);
-        if (state.config.otherCost > 0) lines.push(`📌 Phụ phí chung: ${formatVND(state.config.otherCost)}`);
-        lines.push(`📌 Tổng/người: Nam ${formatVND(pricing.malePrice)} | Nữ ${formatVND(pricing.femalePrice)}`);
-      } else {
-        lines.push(`📌 Tiền sân: ${formatVND(state.config.courtCost)}`);
-        lines.push(`📌 Tiền cầu: ${state.config.shuttleQty} trái × ${formatVND(state.config.shuttlePrice)} = ${formatVND(pricing.shuttleTotal)}`);
-        if (state.config.otherCost > 0) lines.push(`📌 Phụ phí chung: ${formatVND(state.config.otherCost)}`);
-        lines.push(`📌 Chia ${pricing.billedCount} người → Nam ${formatVND(pricing.malePrice)} | Nữ ${formatVND(pricing.femalePrice)}`);
-      }
+      const activeShuttle = getActiveShuttle();
+      lines.push(`📌 Loại cầu: ${activeShuttle.name} (${state.config.shuttleQty} trái)`);
+      lines.push(`📌 Mức đóng buổi: Nam ${formatVND(pricing.malePrice)} | Nữ ${formatVND(pricing.femalePrice)}`);
       lines.push(`📌 Tổng lượt đánh: ${pricing.totalSets} set`);
       lines.push('');
 
@@ -1735,7 +2051,7 @@
         const s = countPlayerSets(p);
         const c = pricing.costs[p.id] || 0;
         const notePart = p.note ? ` (${p.note})` : '';
-        const setPart = (state.config.mode === 'per_set' || s > 0) ? ` (${s} set)` : '';
+        const setPart = s > 0 ? ` (${s} set)` : '';
         lines.push(`${String(idx + 1).padStart(2, '0')}. ${p.done ? '✅' : '⏳'} ${p.name}${notePart}${setPart}: ${formatVND(c)}`);
       });
 
@@ -1749,22 +2065,39 @@
       }
       document.getElementById('zaloPreview').value = lines.join('\n');
 
-      const diff = pricing.totalCollect - pricing.sessionActualCost;
       const unpaidList = state.players.filter(p => !p.done && (pricing.costs[p.id] || 0) > 0);
+      const hostProfitSection = profitUnlocked ? `
+          <div style="display:flex; justify-content:space-between; padding:10px 12px; background:#fffbeb; border:1px dashed #f59e0b; border-radius:8px;">
+            <span>🔒 Tiền sân (${pricing.courtCount} × ${formatVND(pricing.pricePerCourt)})</span><strong class="tabular">${formatVND(pricing.courtTotal)}</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; padding:10px 12px; background:#fffbeb; border:1px dashed #f59e0b; border-radius:8px;">
+            <span>🔒 Tiền cầu (${state.config.shuttleQty} trái ${activeShuttle.name})</span><strong class="tabular">${formatVND(pricing.shuttleTotal)}</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; padding:10px 12px; background:#fffbeb; border:1px dashed #f59e0b; border-radius:8px;">
+            <span>🔒 Tổng chi phí (Sân + Cầu${state.config.otherCost ? ' + Khác' : ''})</span><strong class="tabular">${formatVND(pricing.sessionActualCost)}</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; padding:10px 12px; background:${pricing.plannedProfit >= 0 ? '#ecfdf5' : '#fef2f2'}; border:1px solid ${pricing.plannedProfit >= 0 ? '#a7f3d0' : '#fecaca'}; border-radius:8px;">
+            <strong>🔓 Lợi nhuận (${pricing.calcTotalCount} người)</strong><strong class="tabular" style="color:${pricing.plannedProfit >= 0 ? '#059669' : '#dc2626'};">${pricing.plannedProfit >= 0 ? '+' : ''}${formatVND(pricing.plannedProfit)}</strong>
+          </div>` : `
+          <div style="text-align:right;">
+            <button type="button" class="btn btn-xs" onclick="toggleProfitPin()">🔒 Mở xem lợi nhuận Host (PIN)</button>
+          </div>`;
+
       document.getElementById('reconcileBox').innerHTML = `
         <div style="display:flex; flex-direction:column; gap:9px;">
           <div style="display:flex; justify-content:space-between; padding:10px 12px; background:#f8fafc; border-radius:8px;">
-            <span>Chi phí sân + cầu + nước</span><strong class="tabular">${formatVND(pricing.sessionActualCost)}</strong>
+            <span>Đơn giá buổi (Nam / Nữ)</span><strong class="tabular" style="color:#065f46;">${formatVND(pricing.malePrice)} / ${formatVND(pricing.femalePrice)}</strong>
           </div>
           <div style="display:flex; justify-content:space-between; padding:10px 12px; background:#f8fafc; border-radius:8px;">
-            <span>Tổng dự thu (${state.players.length} người)</span><strong class="tabular" style="color:#065f46;">${formatVND(pricing.totalCollect)}</strong>
+            <span>Tổng cần thu (${state.players.length} người)</span><strong class="tabular" style="color:#065f46;">${formatVND(pricing.totalCollect)}</strong>
           </div>
-          <div style="display:flex; justify-content:space-between; padding:10px 12px; background:${diff >= 0 ? '#ecfdf5' : '#fef2f2'}; border:1px solid ${diff >= 0 ? '#a7f3d0' : '#fecaca'}; border-radius:8px;">
-            <strong>Chênh lệch quỹ</strong><strong class="tabular" style="color:${diff >= 0 ? '#059669' : '#dc2626'};">${diff >= 0 ? '+' : ''}${formatVND(diff)}</strong>
+          <div style="display:flex; justify-content:space-between; padding:10px 12px; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:8px;">
+            <span>Đã thu (${pricing.paidCount}/${state.players.length})</span><strong class="tabular" style="color:#059669;">${formatVND(pricing.totalPaid)}</strong>
           </div>
           <div style="display:flex; justify-content:space-between; padding:10px 12px; background:#fffbeb; border:1px solid #fde68a; border-radius:8px;">
             <strong>Còn thiếu (${unpaidList.length} người)</strong><strong class="tabular" style="color:#b45309;">${formatVND(pricing.totalCollect - pricing.totalPaid)}</strong>
           </div>
+          ${hostProfitSection}
         </div>
         <div style="margin-top:14px;">
           <strong style="font-size:13px; display:block; margin-bottom:8px;">📱 Chưa đóng tiền (bấm QR hoặc tick Done):</strong>

@@ -398,6 +398,34 @@
     .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
     .hidden { display: none !important; }
 
+    /* Full-Screen App Password Gate */
+    .lock-screen {
+      position: fixed; inset: 0; z-index: 9999;
+      background: linear-gradient(160deg, var(--cloud) 0%, #eef4f5 55%, #e6f2f3 100%);
+      display: flex; align-items: center; justify-content: center; padding: 18px;
+    }
+    .lock-card {
+      width: 100%; max-width: 380px; background: #ffffff;
+      border: 1.5px solid var(--border); border-top: 4px solid var(--primary);
+      border-radius: 16px; padding: 26px 22px 22px; box-shadow: var(--shadow);
+      text-align: center;
+    }
+    .lock-logo {
+      width: 56px; height: 56px; margin: 0 auto 12px; border-radius: 14px;
+      background: var(--aqua); border: 1.5px solid var(--aqua-border);
+      display: grid; place-items: center; font-size: 28px;
+      box-shadow: 0 4px 12px rgba(11, 46, 51, 0.16);
+    }
+    .lock-pin-input {
+      width: 100%; padding: 12px 14px; margin: 14px 0 8px;
+      border: 1.5px solid var(--border-strong); border-radius: 10px;
+      font-size: 24px; font-weight: 800; letter-spacing: 10px; text-align: center;
+      color: var(--text); background: #f8fafc; outline: none;
+    }
+    .lock-pin-input:focus { border-color: var(--primary); background: #ffffff; box-shadow: 0 0 0 3px rgba(20, 86, 240, 0.14); }
+    body.app-locked { overflow: hidden; }
+    body.app-locked > header, body.app-locked > main { visibility: hidden; }
+
     @media (max-width: 1024px) {
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .bill-layout { grid-template-columns: 1fr; }
@@ -413,7 +441,19 @@
     }
   </style>
 </head>
-<body>
+<body class="app-locked">
+
+  <!-- FULL-SCREEN APP PASSWORD GATE (Mật khẩu: 0000) -->
+  <div class="lock-screen" id="appLockScreen">
+    <div class="lock-card">
+      <div class="lock-logo">🏸</div>
+      <h2 style="margin:0 0 4px; font-size:19px; font-weight:800; color:var(--text);">Badminton Host Pro</h2>
+      <p style="margin:0; font-size:12.5px; color:var(--text-muted);">Nhập mật khẩu Host để mở ứng dụng</p>
+      <input type="password" inputmode="numeric" maxlength="8" class="lock-pin-input tabular" id="appLockInput" placeholder="••••" autocomplete="off" onkeydown="if(event.key==='Enter') unlockApp()" />
+      <div id="appLockError" style="color:var(--danger); font-size:12.5px; font-weight:700; min-height:18px; margin-bottom:10px;"></div>
+      <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; padding:10px 14px; font-size:14px;" onclick="unlockApp()">🔓 Mở khóa vào App</button>
+    </div>
+  </div>
 
   <!-- TOP NAVIGATION -->
   <header class="topbar">
@@ -439,6 +479,7 @@
         <button class="btn btn-primary btn-sm" onclick="openAddPlayerModal()">➕ Thêm người</button>
         <button class="btn btn-ghost-light btn-sm" onclick="fetchFromSheet(true)" title="Tải lại từ Google Sheet">🔄 Tải lại</button>
         <button class="btn btn-peach btn-sm" onclick="openCreateSessionModal()">📅 Tạo buổi mới</button>
+        <button class="btn btn-ghost-light btn-sm" onclick="lockApp()" title="Khóa màn hình ứng dụng">🔒</button>
         <button class="btn btn-ghost-light btn-sm" onclick="openApiSettingsModal()" title="Cài đặt kết nối API & Mã PIN">⚙️</button>
       </div>
     </div>
@@ -674,7 +715,10 @@
       <div class="card">
         <div class="card-header">
           <div class="card-title">📜 Lịch sử trận đấu</div>
-          <span class="kpi-sub" id="matchHistoryCount">0 trận</span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="kpi-sub" id="matchHistoryCount">0 trận</span>
+            <button class="btn btn-sm btn-primary" onclick="openMatchModal(null)">➕ Thêm trận</button>
+          </div>
         </div>
         <div class="card-body" id="matchHistoryList"></div>
       </div>
@@ -851,6 +895,54 @@
     </div>
   </div>
 
+  <!-- EDIT / ADD MATCH HISTORY MODAL -->
+  <div class="modal-backdrop" id="matchEditModal">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-head">
+        <span id="matchModalTitle">✏️ Chỉnh sửa lịch sử trận đấu</span>
+        <button class="btn btn-xs" onclick="closeModal('matchEditModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field">
+            <label>Tên sân</label>
+            <input type="text" class="input" id="editMatchCourt" placeholder="VD: Sân 1" />
+          </div>
+          <div class="field">
+            <label>Tỉ số (tuỳ chọn)</label>
+            <input type="text" class="input tabular" id="editMatchScore" placeholder="VD: 21 - 18" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Đội A</label>
+          <input type="text" class="input" id="editMatchTeamA" placeholder="VD: Toán + Hải" />
+        </div>
+        <div class="field">
+          <label>Đội B</label>
+          <input type="text" class="input" id="editMatchTeamB" placeholder="VD: Việt + Phúc Q7" />
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Thời lượng</label>
+            <input type="text" class="input tabular" id="editMatchDuration" placeholder="VD: 14:30" />
+          </div>
+          <div class="field">
+            <label>Giờ kết thúc</label>
+            <input type="text" class="input tabular" id="editMatchFinishedAt" placeholder="VD: 20:15" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Ghi chú (tuỳ chọn)</label>
+          <input type="text" class="input" id="editMatchNote" placeholder="VD: Đánh kèo nước..." />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeModal('matchEditModal')">Hủy</button>
+        <button class="btn btn-primary" onclick="saveMatchEdit()">💾 Lưu trận đấu</button>
+      </div>
+    </div>
+  </div>
+
   <!-- CREATE NEW DAY SESSION MODAL -->
   <div class="modal-backdrop" id="createSessionModal">
     <div class="modal" style="max-width:460px;">
@@ -981,6 +1073,7 @@
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzVj0vVC0FVeMarjbHAaLEqcgcQtq_p9gmkbQcbqSQghTX8DB9OxKMfqPYTSB7xcHhk/exec';
     const CACHE_KEY = 'badminton_ghp_cache_v9';
     const SETTINGS_KEY = 'badminton_ghp_settings_v1';
+    const APP_ACCESS_PIN = '0000';
     const PROFIT_PIN = '0000';
 
     const RANKS = [
@@ -1074,11 +1167,41 @@
 
     let selectedSlot = null;
     let editingExtraPlayerId = null;
+    let editingMatchId = null;
     let currentQrPlayerId = null;
     let saveDebounceTimer = null;
     let isSaving = false;
     let pendingResave = false;
     let profitUnlocked = false;
+
+    // =========================================================================
+    // FULL-SCREEN APP ACCESS PASSWORD GATE (0000)
+    // =========================================================================
+    function unlockApp() {
+      const inp = document.getElementById('appLockInput');
+      const err = document.getElementById('appLockError');
+      if (inp.value.trim() !== APP_ACCESS_PIN) {
+        err.textContent = 'Sai mật khẩu! Vui lòng nhập lại.';
+        inp.value = '';
+        inp.focus();
+        return;
+      }
+      err.textContent = '';
+      document.body.classList.remove('app-locked');
+      document.getElementById('appLockScreen').classList.add('hidden');
+      showToast('Chào mừng Host! 🏸');
+    }
+
+    function lockApp() {
+      profitUnlocked = false;
+      updateProfitVisibility();
+      document.body.classList.add('app-locked');
+      document.getElementById('appLockScreen').classList.remove('hidden');
+      const inp = document.getElementById('appLockInput');
+      inp.value = '';
+      document.getElementById('appLockError').textContent = '';
+      setTimeout(() => inp.focus(), 60);
+    }
 
     // =========================================================================
     // API SYNC ENGINE (FETCH + STALE-WHILE-REVALIDATE CACHE)
@@ -2312,11 +2435,88 @@
 
       document.getElementById('matchHistoryCount').textContent = `${state.matchHistory.length} trận`;
       document.getElementById('matchHistoryList').innerHTML = state.matchHistory.length
-        ? state.matchHistory.map((m, i) => `<div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border); gap:8px; flex-wrap:wrap;">
-            <div><strong style="color:#065f46;">#${state.matchHistory.length - i} • ${escapeHtml(m.courtName)}</strong> <span style="margin-left:6px;"><strong>${escapeHtml(m.teamA)}</strong> vs <strong>${escapeHtml(m.teamB)}</strong></span></div>
-            <div style="font-size:12px; color:var(--text-muted);" class="tabular">⏱ ${m.duration} • ${m.finishedAt}</div>
+        ? state.matchHistory.map((m, i) => `<div style="display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid var(--border-soft); gap:10px; flex-wrap:wrap;">
+            <div style="min-width:0;">
+              <strong style="color:var(--indigo);">#${state.matchHistory.length - i} • ${escapeHtml(m.courtName || 'Sân')}</strong>
+              <span style="margin-left:7px;"><strong>${escapeHtml(m.teamA)}</strong> <span style="color:var(--text-muted);">vs</span> <strong>${escapeHtml(m.teamB)}</strong></span>
+              ${m.score ? `<span class="tabular" style="margin-left:7px; font-size:11.5px; font-weight:800; background:var(--blue-bg); color:#0369a1; border:1px solid var(--blue-bd); padding:1px 7px; border-radius:999px;">${escapeHtml(m.score)}</span>` : ''}
+              ${m.note ? `<span style="margin-left:6px; font-size:12px; color:var(--text-muted);">(${escapeHtml(m.note)})</span>` : ''}
+            </div>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span style="font-size:12px; color:var(--text-muted);" class="tabular">⏱ ${escapeHtml(m.duration || '00:00')} • ${escapeHtml(m.finishedAt || '')}</span>
+              <button class="btn btn-xs" onclick="openMatchModal(${m.id})">✏️ Sửa</button>
+              <button class="btn btn-xs btn-danger-soft" onclick="deleteMatchHistory(${m.id})" title="Xóa trận này">✕</button>
+            </div>
           </div>`).join('')
-        : '<div style="color:var(--text-muted); font-size:13px;">Chưa có trận nào hoàn thành.</div>';
+        : '<div style="color:var(--text-muted); font-size:13px;">Chưa có trận nào hoàn thành. Bạn có thể bấm <strong>✅ Xong (+1 Set)</strong> trên sân hoặc bấm <strong>➕ Thêm trận</strong> để tự ghi lịch sử.</div>';
+    }
+
+    function openMatchModal(matchId) {
+      editingMatchId = matchId;
+      const nowTime = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+      if (matchId === null || matchId === undefined) {
+        document.getElementById('matchModalTitle').textContent = '➕ Thêm trận vào lịch sử';
+        document.getElementById('editMatchCourt').value = 'Sân 1';
+        document.getElementById('editMatchScore').value = '';
+        document.getElementById('editMatchTeamA').value = '';
+        document.getElementById('editMatchTeamB').value = '';
+        document.getElementById('editMatchDuration').value = '15:00';
+        document.getElementById('editMatchFinishedAt').value = nowTime;
+        document.getElementById('editMatchNote').value = '';
+      } else {
+        const m = state.matchHistory.find(x => x.id === matchId);
+        if (!m) return;
+        document.getElementById('matchModalTitle').textContent = '✏️ Chỉnh sửa lịch sử trận đấu';
+        document.getElementById('editMatchCourt').value = m.courtName || '';
+        document.getElementById('editMatchScore').value = m.score || '';
+        document.getElementById('editMatchTeamA').value = m.teamA || '';
+        document.getElementById('editMatchTeamB').value = m.teamB || '';
+        document.getElementById('editMatchDuration').value = m.duration || '';
+        document.getElementById('editMatchFinishedAt').value = m.finishedAt || '';
+        document.getElementById('editMatchNote').value = m.note || '';
+      }
+      document.getElementById('matchEditModal').classList.add('open');
+      setTimeout(() => document.getElementById('editMatchTeamA').focus(), 60);
+    }
+
+    function saveMatchEdit() {
+      const courtName = document.getElementById('editMatchCourt').value.trim() || 'Sân 1';
+      const score = document.getElementById('editMatchScore').value.trim();
+      const teamA = document.getElementById('editMatchTeamA').value.trim() || '—';
+      const teamB = document.getElementById('editMatchTeamB').value.trim() || '—';
+      const duration = document.getElementById('editMatchDuration').value.trim() || '00:00';
+      const finishedAt = document.getElementById('editMatchFinishedAt').value.trim() || '';
+      const note = document.getElementById('editMatchNote').value.trim();
+
+      if (editingMatchId === null || editingMatchId === undefined) {
+        state.matchHistory.unshift({
+          id: Date.now(), courtName, teamA, teamB, score, duration, finishedAt, note
+        });
+        showToast('Đã thêm trận vào lịch sử!');
+      } else {
+        const m = state.matchHistory.find(x => x.id === editingMatchId);
+        if (m) {
+          m.courtName = courtName;
+          m.teamA = teamA;
+          m.teamB = teamB;
+          m.score = score;
+          m.duration = duration;
+          m.finishedAt = finishedAt;
+          m.note = note;
+        }
+        showToast('Đã cập nhật lịch sử trận đấu!');
+      }
+      closeModal('matchEditModal');
+      scheduleSave();
+      renderCourts();
+    }
+
+    function deleteMatchHistory(matchId) {
+      if (!confirm('Xóa trận này khỏi lịch sử? (Không ảnh hưởng số Set đã tick trên bảng)')) return;
+      state.matchHistory = state.matchHistory.filter(x => x.id !== matchId);
+      scheduleSave();
+      renderCourts();
+      showToast('Đã xóa trận khỏi lịch sử!');
     }
 
     setInterval(() => {
@@ -2449,6 +2649,10 @@
     syncBillInputs();
     renderAll();
     fetchFromSheet(false);
+    setTimeout(() => {
+      const inp = document.getElementById('appLockInput');
+      if (inp) inp.focus();
+    }, 80);
   </script>
 </body>
 </html>

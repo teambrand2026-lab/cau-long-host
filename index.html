@@ -373,7 +373,7 @@
         <div class="kpi-sub" id="kpiSetsSub">≈ 0 trận</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label"><span>Đơn giá / Set</span><span>⚡</span></div>
+        <div class="kpi-label"><span id="kpiUnitLabel">Tiền / Người (Buổi)</span><span>🏸</span></div>
         <div class="kpi-value tabular green" id="kpiUnitPrice">0đ</div>
         <div class="kpi-sub" id="kpiUnitSub">—</div>
       </div>
@@ -393,49 +393,87 @@
     <div id="tab-sheet">
       <section class="card">
         <div class="card-header">
-          <div class="card-title">⚙️ Cấu hình tính tiền</div>
-          <div style="display:flex; gap:8px; align-items:center;">
+          <div class="card-title">⚙️ Chỉnh giá buổi chơi & Số cầu đã dùng</div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
             <span id="pricingBadgeSummary" style="font-size:12px; color:#065f46; font-weight:600; background:#ecfdf5; padding:4px 10px; border-radius:99px; border:1px solid #a7f3d0;"></span>
-            <button class="btn btn-sm" onclick="togglePricingBody()" id="btnTogglePricing">Mở cấu hình ▼</button>
+            <button class="btn btn-sm" onclick="togglePricingBody()" id="btnTogglePricing">Thu gọn ▲</button>
           </div>
         </div>
-        <div class="card-body hidden" id="pricingBody">
+        <div class="card-body" id="pricingBody">
           <div class="pricing-modes">
-            <button class="mode-pill active" data-mode="per_set" onclick="setPricingMode('per_set')">
-              <strong>1. Đơn giá cố định / Set</strong>
-              <span>Số Set × Giá/Set (tách Nam / Nữ)</span>
+            <button class="mode-pill active" data-mode="session_split" onclick="setPricingMode('session_split')">
+              <strong>1. Chia đều theo buổi + Tiền cầu</strong>
+              <span>(Tiền sân + Số cầu × Giá cầu + Phụ phí) ÷ Số người</span>
             </button>
-            <button class="mode-pill" data-mode="split_total" onclick="setPricingMode('split_total')">
-              <strong>2. Chia Tổng Sân + Cầu theo Set</strong>
-              <span>Ai đánh bao nhiêu set trả bấy nhiêu phần</span>
+            <button class="mode-pill" data-mode="session_fixed" onclick="setPricingMode('session_fixed')">
+              <strong>2. Giá buổi cố định + Tiền cầu chia đều</strong>
+              <span>Phí buổi cố định Nam/Nữ + (Tiền cầu ÷ Số người)</span>
             </button>
-            <button class="mode-pill" data-mode="split_hybrid" onclick="setPricingMode('split_hybrid')">
-              <strong>3. Sân chia đều + Cầu theo Set</strong>
-              <span>Sân chia đầu người, cầu tính theo số Set</span>
+            <button class="mode-pill" data-mode="per_set" onclick="setPricingMode('per_set')">
+              <strong>3. Tính theo số Set (Tùy chọn phụ)</strong>
+              <span>Số Set đã đánh × Đơn giá/Set (Nam / Nữ)</span>
             </button>
           </div>
 
-          <div id="pricingInputs_per_set" class="form-grid">
+          <!-- Mode 1 & 2: Session + Shuttlecocks -->
+          <div id="pricingInputs_session">
+            <div class="form-grid">
+              <div class="field" id="fieldCourtCost">
+                <label>Tổng tiền sân cả buổi (VNĐ)</label>
+                <input type="number" class="input tabular" id="cfgCourtCost" step="10000" oninput="updateConfig()" />
+              </div>
+              <div class="field hidden" id="fieldSessionFixedMale">
+                <label>Giá buổi cố định — Nam (VNĐ)</label>
+                <input type="number" class="input tabular" id="cfgSessionFixedMale" step="5000" oninput="updateConfig()" />
+              </div>
+              <div class="field hidden" id="fieldSessionFixedFemale">
+                <label>Giá buổi cố định — Nữ (VNĐ)</label>
+                <input type="number" class="input tabular" id="cfgSessionFixedFemale" step="5000" oninput="updateConfig()" />
+              </div>
+              <div class="field">
+                <label>Số trái cầu đã dùng (<span id="shuttleTotalPreview" style="color:#059669; font-weight:700;">0đ</span>)</label>
+                <div style="display:flex; gap:5px; align-items:center;">
+                  <button type="button" class="btn btn-sm" style="padding:6px 11px; font-weight:800;" onclick="stepShuttle(-1)">−</button>
+                  <input type="number" class="input tabular" id="cfgShuttleQty" min="0" step="1" style="text-align:center; font-weight:800;" oninput="updateConfig()" />
+                  <button type="button" class="btn btn-sm btn-primary" style="padding:6px 11px; font-weight:800;" onclick="stepShuttle(1)">+</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Đơn giá 1 trái cầu (VNĐ)</label>
+                <input type="number" class="input tabular" id="cfgShuttlePrice" step="1000" oninput="updateConfig()" />
+              </div>
+              <div class="field">
+                <label>Phụ phí chung (nước, trà đá...)</label>
+                <input type="number" class="input tabular" id="cfgOtherCost" step="5000" oninput="updateConfig()" />
+              </div>
+              <div class="field" id="fieldFemaleDiscountVnd">
+                <label>Giảm cho Nữ / buổi (VNĐ)</label>
+                <input type="number" class="input tabular" id="cfgFemaleDiscountVnd" step="5000" min="0" oninput="updateConfig()" />
+              </div>
+              <div class="field">
+                <label>Làm tròn tiền</label>
+                <select class="select" id="cfgRounding" onchange="updateConfig()">
+                  <option value="1000">Làm tròn lên 1.000đ</option>
+                  <option value="5000">Làm tròn lên 5.000đ</option>
+                  <option value="1">Không làm tròn</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-top:10px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:12.5px; color:var(--text-muted);">
+              <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:600; color:var(--text);">
+                <input type="checkbox" id="cfgOnlyPlayedSets" onchange="updateConfig()" style="width:16px; height:16px; accent-color:#059669;" />
+                Chỉ tính tiền người đã đánh ≥ 1 Set (bỏ tích = chia cho tất cả người có tên trong danh sách)
+              </label>
+              <span id="sessionBreakdownHint" class="tabular" style="font-weight:600; color:#065f46;"></span>
+            </div>
+          </div>
+
+          <!-- Mode 3: Per Set (optional) -->
+          <div id="pricingInputs_per_set" class="form-grid hidden">
             <div class="field"><label>Giá 1 Set — Nam (VNĐ)</label><input type="number" class="input tabular" id="cfgPriceMale" step="1000" oninput="updateConfig()" /></div>
             <div class="field"><label>Giá 1 Set — Nữ (VNĐ)</label><input type="number" class="input tabular" id="cfgPriceFemale" step="1000" oninput="updateConfig()" /></div>
             <div class="field"><label>Phụ phí cố định / người</label><input type="number" class="input tabular" id="cfgFixedFee" step="5000" oninput="updateConfig()" /></div>
             <div class="field"><label>Chi phí thực Sân+Cầu (đối soát)</label><input type="number" class="input tabular" id="cfgActualCostRef" step="10000" oninput="updateConfig()" /></div>
-          </div>
-
-          <div id="pricingInputs_split" class="form-grid hidden">
-            <div class="field"><label>Tổng tiền sân (VNĐ)</label><input type="number" class="input tabular" id="cfgCourtCost" step="10000" oninput="updateConfig()" /></div>
-            <div class="field"><label>Số trái cầu</label><input type="number" class="input tabular" id="cfgShuttleQty" step="1" oninput="updateConfig()" /></div>
-            <div class="field"><label>Giá 1 trái cầu (VNĐ)</label><input type="number" class="input tabular" id="cfgShuttlePrice" step="1000" oninput="updateConfig()" /></div>
-            <div class="field"><label>Phụ phí chung (nước...)</label><input type="number" class="input tabular" id="cfgOtherCost" step="5000" oninput="updateConfig()" /></div>
-            <div class="field"><label>Ưu đãi cho Nữ (%)</label><input type="number" class="input tabular" id="cfgFemaleDiscount" min="0" max="50" step="5" oninput="updateConfig()" /></div>
-            <div class="field">
-              <label>Làm tròn tiền</label>
-              <select class="select" id="cfgRounding" onchange="updateConfig()">
-                <option value="1000">Làm tròn lên 1.000đ</option>
-                <option value="5000">Làm tròn lên 5.000đ</option>
-                <option value="1">Không làm tròn</option>
-              </select>
-            </div>
           </div>
         </div>
       </section>
@@ -695,7 +733,7 @@
     // CẤU HÌNH API GOOGLE APPS SCRIPT (ĐÃ GẮN SẴN LINK CỦA BẠN)
     // =========================================================================
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzVj0vVC0FVeMarjbHAaLEqcgcQtq_p9gmkbQcbqSQghTX8DB9OxKMfqPYTSB7xcHhk/exec';
-    const CACHE_KEY = 'badminton_ghp_cache_v1';
+    const CACHE_KEY = 'badminton_ghp_cache_v2';
     const SETTINGS_KEY = 'badminton_ghp_settings_v1';
 
     const RANKS = [
@@ -743,9 +781,21 @@
       queueSort: 'sets',
       spreadsheetUrl: '',
       config: {
-        mode: 'per_set', priceMale: 15000, priceFemale: 12000, fixedFee: 0,
-        actualCostRef: 950000, courtCost: 480000, shuttleQty: 22, shuttlePrice: 23000,
-        otherCost: 40000, femaleDiscount: 10, rounding: 1000
+        cfgVersion: 2,
+        mode: 'session_split',
+        courtCost: 480000,
+        shuttleQty: 20,
+        shuttlePrice: 23000,
+        otherCost: 0,
+        femaleDiscountVnd: 10000,
+        sessionFixedMale: 50000,
+        sessionFixedFemale: 40000,
+        onlyPlayedSets: false,
+        priceMale: 15000,
+        priceFemale: 12000,
+        fixedFee: 0,
+        actualCostRef: 950000,
+        rounding: 1000
       },
       billInfo: {
         sessionName: 'Kèo Cầu Lông Tối Nay (19h - 22h)',
@@ -811,7 +861,14 @@
       if (Array.isArray(data.players)) state.players = data.players;
       state.numSets = data.numSets || 9;
       state.nextId = data.nextId || (state.players.length + 1);
-      if (data.config) state.config = { ...state.config, ...data.config };
+      if (data.config) {
+        const merged = { ...state.config, ...data.config };
+        if (!data.config.cfgVersion || data.config.cfgVersion < 2) {
+          merged.mode = 'session_split';
+          merged.cfgVersion = 2;
+        }
+        state.config = merged;
+      }
       if (data.billInfo) state.billInfo = { ...state.billInfo, ...data.billInfo };
       if (Array.isArray(data.courts) && data.courts.length) state.courts = data.courts;
       if (Array.isArray(data.matchHistory)) state.matchHistory = data.matchHistory;
@@ -1004,52 +1061,66 @@
     }
 
     // =========================================================================
-    // PRICING ENGINE
+    // PRICING ENGINE (Tính theo buổi + Số trái cầu đã dùng)
     // =========================================================================
     function calculatePricing() {
       const cfg = state.config;
       const costs = {};
-      let totalSets = 0, activePlayers = 0, totalWeightedSets = 0;
+      let totalSets = 0, activePlayers = 0;
 
       state.players.forEach(p => {
         const s = countPlayerSets(p);
         totalSets += s;
         if (s > 0) activePlayers++;
-        const w = (p.gender === 'F') ? (1 - (cfg.femaleDiscount || 0) / 100) : 1;
-        totalWeightedSets += s * w;
       });
 
       const shuttleTotal = (cfg.shuttleQty || 0) * (cfg.shuttlePrice || 0);
-      const sessionActualCost = (cfg.mode === 'per_set')
-        ? (cfg.actualCostRef || 0)
-        : (cfg.courtCost || 0) + shuttleTotal + (cfg.otherCost || 0);
+      const billedPlayers = cfg.onlyPlayedSets
+        ? state.players.filter(p => countPlayerSets(p) > 0)
+        : state.players;
+      const billedCount = billedPlayers.length;
+      const billedFemales = billedPlayers.filter(p => p.gender === 'F').length;
+      const billedSet = new Set(billedPlayers.map(p => p.id));
 
-      let unitSetPrice = 0;
-      if (cfg.mode === 'per_set') {
-        unitSetPrice = cfg.priceMale || 0;
+      let sessionActualCost = (cfg.courtCost || 0) + shuttleTotal + (cfg.otherCost || 0);
+      let malePrice = 0, femalePrice = 0, shuttlePerPerson = 0;
+
+      if (cfg.mode === 'session_split') {
+        // Chia đều (Tiền sân + Tiền cầu + Phụ phí) theo đầu người trong buổi
+        // Nếu Nữ giảm D đồng: Nam trả X, Nữ trả max(0, X - D) sao cho tổng thu đủ 100% chi phí!
+        const disc = Math.max(0, Number(cfg.femaleDiscountVnd) || 0);
+        if (billedCount > 0) {
+          const rawMale = (sessionActualCost + billedFemales * disc) / billedCount;
+          const rawFemale = Math.max(0, rawMale - disc);
+          malePrice = roundUp(rawMale, cfg.rounding || 1000);
+          femalePrice = roundUp(rawFemale, cfg.rounding || 1000);
+          shuttlePerPerson = Math.round(shuttleTotal / billedCount);
+        }
+        state.players.forEach(p => {
+          const base = billedSet.has(p.id) ? (p.gender === 'F' ? femalePrice : malePrice) : 0;
+          costs[p.id] = Math.max(0, base + (p.extra || 0));
+        });
+      } else if (cfg.mode === 'session_fixed') {
+        // Phí buổi cố định Nam/Nữ + (Tiền cầu + Phụ phí chung) chia đều đầu người
+        const sharedPool = shuttleTotal + (cfg.otherCost || 0);
+        const sharedPerPerson = billedCount > 0 ? (sharedPool / billedCount) : 0;
+        shuttlePerPerson = billedCount > 0 ? Math.round(shuttleTotal / billedCount) : 0;
+        malePrice = roundUp((cfg.sessionFixedMale || 0) + sharedPerPerson, cfg.rounding || 1000);
+        femalePrice = roundUp((cfg.sessionFixedFemale || 0) + sharedPerPerson, cfg.rounding || 1000);
+        state.players.forEach(p => {
+          const base = billedSet.has(p.id) ? (p.gender === 'F' ? femalePrice : malePrice) : 0;
+          costs[p.id] = Math.max(0, base + (p.extra || 0));
+        });
+      } else {
+        // Mode 3: per_set (tùy chọn phụ)
+        sessionActualCost = cfg.actualCostRef || ((cfg.courtCost || 0) + shuttleTotal + (cfg.otherCost || 0));
+        malePrice = cfg.priceMale || 0;
+        femalePrice = cfg.priceFemale || 0;
         state.players.forEach(p => {
           const s = countPlayerSets(p);
           const rate = (p.gender === 'F') ? (cfg.priceFemale || 0) : (cfg.priceMale || 0);
           const base = s > 0 ? (s * rate + (cfg.fixedFee || 0)) : 0;
           costs[p.id] = Math.max(0, base + (p.extra || 0));
-        });
-      } else if (cfg.mode === 'split_total') {
-        unitSetPrice = totalWeightedSets > 0 ? (sessionActualCost / totalWeightedSets) : 0;
-        state.players.forEach(p => {
-          const s = countPlayerSets(p);
-          const w = (p.gender === 'F') ? (1 - (cfg.femaleDiscount || 0) / 100) : 1;
-          const raw = s > 0 ? (s * w * unitSetPrice) : 0;
-          costs[p.id] = Math.max(0, (raw > 0 ? roundUp(raw, cfg.rounding || 1000) : 0) + (p.extra || 0));
-        });
-      } else {
-        const fixedPool = (cfg.courtCost || 0) + (cfg.otherCost || 0);
-        const perPlayerCourt = activePlayers > 0 ? (fixedPool / activePlayers) : 0;
-        unitSetPrice = totalWeightedSets > 0 ? (shuttleTotal / totalWeightedSets) : 0;
-        state.players.forEach(p => {
-          const s = countPlayerSets(p);
-          const w = (p.gender === 'F') ? (1 - (cfg.femaleDiscount || 0) / 100) : 1;
-          const raw = s > 0 ? (perPlayerCourt * w + s * w * unitSetPrice) : 0;
-          costs[p.id] = Math.max(0, (raw > 0 ? roundUp(raw, cfg.rounding || 1000) : 0) + (p.extra || 0));
         });
       }
 
@@ -1060,7 +1131,19 @@
         if (p.done) { paidCount++; totalPaid += c; }
       });
 
-      return { costs, totalSets, activePlayers, unitSetPrice, sessionActualCost, shuttleTotal, totalCollect, totalPaid, paidCount };
+      return {
+        costs, totalSets, activePlayers, billedCount,
+        malePrice, femalePrice, shuttlePerPerson,
+        sessionActualCost, shuttleTotal, totalCollect, totalPaid, paidCount
+      };
+    }
+
+    function stepShuttle(delta) {
+      const next = Math.max(0, (Number(state.config.shuttleQty) || 0) + delta);
+      state.config.shuttleQty = next;
+      document.getElementById('cfgShuttleQty').value = next;
+      scheduleSave();
+      renderAll();
     }
 
     // =========================================================================
@@ -1088,19 +1171,30 @@
     function syncConfigInputs() {
       const cfg = state.config;
       document.querySelectorAll('.mode-pill').forEach(el => el.classList.toggle('active', el.dataset.mode === cfg.mode));
-      document.getElementById('pricingInputs_per_set').classList.toggle('hidden', cfg.mode !== 'per_set');
-      document.getElementById('pricingInputs_split').classList.toggle('hidden', cfg.mode === 'per_set');
+      const isPerSet = cfg.mode === 'per_set';
+      const isFixed = cfg.mode === 'session_fixed';
+      document.getElementById('pricingInputs_session').classList.toggle('hidden', isPerSet);
+      document.getElementById('pricingInputs_per_set').classList.toggle('hidden', !isPerSet);
+
+      document.getElementById('fieldCourtCost').classList.toggle('hidden', isFixed);
+      document.getElementById('fieldFemaleDiscountVnd').classList.toggle('hidden', isFixed);
+      document.getElementById('fieldSessionFixedMale').classList.toggle('hidden', !isFixed);
+      document.getElementById('fieldSessionFixedFemale').classList.toggle('hidden', !isFixed);
+
+      document.getElementById('cfgCourtCost').value = cfg.courtCost;
+      document.getElementById('cfgSessionFixedMale').value = cfg.sessionFixedMale;
+      document.getElementById('cfgSessionFixedFemale').value = cfg.sessionFixedFemale;
+      document.getElementById('cfgShuttleQty').value = cfg.shuttleQty;
+      document.getElementById('cfgShuttlePrice').value = cfg.shuttlePrice;
+      document.getElementById('cfgOtherCost').value = cfg.otherCost;
+      document.getElementById('cfgFemaleDiscountVnd').value = cfg.femaleDiscountVnd;
+      document.getElementById('cfgRounding').value = cfg.rounding;
+      document.getElementById('cfgOnlyPlayedSets').checked = !!cfg.onlyPlayedSets;
 
       document.getElementById('cfgPriceMale').value = cfg.priceMale;
       document.getElementById('cfgPriceFemale').value = cfg.priceFemale;
       document.getElementById('cfgFixedFee').value = cfg.fixedFee;
       document.getElementById('cfgActualCostRef').value = cfg.actualCostRef;
-      document.getElementById('cfgCourtCost').value = cfg.courtCost;
-      document.getElementById('cfgShuttleQty').value = cfg.shuttleQty;
-      document.getElementById('cfgShuttlePrice').value = cfg.shuttlePrice;
-      document.getElementById('cfgOtherCost').value = cfg.otherCost;
-      document.getElementById('cfgFemaleDiscount').value = cfg.femaleDiscount;
-      document.getElementById('cfgRounding').value = cfg.rounding;
     }
 
     function syncBillInputs() {
@@ -1113,16 +1207,21 @@
 
     function updateConfig() {
       const cfg = state.config;
+      cfg.cfgVersion = 2;
+      cfg.courtCost = Number(document.getElementById('cfgCourtCost').value) || 0;
+      cfg.sessionFixedMale = Number(document.getElementById('cfgSessionFixedMale').value) || 0;
+      cfg.sessionFixedFemale = Number(document.getElementById('cfgSessionFixedFemale').value) || 0;
+      cfg.shuttleQty = Math.max(0, Number(document.getElementById('cfgShuttleQty').value) || 0);
+      cfg.shuttlePrice = Number(document.getElementById('cfgShuttlePrice').value) || 0;
+      cfg.otherCost = Number(document.getElementById('cfgOtherCost').value) || 0;
+      cfg.femaleDiscountVnd = Math.max(0, Number(document.getElementById('cfgFemaleDiscountVnd').value) || 0);
+      cfg.rounding = Number(document.getElementById('cfgRounding').value) || 1000;
+      cfg.onlyPlayedSets = !!document.getElementById('cfgOnlyPlayedSets').checked;
+
       cfg.priceMale = Number(document.getElementById('cfgPriceMale').value) || 0;
       cfg.priceFemale = Number(document.getElementById('cfgPriceFemale').value) || 0;
       cfg.fixedFee = Number(document.getElementById('cfgFixedFee').value) || 0;
       cfg.actualCostRef = Number(document.getElementById('cfgActualCostRef').value) || 0;
-      cfg.courtCost = Number(document.getElementById('cfgCourtCost').value) || 0;
-      cfg.shuttleQty = Number(document.getElementById('cfgShuttleQty').value) || 0;
-      cfg.shuttlePrice = Number(document.getElementById('cfgShuttlePrice').value) || 0;
-      cfg.otherCost = Number(document.getElementById('cfgOtherCost').value) || 0;
-      cfg.femaleDiscount = Number(document.getElementById('cfgFemaleDiscount').value) || 0;
-      cfg.rounding = Number(document.getElementById('cfgRounding').value) || 1000;
       scheduleSave();
       renderAll();
     }
@@ -1192,15 +1291,21 @@
       document.getElementById('kpiSets').textContent = pricing.totalSets;
       document.getElementById('kpiSetsSub').textContent = `≈ ${(pricing.totalSets / 4).toFixed(1).replace('.0', '')} trận`;
 
-      const modeNames = { per_set: 'Đơn giá / Set', split_total: 'Chia tổng theo Set', split_hybrid: 'Sân đều + Cầu Set' };
-      document.getElementById('kpiUnitPrice').textContent = pricing.unitSetPrice > 0 ? formatVND(pricing.unitSetPrice) : '0đ';
-      document.getElementById('kpiUnitSub').textContent = state.config.mode === 'per_set'
-        ? `Nam ${formatVND(state.config.priceMale)} • Nữ ${formatVND(state.config.priceFemale)}`
-        : modeNames[state.config.mode];
-
-      document.getElementById('pricingBadgeSummary').textContent = state.config.mode === 'per_set'
-        ? `Nam ${formatVND(state.config.priceMale)} • Nữ ${formatVND(state.config.priceFemale)}`
-        : `Chi phí: ${formatVND(pricing.sessionActualCost)}`;
+      const cfg = state.config;
+      document.getElementById('shuttleTotalPreview').textContent = formatVND(pricing.shuttleTotal);
+      if (cfg.mode === 'per_set') {
+        document.getElementById('kpiUnitLabel').textContent = 'Đơn giá / Set';
+        document.getElementById('kpiUnitPrice').textContent = formatVND(pricing.malePrice);
+        document.getElementById('kpiUnitSub').textContent = `Nam ${formatVND(cfg.priceMale)} • Nữ ${formatVND(cfg.priceFemale)}`;
+        document.getElementById('pricingBadgeSummary').textContent = `Theo Set: Nam ${formatVND(cfg.priceMale)} • Nữ ${formatVND(cfg.priceFemale)}`;
+      } else {
+        document.getElementById('kpiUnitLabel').textContent = 'Tiền / Người (Buổi)';
+        document.getElementById('kpiUnitPrice').textContent = formatVND(pricing.malePrice);
+        document.getElementById('kpiUnitSub').textContent = `Nam ${formatVND(pricing.malePrice)} • Nữ ${formatVND(pricing.femalePrice)} (cầu ${cfg.shuttleQty} trái)`;
+        document.getElementById('pricingBadgeSummary').textContent = `Sân + ${cfg.shuttleQty} cầu (${formatVND(pricing.shuttleTotal)}) → Nam ${formatVND(pricing.malePrice)} / Nữ ${formatVND(pricing.femalePrice)}`;
+        document.getElementById('sessionBreakdownHint').textContent =
+          `Chia cho ${pricing.billedCount} người • Tiền cầu: ${cfg.shuttleQty} × ${formatVND(cfg.shuttlePrice)} = ${formatVND(pricing.shuttleTotal)} (~${formatVND(pricing.shuttlePerPerson)}/người)`;
+      }
 
       document.getElementById('kpiTotalCollect').textContent = formatVND(pricing.totalCollect);
       const diff = pricing.totalCollect - pricing.sessionActualCost;
@@ -1382,12 +1487,17 @@
       if (!b.accountNo) { showToast('Nhập STK ở tab Bill & QR trước!'); switchTab('bill'); return; }
 
       currentQrPlayerId = playerId;
-      const memo = `${removeVietnameseTones(p.name)} cau long ${countPlayerSets(p)} set`;
+      const setsPlayed = countPlayerSets(p);
+      const memo = state.config.mode === 'per_set'
+        ? `${removeVietnameseTones(p.name)} cau long ${setsPlayed} set`
+        : `${removeVietnameseTones(p.name)} cau long`;
       const qrUrl = `https://img.vietqr.io/image/${encodeURIComponent(b.bankCode)}-${encodeURIComponent(b.accountNo)}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(memo)}&accountName=${encodeURIComponent(b.accountOwner || '')}`;
 
       document.getElementById('qrModalTitle').textContent = `📱 VietQR — ${p.name}`;
       document.getElementById('qrImage').src = qrUrl;
-      document.getElementById('qrSummaryText').textContent = `${p.name} • ${countPlayerSets(p)} set • ${formatVND(amount)}`;
+      document.getElementById('qrSummaryText').textContent = state.config.mode === 'per_set'
+        ? `${p.name} • ${setsPlayed} set • ${formatVND(amount)}`
+        : `${p.name} • ${formatVND(amount)}${setsPlayed > 0 ? ' (' + setsPlayed + ' set)' : ''}`;
       document.getElementById('qrSubText').textContent = `${b.bankCode} - ${b.accountNo} • ND: ${memo}`;
       document.getElementById('btnQrMarkDone').textContent = p.done ? '✅ Đã CK (Bấm bỏ tick)' : '✅ Xác nhận đã CK (Done)';
       document.getElementById('qrModal').classList.add('open');
@@ -1606,9 +1716,16 @@
       lines.push(`━━━━━━━━━━━━━━━━━━━━━━`);
       if (state.config.mode === 'per_set') {
         lines.push(`📌 Đơn giá: Nam ${formatVND(state.config.priceMale)}/set | Nữ ${formatVND(state.config.priceFemale)}/set`);
-      } else {
-        lines.push(`📌 Sân: ${formatVND(state.config.courtCost)} | Cầu: ${state.config.shuttleQty} trái (${formatVND(pricing.shuttleTotal)})`);
+      } else if (state.config.mode === 'session_fixed') {
+        lines.push(`📌 Phí buổi: Nam ${formatVND(state.config.sessionFixedMale)} | Nữ ${formatVND(state.config.sessionFixedFemale)}`);
+        lines.push(`📌 Tiền cầu: ${state.config.shuttleQty} trái × ${formatVND(state.config.shuttlePrice)} = ${formatVND(pricing.shuttleTotal)} (~${formatVND(pricing.shuttlePerPerson)}/người)`);
         if (state.config.otherCost > 0) lines.push(`📌 Phụ phí chung: ${formatVND(state.config.otherCost)}`);
+        lines.push(`📌 Tổng/người: Nam ${formatVND(pricing.malePrice)} | Nữ ${formatVND(pricing.femalePrice)}`);
+      } else {
+        lines.push(`📌 Tiền sân: ${formatVND(state.config.courtCost)}`);
+        lines.push(`📌 Tiền cầu: ${state.config.shuttleQty} trái × ${formatVND(state.config.shuttlePrice)} = ${formatVND(pricing.shuttleTotal)}`);
+        if (state.config.otherCost > 0) lines.push(`📌 Phụ phí chung: ${formatVND(state.config.otherCost)}`);
+        lines.push(`📌 Chia ${pricing.billedCount} người → Nam ${formatVND(pricing.malePrice)} | Nữ ${formatVND(pricing.femalePrice)}`);
       }
       lines.push(`📌 Tổng lượt đánh: ${pricing.totalSets} set`);
       lines.push('');
@@ -1618,7 +1735,8 @@
         const s = countPlayerSets(p);
         const c = pricing.costs[p.id] || 0;
         const notePart = p.note ? ` (${p.note})` : '';
-        lines.push(`${String(idx + 1).padStart(2, '0')}. ${p.done ? '✅' : '⏳'} ${p.name}${notePart} — ${s} set: ${formatVND(c)}`);
+        const setPart = (state.config.mode === 'per_set' || s > 0) ? ` (${s} set)` : '';
+        lines.push(`${String(idx + 1).padStart(2, '0')}. ${p.done ? '✅' : '⏳'} ${p.name}${notePart}${setPart}: ${formatVND(c)}`);
       });
 
       lines.push('');

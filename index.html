@@ -2263,7 +2263,7 @@
 
       state.players.forEach(p => {
         const base = billedSet.has(p.id) ? (p.gender === 'F' ? femalePrice : malePrice) : 0;
-        costs[p.id] = Math.max(0, base + (p.extra || 0));
+        costs[p.id] = Math.max(0, base + (p.extra || 0) + (Number(p.revive) || 0) * REVIVE_PRICE);
       });
 
       let totalCollect = 0, totalPaid = 0, paidCount = 0;
@@ -2661,7 +2661,7 @@
 
       let headHtml = `<tr><th class="col-rank">Rank</th><th class="col-name th-left">Tên người chơi</th><th>Giờ</th><th>Set</th>`;
       for (let s = 1; s <= state.numSets; s++) headHtml += `<th>S${s}</th>`;
-      headHtml += `<th>Tổng chi phí</th><th>Ghi chú</th><th>Done</th><th style="width:30px;"></th></tr>`;
+      headHtml += `<th>Revive (12k)</th><th>Ghi chú</th><th>Done</th><th style="width:30px;"></th></tr>`;
       document.getElementById('sheetHead').innerHTML = headHtml;
 
       const rows = getFilteredAndSortedPlayers();
@@ -2706,9 +2706,10 @@
           <td class="tabular">${(() => { const g = progressInfo(p); return `<span class="set-count-badge" title="${g.label}" style="background:${g.bg}; color:${g.color}; border-color:${g.color};">${setsCount}/${g.need}</span>`; })()}</td>
           ${setCells}
           <td class="tabular">
-            <div class="cost-wrap">
-              <div class="cost-cell" onclick="openExtraFeeModal(${p.id})">${formatVND(cost)}${extraTag}</div>
-              ${cost > 0 ? `<button class="qr-mini-btn" onclick="openQrModal(${p.id})">QR</button>` : ''}
+            <div class="cost-wrap" title="Chai Revive 12.000đ / chai">
+              <button class="qr-mini-btn" onclick="adjustRevive(${p.id}, -1)">−</button>
+              <span style="min-width:34px; font-weight:800; font-size:13px;">🧴${Number(p.revive) || 0}</span>
+              <button class="qr-mini-btn" onclick="adjustRevive(${p.id}, 1)">+</button>
             </div>
           </td>
           <td><input class="note-input" value="${escapeHtml(p.note)}" placeholder="Ghi chú..." oninput="updatePlayerTextLive(${p.id}, 'note', this.value)" onchange="updatePlayerField(${p.id}, 'note', this.value)" /></td>
@@ -2718,10 +2719,10 @@
       });
 
       if (!rows.length) {
-        bodyHtml = `<tr><td colspan="${state.numSets + 8}" style="padding:24px; color:var(--text-muted);">Không có người chơi phù hợp bộ lọc.</td></tr>`;
+        bodyHtml = `<tr><td colspan="${state.numSets + 7}" style="padding:24px; color:var(--text-muted);">Không có người chơi phù hợp bộ lọc.</td></tr>`;
       }
       if (!state.players.length) {
-        bodyHtml = `<tr><td colspan="${state.numSets + 7}" style="padding:28px 12px; text-align:center; color:var(--text-muted);">Chưa có người chơi nào.<br><button class="btn btn-primary" style="margin-top:10px;" onclick="openAddPlayerModal()">➕ Thêm người chơi (chọn từ danh sách cũ hoặc nhập mới)</button></td></tr>`;
+        bodyHtml = `<tr><td colspan="${state.numSets + 6}" style="padding:28px 12px; text-align:center; color:var(--text-muted);">Chưa có người chơi nào.<br><button class="btn btn-primary" style="margin-top:10px;" onclick="openAddPlayerModal()">➕ Thêm người chơi (chọn từ danh sách cũ hoặc nhập mới)</button></td></tr>`;
       }
       document.getElementById('sheetBody').innerHTML = bodyHtml;
       document.querySelectorAll('#sheetBody .name-input').forEach(fitNameInput);
@@ -2732,13 +2733,20 @@
         const cls = colCnt === 0 ? 'col-count-zero' : (colCnt % 4 === 0 ? 'col-count-ok' : 'col-count-warn');
         footHtml += `<td class="tabular"><span class="${cls}">${colCnt}</span></td>`;
       }
-      footHtml += `<td class="tabular" style="color:#065f46; font-size:13.5px;">${formatVND(pricing.totalCollect)}</td><td></td><td class="tabular">${pricing.paidCount}/${state.players.length}</td><td></td></tr>`;
+      footHtml += `<td class="tabular" style="color:#065f46; font-size:12.5px;">🧴${state.players.reduce((a, p) => a + (Number(p.revive) || 0), 0)}</td><td></td><td class="tabular">${pricing.paidCount}/${state.players.length}</td><td></td></tr>`;
       document.getElementById('sheetFoot').innerHTML = footHtml;
     }
 
     // =========================================================================
     // PLAYER & MODAL ACTIONS
     // =========================================================================
+    const REVIVE_PRICE = 12000;
+    function adjustRevive(playerId, d) {
+      const p = state.players.find(x => x.id === playerId);
+      if (!p) return;
+      p.revive = Math.max(0, (Number(p.revive) || 0) + d);
+      scheduleSave(); renderAll();
+    }
     function toggleSet(playerId, setNum) {
       const p = state.players.find(x => x.id === playerId);
       if (!p) return;

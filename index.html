@@ -310,12 +310,12 @@
     table.sheet thead th {
       background: #f1f5f9; color: var(--text); font-weight: 800; font-size: 11.5px;
       text-transform: uppercase; letter-spacing: 0.03em;
-      padding: 10px 7px; border-bottom: 1.5px solid var(--border); border-right: 1px solid var(--border-soft);
+      padding: 7px 5px; border-bottom: 1.5px solid var(--border); border-right: 1px solid var(--border-soft);
       text-align: center; white-space: nowrap; position: sticky; top: 0; z-index: 5;
     }
     table.sheet thead th.th-left { text-align: left; }
     table.sheet tbody td {
-      padding: 6px 6px; border-bottom: 1px solid var(--border-soft); border-right: 1px solid #e2e8f0;
+      padding: 3px 4px; border-bottom: 1px solid var(--border-soft); border-right: 1px solid #e2e8f0;
       vertical-align: middle; text-align: center; background: #ffffff;
     }
     table.sheet tbody tr:nth-child(even) td { background: #fafbfd; }
@@ -324,7 +324,7 @@
     table.sheet tbody tr.row-on-court td { background: var(--blue-bg) !important; }
 
     .col-rank { position: sticky; left: 0; z-index: 3; width: 66px; min-width: 66px; max-width: 66px; padding-left: 4px !important; padding-right: 4px !important; }
-    .col-name { position: sticky; left: 66px; z-index: 3; min-width: 155px; text-align: left !important; border-right: 1.5px solid var(--border) !important; box-shadow: 2px 0 6px rgba(15,23,42,0.05); }
+    .col-name { position: sticky; left: 66px; z-index: 3; min-width: 0; width: 1%; white-space: nowrap; text-align: left !important; border-right: 1.5px solid var(--border) !important; box-shadow: 2px 0 6px rgba(15,23,42,0.05); }
     table.sheet thead th.col-rank,
     table.sheet thead th.col-name { z-index: 10; background: #e8eef5; }
 
@@ -351,12 +351,12 @@
     .gender-M { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-bd); }
     .gender-F { background: var(--danger-soft); color: var(--danger); border-color: var(--red-bd); }
     .name-pill {
-      flex: 1; padding: 3px 8px; border-radius: 8px; border: 1px solid transparent; font-weight: 700; font-size: 13px;
-      display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 108px;
+      flex: 0 0 auto; padding: 2px 8px; border-radius: 8px; border: 1px solid transparent; font-weight: 700; font-size: 13px;
+      display: inline-flex; align-items: center; gap: 4px; max-width: 100%;
     }
-    .name-pill.M { background: #fef9e7; color: #78350f; border-color: #f2c444; }
-    .name-pill.F { background: #fff1f2; color: #9f1239; border-color: #f997a3; }
-    .name-input { border: none; background: transparent; font-family: inherit; font-size: 13px; font-weight: 700; color: inherit; width: 100%; outline: none; }
+    .name-pill.M { background: #dbeafe; color: #1e3a8a; border-color: #60a5fa; }
+    .name-pill.F { background: #fce7f3; color: #9d174d; border-color: #f472b6; }
+    .name-input { border: none; background: transparent; font-family: inherit; font-size: 13px; font-weight: 700; color: inherit; min-width: 3ch; max-width: 22ch; outline: none; padding: 0; }
     .court-tag { font-size: 10px; font-weight: 800; background: var(--primary); color: #fff; padding: 1px 5px; border-radius: 4px; white-space: nowrap; }
 
     .time-select { border: 1.5px solid var(--border); border-radius: 6px; padding: 4px 5px; font-family: inherit; font-size: 12px; font-weight: 700; background: #fff; cursor: pointer; color: var(--text); }
@@ -371,7 +371,7 @@
     .set-count-badge.high { background: var(--blue-bg); color: #0369a1; border-color: var(--blue-bd); }
 
     .set-check {
-      width: 25px; height: 25px; border-radius: 7px; border: 1.5px solid var(--border-strong);
+      width: 22px; height: 22px; border-radius: 6px; border: 1.5px solid var(--border-strong);
       background: #ffffff; cursor: pointer; display: inline-grid; place-items: center;
       color: transparent; font-size: 14px; font-weight: 900; user-select: none; transition: 0.1s ease;
     }
@@ -494,7 +494,7 @@
       .nav-tabs { width: 100%; justify-content: space-between; }
       .nav-tab { flex: 1; justify-content: center; padding: 7px 6px; font-size: 12.5px; }
       .col-rank { left: 0; width: 60px; min-width: 60px; max-width: 60px; }
-      .col-name { left: 60px; min-width: 124px; }
+      .col-name { left: 60px; min-width: 0; }
     }
   </style>
 </head>
@@ -2523,9 +2523,8 @@
           <td class="col-rank"><select class="rank-select ${rankObj.cls}" onchange="updatePlayerField(${p.id}, 'rank', this.value)">${rankOptions}</select></td>
           <td class="col-name">
             <div class="name-cell">
-              <button class="gender-dot gender-${p.gender}" onclick="toggleGender(${p.id})">${p.gender === 'M' ? '♂' : '♀'}</button>
               <div class="name-pill ${p.gender}">
-                <input class="name-input" value="${escapeHtml(p.name)}" oninput="updatePlayerTextLive(${p.id}, 'name', this.value)" onchange="updatePlayerField(${p.id}, 'name', this.value)" />
+                <input class="name-input" value="${escapeHtml(p.name)}" style="width:${Math.max(3, String(p.name || '').length + 1)}ch" oninput="this.style.width=Math.max(3,this.value.length+1)+'ch'; updatePlayerTextLive(${p.id}, 'name', this.value)" onchange="updatePlayerField(${p.id}, 'name', this.value)" />
                 ${courtName ? `<span class="court-tag">${courtName}</span>` : ''}
               </div>
             </div>

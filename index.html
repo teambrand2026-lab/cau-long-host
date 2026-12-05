@@ -573,6 +573,7 @@
     <div class="side-group" data-g="4">
       <button class="side-group-head" onclick="toggleSideGroup(this)"><span>4. Tiền & Thu</span><span class="chev">▼</span></button>
       <div class="side-items">
+        <button class="side-item" style="--c:#d97706" data-tab="sheet" data-key="fixed" onclick="goFixedPrice(this)"><span>💰 Tính phí cố định giá</span><span style="font-size:11px;">🔒</span></button>
         <button class="side-item" style="--c:#16a34a" data-tab="sheet" data-key="pricing" onclick="navGo('sheet','sec-pricing',this)"><span>🧮 Tính tiền sân + cầu</span></button>
         <button class="side-item" style="--c:#0369a1" data-tab="bill" data-key="qr" onclick="navGo('bill','sec-reconcile',this)"><span>📱 QR Nam / Nữ & đối soát</span></button>
         <button class="side-item" style="--c:#be185d" data-tab="bill" data-key="zalo" onclick="navGo('bill','sec-zalo',this)"><span>💬 Tin nhắn Zalo & STK</span></button>
@@ -737,7 +738,7 @@
           <!-- Vùng ẩn lợi nhuận — phong cách .snop-strip Amber từ abera-qa-base -->
           <div id="profitSecretBox" class="hidden" style="margin-top:12px; padding:12px 14px; background:#fffbeb; border:1.5px solid var(--amber-bd); border-left:4px solid #d97706; border-radius:10px;">
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
-              <strong style="font-size:13px; color:#92400e;">🔓 Khu vực riêng của Host (Đã mở khóa bằng PIN)</strong>
+              <strong style="font-size:13px; color:#92400e;">💰 Tính phí cố định giá (đã mở khóa bằng PIN)</strong>
               <button type="button" class="btn btn-xs" onclick="lockProfitPin()">🔒 Ẩn ngay</button>
             </div>
             <div class="form-grid">
@@ -759,6 +760,14 @@
                   <div style="flex:1; min-width:120px;"><label style="font-size:12px;">Giá Nữ (đ)</label><input type="number" class="input tabular" id="cfgFixedFemale" step="1000" min="0" oninput="updateConfig()" /></div>
                 </div>
                 <div id="fixedBreakEven" class="tabular" style="margin-top:8px; padding:7px 10px; border-radius:8px; font-size:12.5px; font-weight:800;"></div>
+                <div style="margin-top:12px; padding-top:10px; border-top:1.5px dashed #fde68a;">
+                  <strong style="font-size:13px; color:#92400e;">🎯 Đề xuất số người (Nam &amp; Nữ đều là số chẵn, ưu tiên 4 hoặc 8 nữ)</strong>
+                  <div style="display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;">
+                    <div style="flex:1; min-width:120px;"><label style="font-size:12px;">Tiền sân (đ)</label><input type="number" class="input tabular" id="cfgFixedCourt" step="10000" min="0" oninput="updateConfig()" /></div>
+                    <div style="flex:1; min-width:120px;"><label style="font-size:12px;">Số trái cầu dự kiến dùng</label><input type="number" class="input tabular" id="cfgFixedShuttleQty" step="1" min="0" oninput="updateConfig()" /></div>
+                  </div>
+                  <div id="fixedSuggest" style="margin-top:8px;"></div>
+                </div>
               </div>
               <div class="field" style="grid-column: span 2;">
                 <label>Tổng kết nội bộ Host</label>
@@ -1306,6 +1315,8 @@
         fixedOn: false,
         fixedMale: 60000,
         fixedFemale: 50000,
+        fixedCourt: 480000,
+        fixedShuttleQty: 12,
         maleExtraDiff: 10000,
         onlyPlayedSets: false,
         rounding: 1000
@@ -2138,7 +2149,8 @@
       closeModal('profitPinModal');
       updateProfitVisibility();
       renderAll();
-      showToast('Đã mở khóa khu vực lợi nhuận Host!');
+      showToast('Đã mở khóa Tính phí cố định giá!');
+      if (pendingFixedNav) { const el = pendingFixedNav; pendingFixedNav = null; setTimeout(() => navGo('sheet', 'profitSecretBox', el), 120); }
     }
 
     function lockProfitPin() {
@@ -2264,6 +2276,13 @@
       document.body.classList.toggle('side-collapsed', next);
       try { localStorage.setItem('cau_long_side_collapsed', next ? '1' : '0'); } catch (e) {}
     }
+    let pendingFixedNav = null;
+    function goFixedPrice(el) {
+      const pb = document.getElementById('pricingBody'); if (pb && pb.classList.contains('hidden')) togglePricingBody();
+      switchTab('sheet');
+      if (!profitUnlocked) { pendingFixedNav = el; toggleProfitPin(); if (window.innerWidth <= 1024) toggleSidebar(true); return; }
+      navGo('sheet', 'profitSecretBox', el);
+    }
     function sideTool(fn) { if (window.innerWidth <= 1024) toggleSidebar(true); fn(); }
     function toggleSideGroup(btn) { btn.parentElement.classList.toggle('closed'); }
     function setSideActive(el) {
@@ -2355,6 +2374,8 @@
       document.getElementById('cfgFixedOn').checked = !!cfg.fixedOn;
       document.getElementById('cfgFixedMale').value = cfg.fixedMale !== undefined ? cfg.fixedMale : 60000;
       document.getElementById('cfgFixedFemale').value = cfg.fixedFemale !== undefined ? cfg.fixedFemale : 50000;
+      document.getElementById('cfgFixedCourt').value = cfg.fixedCourt !== undefined ? cfg.fixedCourt : 480000;
+      document.getElementById('cfgFixedShuttleQty').value = cfg.fixedShuttleQty !== undefined ? cfg.fixedShuttleQty : 12;
       document.getElementById('cfgOnlyPlayedSets').checked = !!cfg.onlyPlayedSets;
       updateProfitVisibility();
     }
@@ -2387,6 +2408,8 @@
       cfg.fixedOn = !!document.getElementById('cfgFixedOn').checked;
       cfg.fixedMale = Math.max(0, Number(document.getElementById('cfgFixedMale').value) || 0);
       cfg.fixedFemale = Math.max(0, Number(document.getElementById('cfgFixedFemale').value) || 0);
+      cfg.fixedCourt = Math.max(0, Number(document.getElementById('cfgFixedCourt').value) || 0);
+      cfg.fixedShuttleQty = Math.max(0, Number(document.getElementById('cfgFixedShuttleQty').value) || 0);
       cfg.onlyPlayedSets = !!document.getElementById('cfgOnlyPlayedSets').checked;
       scheduleSave();
       renderAll();
@@ -2534,6 +2557,29 @@
             feBox.style.background = '#f1f5f9'; feBox.style.color = '#475569';
             feBox.textContent = 'Đang tắt: giá tự chia theo chi phí + lợi nhuận mong muốn.';
           }
+        }
+        const sg = document.getElementById('fixedSuggest');
+        if (sg) {
+          const pm = Number(cfg.fixedMale) || 0, pf = Number(cfg.fixedFemale) || 0;
+          const unit = getActiveShuttle().unitPrice || 0;
+          const planCost = (Number(cfg.fixedCourt) || 0) + (Number(cfg.fixedShuttleQty) || 0) * unit + (Number(cfg.otherCost) || 0);
+          const opts = [];
+          for (let nf = 0; nf <= 12; nf += 2) {
+            const need = planCost - nf * pf;
+            let nm = need <= 0 ? 0 : (pm > 0 ? Math.ceil(need / pm) : 0);
+            if (nm % 2) nm++;
+            opts.push({ nm, nf, total: nm + nf, rev: nm * pm + nf * pf });
+          }
+          const pref = opts.filter(o => o.nf === 4 || o.nf === 8).sort((a, b) => (a.total - b.total) || (a.nf - b.nf));
+          const best = pref[0];
+          const row = o => `<tr style="${o === best ? 'background:#d1fae5; font-weight:800;' : (o.nf === 4 || o.nf === 8 ? 'background:#fef9c3;' : '')}">` +
+            `<td style="padding:4px 6px;">${o.nf === 4 || o.nf === 8 ? '⭐ ' : ''}${o.nm} Nam + ${o.nf} Nữ</td><td style="padding:4px 6px; text-align:right;">${o.total} người</td>` +
+            `<td style="padding:4px 6px; text-align:right;">${formatVND(o.rev)}</td><td style="padding:4px 6px; text-align:right; color:${o.rev - planCost >= 0 ? '#065f46' : '#b91c1c'};">${o.rev - planCost >= 0 ? '+' : ''}${formatVND(o.rev - planCost)}</td></tr>`;
+          sg.innerHTML = (pm > 0 && pf > 0)
+            ? `<div style="font-size:12.5px; font-weight:700; margin-bottom:6px;">Chi phí dự kiến: Sân ${formatVND(cfg.fixedCourt || 0)} + ${cfg.fixedShuttleQty || 0} trái × ${formatVND(unit)} ${cfg.otherCost ? '+ Khác ' + formatVND(cfg.otherCost) : ''}= <strong>${formatVND(planCost)}</strong></div>` +
+              `<div style="padding:8px 10px; background:#d1fae5; color:#065f46; border-radius:8px; font-weight:800; font-size:13px; margin-bottom:6px;">✅ Đề xuất: ${best.nm} Nam + ${best.nf} Nữ = ${best.total} người → thu ${formatVND(best.rev)} (lời ${formatVND(best.rev - planCost)})</div>` +
+              `<table style="width:100%; border-collapse:collapse; font-size:12px;"><thead><tr style="color:#78350f; text-align:left;"><th style="padding:3px 6px;">Phương án</th><th style="padding:3px 6px; text-align:right;">Tổng</th><th style="padding:3px 6px; text-align:right;">Thu</th><th style="padding:3px 6px; text-align:right;">Lời/lỗ</th></tr></thead><tbody>${opts.map(row).join('')}</tbody></table>`
+            : '<span style="font-size:12.5px; color:#b91c1c;">Hãy nhập giá Nam và giá Nữ.</span>';
         }
         const extraNote = (pricing.calcTotalCount !== pricing.billedCount)
           ? ` <span style="color:#b45309; font-weight:600;">(Bảng dưới hiện có ${pricing.billedCount} người → tổng thu bảng: ${formatVND(pricing.totalCollect)})</span>`
@@ -3254,7 +3300,7 @@
             <strong>🔓 Lợi nhuận (${pricing.calcTotalCount} người)</strong><strong class="tabular" style="color:${pricing.plannedProfit >= 0 ? '#059669' : '#dc2626'};">${pricing.plannedProfit >= 0 ? '+' : ''}${formatVND(pricing.plannedProfit)}</strong>
           </div>` : `
           <div style="text-align:right;">
-            <button type="button" class="btn btn-xs" onclick="toggleProfitPin()">🔒 Mở xem lợi nhuận Host (PIN)</button>
+            <button type="button" class="btn btn-xs" onclick="toggleProfitPin()">🔒 Mở Tính phí cố định giá (PIN)</button>
           </div>`;
 
       const genderQr = (label, amount, color) => {

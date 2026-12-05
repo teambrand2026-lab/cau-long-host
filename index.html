@@ -531,7 +531,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <button type="button" class="btn btn-ghost-light btn-sm side-toggle" onclick="toggleSidebar()" title="Ẩn/hiện danh mục">☰</button>
+        <button type="button" class="btn btn-ghost-light btn-sm side-toggle" onclick="toggleSidebar()" title="Ẩn/hiện danh mục" aria-label="Ẩn/hiện danh mục"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button>
         <div class="brand-icon">🏸</div>
         <div>
           <h1>Badminton Host Pro</h1>
@@ -578,6 +578,15 @@
         <button class="side-item" style="--c:#be185d" data-tab="bill" data-key="zalo" onclick="navGo('bill','sec-zalo',this)"><span>💬 Tin nhắn Zalo & STK</span></button>
       </div>
     </div>
+    <div class="side-group" data-g="5">
+      <button class="side-group-head" onclick="toggleSideGroup(this)"><span>5. Công cụ</span><span class="chev">▼</span></button>
+      <div class="side-items">
+        <button class="side-item" style="--c:#475569" onclick="sideTool(openApiSettingsModal)"><span>⚙️ Cài đặt</span></button>
+        <button class="side-item" style="--c:#0284c7" onclick="sideTool(() => fetchFromSheet(true))"><span>🔄 Tải lại từ Sheet</span></button>
+        <button class="side-item" style="--c:#ea580c" onclick="sideTool(openCreateSessionModal)"><span>📅 Tạo buổi mới</span></button>
+        <a class="side-item hidden" id="btnOpenSheet" style="--c:#16a34a; text-decoration:none;" href="#" target="_blank" rel="noopener"><span>📊 Mở Google Sheet ↗</span></a>
+      </div>
+    </div>
   </aside>
 
   <main class="container">
@@ -588,10 +597,7 @@
         <span class="sync-pill" id="syncPill" onclick="forceSaveNow()" title="Bấm để lưu ngay lên Google Sheet">☁️ Đang kết nối...</span>
       </div>
       <div class="topbar-actions">
-        <button class="btn btn-ghost-light btn-sm" onclick="fetchFromSheet(true)" title="Tải lại từ Google Sheet">🔄 Tải lại</button>
-        <button class="btn btn-peach btn-sm" onclick="openCreateSessionModal()">📅 Tạo buổi mới</button>
         <button class="btn btn-ghost-light btn-sm" onclick="lockApp()" title="Khóa màn hình ứng dụng">🔒</button>
-        <button class="btn btn-ghost-light btn-sm" onclick="openApiSettingsModal()" title="Cài đặt kết nối API & Mã PIN">⚙️</button>
       </div>
     </div>
     <!-- MULTI-DAY SESSION BAR (Mỗi hôm 1 Google Spreadsheet riêng) -->
@@ -601,10 +607,6 @@
         <select class="session-select" id="sessionSelect" onchange="switchSession(this.value)"></select>
         <span style="font-size:12px; font-weight:700; color:var(--aqua-ink);">⏱ Kết thúc:</span>
         <select class="session-select" id="endTimeSelect" onchange="setEndTime(this.value)"><option>20:30</option><option>21:00</option><option>21:30</option><option>22:00</option><option>22:30</option></select>
-        <button type="button" class="btn btn-sm" id="btnFinishDay" onclick="finishCurrentDay()" style="background:#15803d; border-color:#166534; color:#ffffff; font-weight:800;">✅ XONG HÔM NAY</button>
-      </div>
-      <div class="session-bar-right">
-        <button class="btn btn-primary btn-sm" onclick="openCreateSessionModal()">➕ Tạo buổi cho hôm mới</button>
       </div>
     </section>
     <!-- SUMMARY KPI BAR -->
@@ -789,7 +791,7 @@
         <div style="padding:10px 14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; background:#fafdfb; border-top:1px solid var(--border); font-size:12px; color:var(--text-muted);">
           <div>💡 Ghi chú: mỗi lần <strong>xếp sân xong</strong> thì sẽ tự động cập nhật số set cho từng người chơi.</div>
           <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            <a class="sheet-link-btn hidden" id="btnOpenSheet" href="#" target="_blank" rel="noopener" style="padding:4px 8px; font-size:11.5px;">📊 Mở Google Sheet ↗</a>
+            <button type="button" class="btn btn-xs" id="btnFinishDay" onclick="finishCurrentDay()" style="background:#15803d; border-color:#166534; color:#ffffff; font-weight:800;">✅ Đã xong buổi (Cập nhật Sheet)</button>
             <button class="btn btn-xs" onclick="forceSaveNow()">💾 Lưu Sheet ngay</button>
           </div>
         </div>
@@ -2234,6 +2236,7 @@
       document.body.classList.toggle('side-collapsed', next);
       try { localStorage.setItem('cau_long_side_collapsed', next ? '1' : '0'); } catch (e) {}
     }
+    function sideTool(fn) { if (window.innerWidth <= 1024) toggleSidebar(true); fn(); }
     function toggleSideGroup(btn) { btn.parentElement.classList.toggle('closed'); }
     function setSideActive(el) {
       document.querySelectorAll('.side-item').forEach(i => i.classList.remove('active'));

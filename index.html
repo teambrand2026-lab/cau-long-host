@@ -800,7 +800,7 @@
         </div>
 
         <div style="padding:10px 14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; background:#fafdfb; border-top:1px solid var(--border); font-size:12px; color:var(--text-muted);">
-          <div>💡 Bấm <strong>số tiền</strong> để thêm phụ thu/trừ cọc • Bấm <strong>QR</strong> để hiện mã VietQR quét nhanh.</div>
+          <div>💡 Ghi chú: mỗi lần <strong>xếp sân xong</strong> thì sẽ tự động cập nhật số set cho từng người chơi.</div>
           <button class="btn btn-xs" onclick="forceSaveNow()">💾 Lưu Sheet ngay</button>
         </div>
       </section>
@@ -939,6 +939,21 @@
       <div class="modal-foot">
         <button class="btn" onclick="closeModal('addPlayerModal')">Hủy</button>
         <button class="btn btn-primary" onclick="confirmAddPlayer()">Thêm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLOT PICKER MODAL: chọn người cho ô trống trên sân (ít set nhất lên đầu) -->
+  <div class="modal-backdrop" id="slotPickerModal">
+    <div class="modal">
+      <div class="modal-head"><span id="slotPickerTitle">👇 Chọn người vào sân</span><button class="btn btn-xs" onclick="closeSlotPicker()">✕</button></div>
+      <div class="modal-body">
+        <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">Sắp xếp: <strong>ít Set nhất</strong> lên đầu. Chọn xong sẽ tự sang ô trống kế tiếp.</div>
+        <input type="text" class="input" id="slotPickerSearch" placeholder="Tìm tên..." autocomplete="off" oninput="renderSlotPicker()" style="margin-bottom:8px;" />
+        <div id="slotPickerList" style="display:flex; flex-direction:column; gap:5px; max-height:55vh; overflow:auto;"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-primary" onclick="closeSlotPicker()">Xong</button>
       </div>
     </div>
   </div>
@@ -2765,7 +2780,57 @@
       if (!c) return;
       if (c.slots[slotIdx] !== null) { c.slots[slotIdx] = null; selectedSlot = null; scheduleSave(); renderAll(); return; }
       selectedSlot = { courtId, slotIdx }; renderCourts();
+      openSlotPicker();
     }
+
+    // ===== BẢNG CHỌN NGƯỜI CHO Ô TRỐNG (ít set nhất lên đầu) =====
+    function openSlotPicker() {
+      document.getElementById('slotPickerSearch').value = '';
+      document.getElementById('slotPickerModal').classList.add('open');
+      renderSlotPicker();
+    }
+    function closeSlotPicker() {
+      document.getElementById('slotPickerModal').classList.remove('open');
+      renderCourts();
+    }
+    function renderSlotPicker() {
+      const box = document.getElementById('slotPickerList');
+      if (!box) return;
+      const c = selectedSlot ? state.courts.find(x => x.id === selectedSlot.courtId) : null;
+      document.getElementById('slotPickerTitle').textContent = c
+        ? `👇 Chọn người vào ${c.name} — vị trí ${selectedSlot.slotIdx + 1}/4 (${c.slots.filter(Boolean).length}/4 người)`
+        : '👇 Chọn người vào sân';
+      const q = rosterKey(document.getElementById('slotPickerSearch').value);
+      const onCourt = {};
+      state.courts.forEach(ct => ct.slots.forEach(id => { if (id) onCourt[id] = ct.name; }));
+      const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+      const list = state.players
+        .filter(p => !q || rosterKey(p.name).includes(q))
+        .sort((a, b) => {
+          const oa = onCourt[a.id] ? 1 : 0, ob = onCourt[b.id] ? 1 : 0;
+          if (oa !== ob) return oa - ob;
+          return (countPlayerSets(a) - countPlayerSets(b)) || (getRankObj(b.rank).score - getRankObj(a.rank).score) || (timeToMinutes(a.playTime) - timeToMinutes(b.playTime));
+        });
+      if (!list.length) { box.innerHTML = '<div style="color:var(--text-muted); font-size:13px;">Chưa có người chơi. Hãy thêm người ở tab Bảng Set.</div>'; return; }
+      box.innerHTML = list.map(p => {
+        const r = getRankObj(p.rank);
+        const busy = onCourt[p.id];
+        const late = timeToMinutes(p.playTime) > nowMin;
+        const gcol = p.gender === 'F' ? 'background:#fce7f3; color:#9d174d; border-color:#f472b6;' : 'background:#dbeafe; color:#1e3a8a; border-color:#60a5fa;';
+        return `<button type="button" ${busy ? 'disabled' : ''} onclick="pickForSlot(${p.id})" style="display:flex; align-items:center; gap:8px; width:100%; text-align:left; padding:6px 10px; border-radius:9px; border:1.5px solid; cursor:${busy ? 'not-allowed' : 'pointer'}; opacity:${busy ? 0.45 : 1}; ${gcol}">
+          <span class="${r.cls}" style="font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:99px; white-space:nowrap;">${r.label}</span>
+          <strong style="font-size:13.5px; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(p.name)}</strong>
+          <span class="tabular" style="font-size:12px; font-weight:800; background:#fff; color:#059669; padding:1px 8px; border-radius:6px;">${countPlayerSets(p)} set</span>
+          <span style="font-size:11.5px; color:${late ? '#c2410c' : 'inherit'}; min-width:42px; text-align:right;">${busy ? escapeHtml(busy) : escapeHtml(p.playTime)}</span>
+        </button>`;
+      }).join('');
+    }
+    function pickForSlot(playerId) {
+      assignPlayerToCourt(playerId);
+      if (selectedSlot) renderSlotPicker();   // còn ô trống → giữ bảng mở để chọn tiếp
+      else closeSlotPicker();                  // sân đã đủ 4 người
+    }
+
     function assignPlayerToCourt(playerId) {
       let target = selectedSlot;
       if (!target) {
@@ -2838,6 +2903,7 @@
         duration: formatTimer(dur), finishedAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
       });
       c.slots = [null, null, null, null]; c.elapsedSec = 0; c.running = false; c.startedAt = null;
+      setQueueSort('sets');   // mỗi lần xong set: hàng chờ tự xếp lại theo số set ít nhất
       scheduleSave(); renderAll(); showToast(`✅ Đã tự tick Set: ${names.join(', ')}`);
     }
     function clearCourt(courtId) {

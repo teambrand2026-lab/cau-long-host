@@ -72,7 +72,7 @@
       background: var(--cloud);
       color: var(--text);
       border-bottom: 3px solid var(--peach);
-      padding: 11px 18px;
+      padding: 6px 14px;
       position: sticky; top: 0; z-index: 40;
       box-shadow: var(--shadow-sm);
     }
@@ -83,13 +83,13 @@
     }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-icon {
-      width: 38px; height: 38px; border-radius: 10px;
+      width: 30px; height: 30px; border-radius: 9px;
       background: var(--aqua); border: 1.5px solid var(--aqua-border);
       color: var(--aqua-ink);
       display: grid; place-items: center; font-size: 19px; flex-shrink: 0;
       box-shadow: 0 2px 5px rgba(11, 46, 51, 0.14);
     }
-    .brand h1 { margin: 0; font-size: 16.5px; font-weight: 800; color: var(--text); letter-spacing: -0.01em; }
+    .brand h1 { margin: 0; font-size: 15px; font-weight: 800; color: var(--text); letter-spacing: -0.01em; }
     .brand p { margin: 2px 0 0; font-size: 11.5px; color: var(--text-2); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
     .sync-pill {
@@ -126,6 +126,8 @@
     .nav-tab.active .nav-badge { background: rgba(255,255,255,0.22); color: #ffffff; }
 
     .topbar-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .top-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .top-tools-meta { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--text-2); }
 
     /* Buttons — crisp 1.5px borders matching Abera QA */
     .btn {
@@ -520,10 +522,6 @@
         <div class="brand-icon">🏸</div>
         <div>
           <h1>Badminton Host Pro</h1>
-          <p>
-            <span id="sessionSubtitle">20 người chơi</span>
-            <span class="sync-pill" id="syncPill" onclick="forceSaveNow()" title="Bấm để lưu ngay lên Google Sheet">☁️ Đang kết nối...</span>
-          </p>
         </div>
       </div>
 
@@ -532,13 +530,6 @@
         <button class="nav-tab" data-tab="courts" onclick="switchTab('courts')">🏟️ Xếp Sân <span class="nav-badge" id="navActiveCourts">4</span></button>
         <button class="nav-tab" data-tab="bill" onclick="switchTab('bill')">💸 Bill & QR</button>
       </nav>
-
-      <div class="topbar-actions">
-        <button class="btn btn-ghost-light btn-sm" onclick="fetchFromSheet(true)" title="Tải lại từ Google Sheet">🔄 Tải lại</button>
-        <button class="btn btn-peach btn-sm" onclick="openCreateSessionModal()">📅 Tạo buổi mới</button>
-        <button class="btn btn-ghost-light btn-sm" onclick="lockApp()" title="Khóa màn hình ứng dụng">🔒</button>
-        <button class="btn btn-ghost-light btn-sm" onclick="openApiSettingsModal()" title="Cài đặt kết nối API & Mã PIN">⚙️</button>
-      </div>
     </div>
   </header>
 
@@ -577,6 +568,19 @@
   </aside>
 
   <main class="container">
+    <!-- Thanh công cụ KHÔNG cố định (cuộn theo trang) -->
+    <div class="top-tools">
+      <div class="top-tools-meta">
+        <span id="sessionSubtitle">20 người chơi</span>
+        <span class="sync-pill" id="syncPill" onclick="forceSaveNow()" title="Bấm để lưu ngay lên Google Sheet">☁️ Đang kết nối...</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost-light btn-sm" onclick="fetchFromSheet(true)" title="Tải lại từ Google Sheet">🔄 Tải lại</button>
+        <button class="btn btn-peach btn-sm" onclick="openCreateSessionModal()">📅 Tạo buổi mới</button>
+        <button class="btn btn-ghost-light btn-sm" onclick="lockApp()" title="Khóa màn hình ứng dụng">🔒</button>
+        <button class="btn btn-ghost-light btn-sm" onclick="openApiSettingsModal()" title="Cài đặt kết nối API & Mã PIN">⚙️</button>
+      </div>
+    </div>
     <!-- MULTI-DAY SESSION BAR (Mỗi hôm 1 Google Spreadsheet riêng) -->
     <section class="session-bar" id="sec-session">
       <div class="session-bar-left">

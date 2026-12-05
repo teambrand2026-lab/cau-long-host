@@ -151,6 +151,49 @@
     .btn-xs { padding: 3px 8px; font-size: 11.2px; border-radius: 6px; }
 
     .container { max-width: 1480px; margin: 0 auto; padding: 16px 18px 64px; }
+    /* ===== SIDEBAR DANH MỤC (bên trái) ===== */
+    .side-nav {
+      position: fixed; left: 0; top: 70px; bottom: 0; width: 252px; z-index: 35;
+      background: #8fd0d3; border-right: 2px solid var(--aqua-border);
+      padding: 10px 10px 16px; overflow-y: auto;
+      transition: transform .22s ease;
+    }
+    body.has-sidebar .container, body.has-sidebar .topbar-inner { margin-left: auto; }
+    body.has-sidebar main.container { padding-left: 270px; max-width: none; }
+    body.has-sidebar.side-collapsed main.container { padding-left: 18px; }
+    body.side-collapsed .side-nav { transform: translateX(-100%); }
+    .side-backdrop { display: none; }
+    .side-group { margin-bottom: 6px; }
+    .side-group-head {
+      display: flex; align-items: center; justify-content: space-between;
+      width: 100%; background: transparent; border: none; cursor: pointer;
+      font-size: 13px; font-weight: 800; color: var(--aqua-ink); padding: 8px 6px 6px;
+    }
+    .side-group-head .chev { transition: transform .15s; font-size: 11px; }
+    .side-group.closed .chev { transform: rotate(-90deg); }
+    .side-group.closed .side-items { display: none; }
+    .side-items { display: flex; flex-direction: column; gap: 5px; }
+    .side-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; text-align: left;
+      background: rgba(255,255,255,0.62); border: 1.5px solid transparent; border-left: 4px solid var(--c, #4a9a9f);
+      border-radius: 9px; padding: 7px 10px; font-size: 13px; font-weight: 700; color: var(--aqua-ink); cursor: pointer;
+    }
+    .side-item:hover { background: #ffffff; }
+    .side-item.active { background: #1d4ed8; color: #ffffff; border-color: #1e40af; border-left-color: #1e3a8a; }
+    .side-badge { font-size: 11px; font-weight: 800; background: rgba(8,39,43,.14); border-radius: 99px; padding: 1px 7px; }
+    .side-item.active .side-badge { background: rgba(255,255,255,.25); }
+    .side-badge.warn { background: #fecaca; color: #991b1b; }
+    .side-toggle { margin-right: 6px; }
+    @media (max-width: 1024px) {
+      body.has-sidebar main.container { padding-left: 18px; }
+      .side-nav { box-shadow: 4px 0 18px rgba(0,0,0,.25); }
+      body.has-sidebar:not(.side-collapsed) .side-backdrop {
+        display: block; position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 34;
+      }
+    }
+    @media (max-width: 640px) { body.has-sidebar main.container { padding-left: 8px; } }
+    body.app-locked > aside, body.app-locked > .side-backdrop { visibility: hidden; }
+
 
     /* Multi-Day Session Bar */
     .session-bar {
@@ -459,6 +502,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
+        <button type="button" class="btn btn-ghost-light btn-sm side-toggle" onclick="toggleSidebar()" title="Ẩn/hiện danh mục">☰</button>
         <div class="brand-icon">🏸</div>
         <div>
           <h1>Badminton Host Pro</h1>
@@ -485,9 +529,57 @@
     </div>
   </header>
 
+  <div class="side-backdrop" onclick="toggleSidebar(true)"></div>
+  <aside class="side-nav" id="sideNav" aria-label="Danh mục">
+    <div class="side-group" data-g="1">
+      <button class="side-group-head" onclick="toggleSideGroup(this)"><span>1. Tổng quan</span><span class="chev">▼</span></button>
+      <div class="side-items">
+        <button class="side-item" style="--c:#2563eb" data-tab="sheet" data-key="kpi" onclick="navGo('sheet','sec-kpi',this)"><span>🏠 Tổng quan</span><span class="side-badge" id="sbPlayers">0</span></button>
+        <button class="side-item" style="--c:#dc2626" data-tab="sheet" data-key="debt" onclick="navGo('sheet','sec-kpi',this)"><span>⏳ Nợ hôm trước</span><span class="side-badge warn hidden" id="sbDebts">0</span></button>
+      </div>
+    </div>
+    <div class="side-group" data-g="2">
+      <button class="side-group-head" onclick="toggleSideGroup(this)"><span>2. Buổi chơi</span><span class="chev">▼</span></button>
+      <div class="side-items">
+        <button class="side-item" style="--c:#0891b2" data-key="session" onclick="navGo('sheet','sec-session',this)"><span>📅 Buổi hiện tại</span></button>
+        <button class="side-item" style="--c:#16a34a" onclick="openCreateSessionModal()"><span>➕ Tạo buổi cho hôm mới</span></button>
+        <button class="side-item" style="--c:#9333ea" onclick="openSessionsListModal()"><span>🗂️ Các hôm đã tạo</span></button>
+        <button class="side-item" style="--c:#f59e0b" onclick="document.getElementById('btnOpenSheet').click()"><span>📊 Mở Google Sheet</span></button>
+        <button class="side-item" style="--c:#15803d" onclick="finishCurrentDay()"><span>✅ XONG HÔM NAY</span></button>
+      </div>
+    </div>
+    <div class="side-group" data-g="3">
+      <button class="side-group-head" onclick="toggleSideGroup(this)"><span>3. Người chơi & Sân</span><span class="chev">▼</span></button>
+      <div class="side-items">
+        <button class="side-item" style="--c:#2563eb" data-tab="sheet" data-key="players" onclick="navGo('sheet','sec-players',this)"><span>📋 Bảng Set người chơi</span></button>
+        <button class="side-item" style="--c:#9333ea" onclick="openAddPlayerModal()"><span>➕ Thêm người</span></button>
+        <button class="side-item" style="--c:#ea580c" data-tab="courts" data-key="courts" onclick="navGo('courts','tab-courts',this)"><span>🏟️ Xếp sân</span></button>
+        <button class="side-item" style="--c:#0d9488" data-tab="courts" data-key="queue" onclick="navGo('courts','waitingQueue',this)"><span>⏳ Hàng chờ vào sân</span></button>
+        <button class="side-item" style="--c:#7c3aed" data-tab="courts" data-key="history" onclick="navGo('courts','sec-history',this)"><span>📜 Lịch sử trận</span></button>
+      </div>
+    </div>
+    <div class="side-group" data-g="4">
+      <button class="side-group-head" onclick="toggleSideGroup(this)"><span>4. Tiền & Thu</span><span class="chev">▼</span></button>
+      <div class="side-items">
+        <button class="side-item" style="--c:#16a34a" data-tab="sheet" data-key="pricing" onclick="navGo('sheet','sec-pricing',this)"><span>🧮 Tính tiền sân + cầu</span></button>
+        <button class="side-item" style="--c:#0369a1" data-tab="bill" data-key="qr" onclick="navGo('bill','sec-reconcile',this)"><span>📱 QR Nam / Nữ & đối soát</span></button>
+        <button class="side-item" style="--c:#be185d" data-tab="bill" data-key="zalo" onclick="navGo('bill','sec-zalo',this)"><span>💬 Tin nhắn Zalo & STK</span></button>
+      </div>
+    </div>
+    <div class="side-group" data-g="5">
+      <button class="side-group-head" onclick="toggleSideGroup(this)"><span>5. Hệ thống</span><span class="chev">▼</span></button>
+      <div class="side-items">
+        <button class="side-item" style="--c:#64748b" onclick="fetchFromSheet(true)"><span>🔄 Tải lại từ Sheet</span></button>
+        <button class="side-item" style="--c:#64748b" onclick="exportCSV()"><span>⬇️ Xuất CSV</span></button>
+        <button class="side-item" style="--c:#64748b" onclick="openApiSettingsModal()"><span>⚙️ Cài đặt kết nối</span></button>
+        <button class="side-item" style="--c:#64748b" onclick="lockApp()"><span>🔒 Khóa ứng dụng</span></button>
+      </div>
+    </div>
+  </aside>
+
   <main class="container">
     <!-- MULTI-DAY SESSION BAR (Mỗi hôm 1 Google Spreadsheet riêng) -->
-    <section class="session-bar">
+    <section class="session-bar" id="sec-session">
       <div class="session-bar-left">
         <span style="font-size:13px; font-weight:800; color:var(--aqua-ink);">📅 Buổi chơi:</span>
         <select class="session-select" id="sessionSelect" onchange="switchSession(this.value)"></select>
@@ -500,7 +592,7 @@
       </div>
     </section>
     <!-- SUMMARY KPI BAR -->
-    <section class="kpi-grid">
+    <section class="kpi-grid" id="sec-kpi">
       <div class="kpi-card">
         <div class="kpi-label"><span>Người chơi</span><span>👥</span></div>
         <div class="kpi-value tabular" id="kpiPlayers">0</div>
@@ -526,7 +618,7 @@
 
     <!-- ==================== TAB 1: BẢNG SET & TIỀN ==================== -->
     <div id="tab-sheet">
-      <section class="card accent-aqua">
+      <section class="card accent-aqua" id="sec-pricing">
         <div class="card-header">
           <div class="card-title">⚙️ Tính tiền buổi chơi (Sân + Cầu)</div>
           <div style="display:flex; gap:7px; align-items:center; flex-wrap:wrap;">
@@ -625,7 +717,7 @@
         </div>
       </section>
 
-      <section class="card">
+      <section class="card" id="sec-players">
         <div class="toolbar">
           <div class="toolbar-group">
             <div class="search-box">
@@ -714,7 +806,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="sec-history">
         <div class="card-header">
           <div class="card-title">📜 Lịch sử trận đấu</div>
           <div style="display:flex; align-items:center; gap:8px;">
@@ -729,7 +821,7 @@
     <!-- ==================== TAB 3: BILL & VIETQR ==================== -->
     <div id="tab-bill" class="hidden">
       <div class="bill-layout">
-        <div class="card">
+        <div class="card" id="sec-zalo">
           <div class="card-header">
             <div class="card-title">💬 Chốt tiền Zalo & Tài khoản VietQR</div>
             <div style="display:flex; gap:6px;">
@@ -768,7 +860,7 @@
           </div>
         </div>
 
-        <div class="card">
+        <div class="card" id="sec-reconcile">
           <div class="card-header"><div class="card-title">📊 Đối soát Thu – Chi & QR nhanh</div></div>
           <div class="card-body" id="reconcileBox"></div>
         </div>
@@ -2069,11 +2161,67 @@
     // =========================================================================
     // TABS & CONFIG
     // =========================================================================
+    // ===== SIDEBAR DANH MỤC =====
+    function toggleSidebar(forceClose) {
+      const collapsed = document.body.classList.contains('side-collapsed');
+      const next = forceClose === true ? true : !collapsed;
+      document.body.classList.toggle('side-collapsed', next);
+      try { localStorage.setItem('cau_long_side_collapsed', next ? '1' : '0'); } catch (e) {}
+    }
+    function toggleSideGroup(btn) { btn.parentElement.classList.toggle('closed'); }
+    function setSideActive(el) {
+      document.querySelectorAll('.side-item').forEach(i => i.classList.remove('active'));
+      if (el) el.classList.add('active');
+    }
+    function navGo(tab, targetId, el) {
+      if (tab) switchTab(tab);
+      setSideActive(el);
+      setTimeout(() => {
+        const t = document.getElementById(targetId);
+        if (t) {
+          const top = t.getBoundingClientRect().top + window.scrollY - 76;
+          window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+        }
+      }, 60);
+      if (window.innerWidth <= 1024) toggleSidebar(true);
+    }
+    function updateSideBadges() {
+      const bp = document.getElementById('sbPlayers');
+      if (bp) bp.textContent = state.players.length;
+      const bd = document.getElementById('sbDebts');
+      if (bd) {
+        const n = Array.isArray(state.debts) ? state.debts.length : 0;
+        bd.textContent = n;
+        bd.classList.toggle('hidden', n === 0);
+      }
+    }
+    function syncSideTop() {
+      const h = document.querySelector('header.topbar'), a = document.getElementById('sideNav');
+      if (h && a) a.style.top = h.offsetHeight + 'px';
+    }
+    window.addEventListener('resize', syncSideTop);
+    window.addEventListener('load', syncSideTop);
+    (function initSidebar() {
+      document.body.classList.add('has-sidebar');
+      let collapsed = window.innerWidth <= 1024;
+      try {
+        const v = localStorage.getItem('cau_long_side_collapsed');
+        if (v !== null && window.innerWidth > 1024) collapsed = v === '1';
+      } catch (e) {}
+      document.body.classList.toggle('side-collapsed', collapsed);
+      setSideActive(document.querySelector('.side-item[data-key="kpi"]'));
+      syncSideTop();
+    })();
+
     function switchTab(tabName) {
       ['sheet', 'courts', 'bill'].forEach(t => document.getElementById('tab-' + t).classList.toggle('hidden', t !== tabName));
       document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabName));
       if (tabName === 'courts') renderCourts();
       if (tabName === 'bill') renderBill();
+      if (!document.querySelector('.side-item.active[data-tab="' + tabName + '"]')) {
+        const main = {sheet: 'players', courts: 'courts', bill: 'qr'}[tabName];
+        setSideActive(document.querySelector('.side-item[data-key="' + main + '"]'));
+      }
     }
 
     function togglePricingBody() {
@@ -2198,6 +2346,7 @@
     }
 
     function renderDebtBox() {
+      updateSideBadges();
       const box = document.getElementById('kpiDebtBox');
       if (!box) return;
       const list = Array.isArray(state.debts) ? state.debts : [];

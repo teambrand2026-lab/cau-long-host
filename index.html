@@ -792,7 +792,7 @@
               <option value="20:00" selected>Giờ sân: 20:00</option>
               <option value="21:00">Giờ sân: 21:00</option>
             </select>
-            <button class="btn btn-sm btn-primary" onclick="addCourt()">➕ Thêm sân</button>
+            <select class="select btn-primary" id="addCourtSelect" style="width:auto; padding:5px 8px; font-weight:700; background:#1456f0; color:#fff; border-color:#1d4ed8;" onchange="addCourtByNumber(this.value); this.value=''"></select>
           </div>
         </div>
         <div class="card-body">
@@ -2734,6 +2734,27 @@
     // SMART COURTS
     // =========================================================================
     function formatTimer(sec) { return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'); }
+    // Danh sách "➕ Thêm sân": liệt kê các sân chưa mở (Sân 3, Sân 4, ...) để dự phòng khi mở thêm sân
+    function courtNumber(c) { const m = String(c.name || '').match(/(\d+)\s*$/); return m ? parseInt(m[1], 10) : 999; }
+    function renderAddCourtOptions() {
+      const sel = document.getElementById('addCourtSelect');
+      if (!sel) return;
+      const have = new Set(state.courts.map(courtNumber));
+      let html = '<option value="">➕ Thêm sân…</option>';
+      for (let n = 1; n <= 8; n++) if (!have.has(n)) html += `<option value="${n}">Sân ${n}</option>`;
+      sel.innerHTML = html;
+    }
+    function addCourtByNumber(val) {
+      const n = parseInt(val, 10);
+      if (!n) return;
+      if (state.courts.some(c => courtNumber(c) === n)) { showToast(`Sân ${n} đã có rồi!`); return; }
+      let id = n;
+      while (state.courts.some(c => c.id === id)) id = Date.now() + Math.floor(Math.random() * 1000);
+      state.courts.push({ id, name: `Sân ${n}`, slots: [null, null, null, null], startedAt: null, elapsedSec: 0, running: false });
+      state.courts.sort((a, b) => courtNumber(a) - courtNumber(b));
+      scheduleSave(); renderAll();
+      showToast(`Đã thêm Sân ${n}. Nếu thuê thật ${state.courts.length} sân, nhớ chỉnh "Số sân" ở ô Tính tiền.`);
+    }
     function addCourt() {
       state.courts.push({ id: Date.now(), name: `Sân ${state.courts.length + 1}`, slots: [null, null, null, null], startedAt: null, elapsedSec: 0, running: false });
       scheduleSave(); renderAll();
@@ -2890,6 +2911,7 @@
     }
 
     function renderCourts() {
+      renderAddCourtOptions();
       const curTimeMin = timeToMinutes(document.getElementById('currentCourtTime').value);
       let html = '';
       state.courts.forEach(c => {

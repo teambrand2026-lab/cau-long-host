@@ -151,6 +151,21 @@
     .btn-xs { padding: 3px 8px; font-size: 11.2px; border-radius: 6px; }
 
     .container { max-width: 1480px; margin: 0 auto; padding: 16px 18px 64px; }
+    /* ===== Ô TÍNH TIỀN: 4 khung riêng ===== */
+    .pg-wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; align-items: stretch; }
+    .pg { border: 1.5px solid var(--border); border-radius: 12px; background: #fff; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+    .pg:nth-child(1) { border-top: 4px solid #f59e0b; }
+    .pg:nth-child(2) { border-top: 4px solid #0891b2; }
+    .pg:nth-child(3) { border-top: 4px solid #16a34a; }
+    .pg:nth-child(4) { border-top: 4px solid #9333ea; }
+    .pg-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13.5px; font-weight: 800; color: var(--aqua-ink); }
+    .pg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+    .pg .field label { white-space: nowrap; }
+    .pg-hint { font-size: 11.5px; color: #059669; font-weight: 700; min-height: 14px; }
+    .stepper { display: flex; gap: 4px; align-items: center; }
+    .stepper .btn { padding: 6px 10px; font-weight: 800; }
+    .stepper .input { min-width: 0; width: 100%; }
+
     /* ===== SIDEBAR DANH MỤC (bên trái) ===== */
     .side-nav {
       position: fixed; left: 0; top: 70px; bottom: 0; width: 252px; z-index: 35;
@@ -543,7 +558,6 @@
       <div class="side-items">
         <button class="side-item" style="--c:#0891b2" data-key="session" onclick="navGo('sheet','sec-session',this)"><span>📅 Buổi hiện tại</span></button>
         <button class="side-item" style="--c:#16a34a" onclick="openCreateSessionModal()"><span>➕ Tạo buổi cho hôm mới</span></button>
-        <button class="side-item" style="--c:#9333ea" onclick="openSessionsListModal()"><span>🗂️ Các hôm đã tạo</span></button>
         <button class="side-item" style="--c:#f59e0b" onclick="document.getElementById('btnOpenSheet').click()"><span>📊 Mở Google Sheet</span></button>
         <button class="side-item" style="--c:#15803d" onclick="finishCurrentDay()"><span>✅ XONG HÔM NAY</span></button>
       </div>
@@ -588,7 +602,6 @@
       </div>
       <div class="session-bar-right">
         <button class="btn btn-primary btn-sm" onclick="openCreateSessionModal()">➕ Tạo buổi cho hôm mới</button>
-        <button class="btn btn-peach btn-sm" onclick="openSessionsListModal()">🗂️ Các hôm đã tạo (<span id="sessionsCountBadge">1</span>)</button>
       </div>
     </section>
     <!-- SUMMARY KPI BAR -->
@@ -628,60 +641,92 @@
           </div>
         </div>
         <div class="card-body" id="pricingBody">
-          <div class="form-grid">
-            <div class="field">
-              <label style="display:flex; align-items:center; justify-content:space-between; gap:4px;">
-                <span>Số người (Nam / Nữ)</span>
-                <button type="button" class="btn btn-xs" style="padding:1px 6px; font-size:10.5px;" onclick="resetAutoPlayerCounts()" title="Xóa nhập tay để tự đếm theo bảng dưới">Tự đếm</button>
+          <div class="pg-wrap">
+            <!-- KHUNG 1: NGƯỜI CHƠI -->
+            <div class="pg">
+              <div class="pg-head"><span>👥 Người chơi</span>
+                <button type="button" class="btn btn-xs" onclick="resetAutoPlayerCounts()" title="Xóa nhập tay để tự đếm theo bảng bên dưới">↺ Tự đếm</button>
+              </div>
+              <div class="pg-row">
+                <div class="field">
+                  <label>Số Nam</label>
+                  <input type="number" class="input tabular" id="cfgCustomMaleCount" min="0" step="1" placeholder="Tự đếm" title="Để trống = tự đếm theo bảng" style="background:#fffbeb; border-color:#fcd34d; font-weight:700;" oninput="updateConfig()" />
+                </div>
+                <div class="field">
+                  <label>Số Nữ</label>
+                  <input type="number" class="input tabular" id="cfgCustomFemaleCount" min="0" step="1" placeholder="Tự đếm" title="Để trống = tự đếm theo bảng" style="background:#fff1f2; border-color:#fda4af; font-weight:700;" oninput="updateConfig()" />
+                </div>
+              </div>
+              <div id="autoPlayersHint" class="pg-hint"></div>
+            </div>
+
+            <!-- KHUNG 2: TIỀN SÂN -->
+            <div class="pg">
+              <div class="pg-head"><span>🏟️ Tiền sân</span></div>
+              <div class="pg-row">
+                <div class="field">
+                  <label>Số sân</label>
+                  <div class="stepper">
+                    <button type="button" class="btn btn-sm" onclick="stepCourtCount(-1)">−</button>
+                    <input type="number" class="input tabular" id="cfgCourtCount" min="1" step="1" style="text-align:center; font-weight:800;" oninput="updateConfig()" />
+                    <button type="button" class="btn btn-sm btn-primary" onclick="stepCourtCount(1)">+</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Giá 1 sân / buổi (đ)</label>
+                  <input type="number" class="input tabular" id="cfgPricePerCourt" step="10000" min="0" oninput="updateConfig()" />
+                </div>
+              </div>
+              <div id="courtTotalPreview" class="pg-hint"></div>
+            </div>
+
+            <!-- KHUNG 3: TIỀN CẦU -->
+            <div class="pg">
+              <div class="pg-head"><span>🏸 Tiền cầu</span>
+                <button type="button" class="btn btn-xs" onclick="openShuttleCatalogModal()">✏️ Bảng giá cầu</button>
+              </div>
+              <div class="pg-row">
+                <div class="field">
+                  <label>Loại cầu (ống 12 trái)</label>
+                  <select class="select" id="cfgShuttleTypeId" onchange="onSelectShuttleType(this.value)"></select>
+                </div>
+                <div class="field">
+                  <label>Số trái đã dùng</label>
+                  <div class="stepper">
+                    <button type="button" class="btn btn-sm" onclick="stepShuttle(-1)">−</button>
+                    <input type="number" class="input tabular" id="cfgShuttleQty" min="0" step="1" style="text-align:center; font-weight:800;" oninput="updateConfig()" />
+                    <button type="button" class="btn btn-sm btn-primary" onclick="stepShuttle(1)">+</button>
+                  </div>
+                </div>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                <div id="shuttleUnitInfo" class="pg-hint" style="margin:0;"></div>
+                <button type="button" class="btn btn-xs" title="Cộng nhanh 1 ống 12 trái" onclick="stepShuttle(12)">+1 ống (12 trái)</button>
+              </div>
+              <div class="pg-hint" style="margin-top:2px;">Thành tiền cầu: <span id="shuttleTotalPreview" style="font-weight:800;">0đ</span> <span id="shuttleTubesHint" style="color:var(--text-muted); font-weight:600;"></span></div>
+            </div>
+
+            <!-- KHUNG 4: CHIA TIỀN -->
+            <div class="pg">
+              <div class="pg-head"><span>⚖️ Chia tiền</span></div>
+              <div class="pg-row">
+                <div class="field">
+                  <label>Nam hơn Nữ (đ)</label>
+                  <input type="number" class="input tabular" id="cfgMaleExtraDiff" step="5000" min="0" oninput="updateConfig()" />
+                </div>
+                <div class="field">
+                  <label>Làm tròn tiền</label>
+                  <select class="select" id="cfgRounding" onchange="updateConfig()">
+                    <option value="1000">Lên 1.000đ</option>
+                    <option value="5000">Lên 5.000đ</option>
+                    <option value="1">Không làm tròn</option>
+                  </select>
+                </div>
+              </div>
+              <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:600; font-size:12.5px;">
+                <input type="checkbox" id="cfgOnlyPlayedSets" onchange="updateConfig()" style="width:16px; height:16px; accent-color:#059669;" />
+                Chỉ tính tiền người đã đánh ≥ 1 Set
               </label>
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px;">
-                <input type="number" class="input tabular" id="cfgCustomMaleCount" min="0" step="1" placeholder="♂ Nam" title="Số Nam (để trống = tự đếm bảng)" style="background:#fffbeb; border-color:#fcd34d; font-weight:700;" oninput="updateConfig()" />
-                <input type="number" class="input tabular" id="cfgCustomFemaleCount" min="0" step="1" placeholder="♀ Nữ" title="Số Nữ (để trống = tự đếm bảng)" style="background:#fff1f2; border-color:#fda4af; font-weight:700;" oninput="updateConfig()" />
-              </div>
-              <div id="autoPlayersHint" style="font-size:11px; color:#059669; font-weight:700; margin-top:3px;"></div>
-            </div>
-            <div class="field">
-              <label>Số sân</label>
-              <div style="display:flex; gap:4px; align-items:center;">
-                <button type="button" class="btn btn-sm" style="padding:6px 10px; font-weight:800;" onclick="stepCourtCount(-1)">−</button>
-                <input type="number" class="input tabular" id="cfgCourtCount" min="1" step="1" style="text-align:center; font-weight:800;" oninput="updateConfig()" />
-                <button type="button" class="btn btn-sm btn-primary" style="padding:6px 10px; font-weight:800;" onclick="stepCourtCount(1)">+</button>
-              </div>
-              <div id="courtTotalPreview" style="font-size:11px; color:#059669; font-weight:700; margin-top:3px;"></div>
-            </div>
-            <div class="field">
-              <label>Giá 1 sân / buổi (VNĐ)</label>
-              <input type="number" class="input tabular" id="cfgPricePerCourt" step="10000" min="0" oninput="updateConfig()" />
-            </div>
-            <div class="field">
-              <label style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
-                <span>Loại cầu (ống 12 trái)</span>
-                <button type="button" class="btn btn-xs" style="padding:1px 6px; font-size:10.5px;" onclick="openShuttleCatalogModal()">✏️ Bảng giá cầu</button>
-              </label>
-              <select class="select" id="cfgShuttleTypeId" onchange="onSelectShuttleType(this.value)"></select>
-              <div id="shuttleUnitInfo" style="font-size:11px; color:#059669; font-weight:600; margin-top:3px;"></div>
-            </div>
-            <div class="field">
-              <label>Số trái cầu (<span id="shuttleTotalPreview" style="color:#059669; font-weight:700;">0đ</span>)</label>
-              <div style="display:flex; gap:4px; align-items:center;">
-                <button type="button" class="btn btn-sm" style="padding:6px 10px; font-weight:800;" onclick="stepShuttle(-1)">−</button>
-                <input type="number" class="input tabular" id="cfgShuttleQty" min="0" step="1" style="text-align:center; font-weight:800; min-width:52px;" oninput="updateConfig()" />
-                <button type="button" class="btn btn-sm btn-primary" style="padding:6px 10px; font-weight:800;" onclick="stepShuttle(1)">+</button>
-                <button type="button" class="btn btn-sm" style="padding:6px 8px; font-size:11.5px; font-weight:700;" title="Cộng nhanh 1 ống 12 trái" onclick="stepShuttle(12)">+1 ống</button>
-              </div>
-              <div id="shuttleTubesHint" style="font-size:11px; color:var(--text-muted); margin-top:3px;"></div>
-            </div>
-            <div class="field">
-              <label>Nam hơn Nữ (VNĐ)</label>
-              <input type="number" class="input tabular" id="cfgMaleExtraDiff" step="5000" min="0" oninput="updateConfig()" />
-            </div>
-            <div class="field">
-              <label>Làm tròn tiền</label>
-              <select class="select" id="cfgRounding" onchange="updateConfig()">
-                <option value="1000">Làm tròn lên 1.000đ</option>
-                <option value="5000">Làm tròn lên 5.000đ</option>
-                <option value="1">Không làm tròn</option>
-              </select>
             </div>
           </div>
 
@@ -707,12 +752,8 @@
             </div>
           </div>
 
-          <div style="margin-top:10px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:12.5px; color:var(--text-muted);">
-            <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:600; color:var(--text);">
-              <input type="checkbox" id="cfgOnlyPlayedSets" onchange="updateConfig()" style="width:16px; height:16px; accent-color:#059669;" />
-              Chỉ tính tiền người đã đánh ≥ 1 Set
-            </label>
-            <span id="sessionBreakdownHint" class="tabular" style="font-weight:700; color:#065f46;"></span>
+          <div style="margin-top:12px; padding:10px 14px; background:#ecfdf5; border:1.5px solid #a7f3d0; border-radius:10px; text-align:center;">
+            <span id="sessionBreakdownHint" class="tabular" style="font-weight:800; color:#065f46; font-size:13.5px;"></span>
           </div>
         </div>
       </section>
@@ -878,7 +919,7 @@
             <strong style="font-size:13px;">⚡ Chọn nhanh từ danh sách người chơi cũ</strong>
             <input type="text" class="input" id="rosterSearch" placeholder="Tìm tên..." oninput="renderRosterPicker()" style="max-width:130px; padding:4px 8px; font-size:12px;" />
           </div>
-          <div id="rosterList" style="display:flex; flex-wrap:wrap; gap:6px; max-height:150px; overflow:auto;"></div>
+          <div id="rosterList" style="display:flex; flex-wrap:wrap; gap:6px; max-height:215px; overflow:auto;"></div>
         </div>
         <div style="font-size:12.5px; font-weight:800; color:var(--aqua-ink); margin-bottom:6px;">➕ Hoặc nhập người mới:</div>
         <div class="field"><label>Tên người chơi</label><input type="text" class="input" id="newPlayerName" placeholder="VD: Minh, Lan..." /></div>
@@ -1396,7 +1437,7 @@
       }
       if (Array.isArray(data.matchHistory)) state.matchHistory = data.matchHistory;
       if (Array.isArray(data.debts)) state.debts = data.debts;
-      if (Array.isArray(data.roster)) state.roster = data.roster;
+      if (Array.isArray(data.roster)) { state.roster = data.roster; seedRoster(); }
       if (data.spreadsheetUrl) state.spreadsheetUrl = data.spreadsheetUrl;
       if (data.tabUrl) state.spreadsheetUrl = data.tabUrl;
       if (data.savedTs) lastSyncedTs = Math.max(lastSyncedTs, Number(data.savedTs) || 0);
@@ -2588,6 +2629,17 @@
       });
       state.roster = [...map.values()].sort((a, b) => a.name.localeCompare(b.name, 'vi'));
     }
+    // Luôn có sẵn 20 người trong danh sách gốc (chỉ thêm nếu chưa có, không ghi đè)
+    function seedRoster() {
+      const have = new Set((state.roster || []).map(r => rosterKey(r.name)));
+      DEFAULT_PLAYERS.forEach(p => {
+        if (!have.has(rosterKey(p.name))) {
+          state.roster = state.roster || [];
+          state.roster.push({ name: p.name, rank: p.rank, gender: p.gender, playTime: p.playTime });
+        }
+      });
+      state.roster.sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+    }
     function renderRosterPicker() {
       const box = document.getElementById('rosterList');
       if (!box) return;
@@ -2612,6 +2664,7 @@
     }
 
     function openAddPlayerModal() {
+      seedRoster();
       mergeRoster(state.players);
       document.getElementById('rosterSearch').value = '';
       renderRosterPicker();

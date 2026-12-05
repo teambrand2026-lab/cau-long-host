@@ -705,7 +705,7 @@
                 </div>
               </div>
               <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-                <div id="shuttleUnitInfo" class="pg-hint" style="margin:0;"></div>
+                <div id="shuttleUnitInfo" class="pg-hint hidden" style="margin:0;"></div>
                 <button type="button" class="btn btn-xs" title="Cộng nhanh 1 ống 12 trái" onclick="stepShuttle(12)">+1 ống (12 trái)</button>
               </div>
               <div class="pg-hint" style="margin-top:2px;">Thành tiền cầu: <span id="shuttleTotalPreview" style="font-weight:800;">0đ</span> <span id="shuttleTubesHint" style="color:var(--text-muted); font-weight:600;"></span></div>
@@ -804,7 +804,7 @@
         <div class="card-header">
           <div class="card-title">🏟️ Điều phối Sân trực tiếp</div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <select class="select" id="currentCourtTime" style="width:auto; padding:5px 8px;" onchange="renderCourts()">
+            <select class="select" id="currentCourtTime" style="width:auto; padding:5px 8px;" onchange="renderAll()">
               <option value="19:00">Giờ sân: 19:00</option>
               <option value="19:30">Giờ sân: 19:30</option>
               <option value="20:00" selected>Giờ sân: 20:00</option>
@@ -814,6 +814,7 @@
           </div>
         </div>
         <div class="card-body">
+          <div id="courtWarn"></div>
           <div class="courts-grid" id="courtsContainer"></div>
           <div style="border-top:1px solid var(--border); padding-top:14px;">
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
@@ -1954,6 +1955,19 @@
     function requiredSets(p) {
       return Math.max(0, Math.floor((timeToMinutes(state.endTime || '21:00') - timeToMinutes(p.playTime)) / SET_CYCLE_MIN));
     }
+    // Tiến độ: so số set đã có với số set đáng ra phải có tại giờ hiện tại (ô "Giờ sân")
+    function nowMin() { const el = document.getElementById('currentCourtTime'); return timeToMinutes(el ? el.value : '19:00'); }
+    function progressInfo(p) {
+      const cur = nowMin();
+      const need = requiredSets(p);
+      const have = countPlayerSets(p);
+      if (timeToMinutes(p.playTime) > cur) return { need, have, color: '#94a3b8', bg: '#f1f5f9', label: 'chưa đến' };
+      const expected = Math.min(need, Math.max(0, Math.floor((cur - timeToMinutes(p.playTime)) / SET_CYCLE_MIN)));
+      const behind = expected - have;
+      if (behind >= 2) return { need, have, color: '#b91c1c', bg: '#fee2e2', label: 'thiếu ' + behind };
+      if (behind === 1) return { need, have, color: '#a16207', bg: '#fef3c7', label: 'thiếu 1' };
+      return { need, have, color: '#047857', bg: '#d1fae5', label: 'đủ tiến độ' };
+    }
     function setEndTime(v) { state.endTime = v; scheduleSave(); renderAll(); }
     function timeToMinutes(t) {
       if (!t) return 9999;
@@ -2572,7 +2586,7 @@
             </div>
           </td>
           <td><select class="time-select ${timeToMinutes(p.playTime) >= 1200 ? 'time-late' : ''}" onchange="updatePlayerField(${p.id}, 'playTime', this.value)">${timeOptions}</select></td>
-          <td class="tabular"><span class="set-count-badge ${setBadgeCls}">${setsCount}</span></td>
+          <td class="tabular">${(() => { const g = progressInfo(p); return `<span class="set-count-badge" title="${g.label}" style="background:${g.bg}; color:${g.color}; border-color:${g.color};">${setsCount}/${g.need}</span>`; })()}</td>
           ${setCells}
           <td class="tabular">
             <div class="cost-wrap">
@@ -2783,6 +2797,11 @@
       let html = '<option value="">➕ Thêm sân…</option>';
       for (let n = 1; n <= 8; n++) if (!have.has(n)) html += `<option value="${n}">Sân ${n}</option>`;
       sel.innerHTML = html;
+    }
+    function addNextCourt() {
+      let n = 1;
+      while (state.courts.some(c => courtNumber(c) === n)) n++;
+      addCourtByNumber(n);
     }
     function addCourtByNumber(val) {
       const n = parseInt(val, 10);
@@ -3003,6 +3022,18 @@
         </div>`;
       });
       document.getElementById('courtsContainer').innerHTML = html;
+      // Cảnh báo thiếu sân: mỗi người đánh 10' nghỉ 10' => 1 sân phục vụ tối đa 8 người
+      const arrived = state.players.filter(p => timeToMinutes(p.playTime) <= curTimeMin).length;
+      const capacity = state.courts.length * 8;
+      const warnEl = document.getElementById('courtWarn');
+      if (warnEl) {
+        if (arrived > capacity) {
+          const needCourts = Math.ceil(arrived / 8);
+          warnEl.innerHTML = `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; background:#fef3c7; border:1px solid #f59e0b; color:#92400e; border-radius:10px; padding:8px 12px; margin-bottom:12px; font-size:13px; font-weight:700;">
+            <span>⚠️ ${arrived} người đã đến nhưng chỉ có ${state.courts.length} sân (đủ cho ${capacity} người). Mở thêm ${needCourts - state.courts.length} sân để ai cũng đạt đủ set.</span>
+            <button class="btn btn-xs btn-primary" onclick="addNextCourt()">➕ Thêm sân</button></div>`;
+        } else warnEl.innerHTML = '';
+      }
 
       const onCourts = new Set();
       state.courts.forEach(c => c.slots.forEach(id => { if (id) onCourts.add(id); }));
@@ -3025,7 +3056,7 @@
         return `<div class="queue-chip ${isPlaying ? 'on-court' : ''}" onclick="assignPlayerToCourt(${p.id})" style="${notArrived ? 'border-style:dashed; opacity:0.7;' : ''}">
           <span class="${r.cls}" style="font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:99px;">${r.label}</span>
           <strong style="font-size:13px;">${escapeHtml(p.name)}</strong>
-          <span class="tabular" style="font-size:11.5px; font-weight:700; color:#059669; background:#ecfdf5; padding:1px 6px; border-radius:6px;">${countPlayerSets(p)} set</span>
+          ${(() => { const g = progressInfo(p); return `<span class="tabular" title="${g.label}" style="font-size:11.5px; font-weight:700; color:${g.color}; background:${g.bg}; padding:1px 6px; border-radius:6px;">${g.have}/${g.need} set</span>`; })()}
           <span style="font-size:11px; color:${notArrived ? '#c2410c' : 'var(--text-muted)'};">${p.playTime}</span>
         </div>`;
       }).join('');

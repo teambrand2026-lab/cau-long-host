@@ -1211,6 +1211,9 @@
     // =========================================================================
     // API SYNC ENGINE (FETCH + STALE-WHILE-REVALIDATE CACHE)
     // =========================================================================
+    const INITIAL_CONFIG = JSON.parse(JSON.stringify(state.config));
+    const INITIAL_BILL_INFO = JSON.parse(JSON.stringify(state.billInfo));
+
     function setSyncStatus(type, text) {
       const el = document.getElementById('syncPill');
       el.className = 'sync-pill' + (type ? ' ' + type : '');
@@ -1564,12 +1567,39 @@
       }
     }
 
+    // Xóa toàn bộ dữ liệu nhập — CHỈ giữ lại thông tin ngân hàng (bankCode, accountNo, accountOwner)
+    function resetEnteredData() {
+      const bank = {
+        bankCode: state.billInfo.bankCode,
+        accountNo: state.billInfo.accountNo,
+        accountOwner: state.billInfo.accountOwner
+      };
+      state.players = [];
+      state.nextId = 1;
+      state.numSets = 9;
+      state.matchHistory = [];
+      state.config = JSON.parse(JSON.stringify(INITIAL_CONFIG));
+      state.billInfo = { ...JSON.parse(JSON.stringify(INITIAL_BILL_INFO)), ...bank };
+      state.courts = state.courts.map(c => ({
+        ...c, slots: [null, null, null, null], startedAt: null, elapsedSec: 0, running: false
+      }));
+      state.currentFinished = false;
+      state.currentFinishedAt = '';
+      hasUnsavedChanges = true;
+      lastLocalEditAt = Date.now();
+      saveLocalCache();
+    }
+
     async function finishCurrentDay() {
       const dateLbl = formatIsoDateVN(state.currentSessionDate || new Date().toISOString().slice(0, 10)).replace(/\//g, '-');
+      if (!state.players.length) {
+        showToast('Chưa có người chơi nào để chốt. Hãy nhập dữ liệu trước.');
+        return;
+      }
       const ok = confirm(
         `Xác nhận XONG HÔM NAY?\n` +
         `• Cập nhật số tiền của từng người vào tab "${dateLbl}" trên Google Sheet hôm nay.\n` +
-        `• Đánh dấu buổi này đã chốt xong (có thể bấm lại nếu có chỉnh sửa thêm).`
+        `• Sau khi chốt, TOÀN BỘ dữ liệu đã nhập trên trang này (người chơi, set, tiền, lịch sử trận, bảng giá, danh sách cầu) sẽ được XÓA. Chỉ giữ lại thông tin ngân hàng (STK).`
       );
       if (!ok) return;
 
@@ -1608,10 +1638,21 @@
         if (Array.isArray(data.sessions) && data.sessions.length) state.sessions = data.sessions;
         state.currentFinished = true;
         state.currentFinishedAt = data.finishedAt || '';
-        saveLocalCache();
-        renderSessionBar();
+
+        // Sao lưu dự phòng trên máy, rồi xóa dữ liệu nhập (chỉ giữ STK ngân hàng)
+        try {
+          localStorage.setItem('cau_long_last_finished_backup', JSON.stringify({
+            at: new Date().toISOString(), tab: data.tabName, payload: buildPayload()
+          }));
+        } catch (e) {}
+        resetEnteredData();
+        syncConfigInputs();
+        syncBillInputs();
+        renderAll();
+        forceSaveNow();
+
         setSyncStatus('', `☁️ Đã chốt tab ${data.tabName}`);
-        showToast(`✅ Đã cập nhật số tiền lên tab "${data.tabName}" trong Google Sheet!`);
+        showToast(`✅ Đã ghi tab "${data.tabName}" lên Google Sheet và xóa dữ liệu nhập. Chỉ giữ lại STK ngân hàng.`);
       } catch (err) {
         setSyncStatus('error', '⚠️ Lỗi chốt ngày');
         showToast(err.message || 'Lỗi khi chốt lên Google Sheet');

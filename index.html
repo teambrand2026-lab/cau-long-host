@@ -1564,8 +1564,8 @@
       setSyncStatus('saving', '🔄 Đang đồng bộ...');
       try {
         const sep = url.includes('?') ? '&' : '?';
-        const sid = targetSessionId !== undefined ? targetSessionId : (state.currentSessionId && state.currentSessionId !== 'local_today' ? state.currentSessionId : '');
-        const sidParam = sid ? ('&sessionId=' + encodeURIComponent(sid)) : '';
+        const sid = targetSessionId !== undefined ? targetSessionId : '';
+        const sidParam = sid ? ('&sessionId=' + encodeURIComponent(sid) + (targetSessionId ? '&select=1' : '')) : '';
         const res = await fetch(url + sep + 'action=get' + sidParam + '&t=' + Date.now(), {
           method: 'GET',
           redirect: 'follow'
@@ -1944,9 +1944,8 @@
       isAutoPulling = true;
       try {
         const sep = url.includes('?') ? '&' : '?';
-        const sid = (state.currentSessionId && state.currentSessionId !== 'local_today') ? state.currentSessionId : '';
-        const sidParam = sid ? ('&sessionId=' + encodeURIComponent(sid)) : '';
-        const res = await fetch(url + sep + 'action=get' + sidParam + '&t=' + Date.now(), {
+        // Không gửi sessionId: server trả về buổi "đang chọn chung" => web & điện thoại luôn xem cùng 1 buổi
+        const res = await fetch(url + sep + 'action=get&t=' + Date.now(), {
           method: 'GET',
           redirect: 'follow'
         });

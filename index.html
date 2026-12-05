@@ -749,6 +749,17 @@
                 <label>Phụ phí chung khác (nước, đá...)</label>
                 <input type="number" class="input tabular" id="cfgOtherCost" step="5000" min="0" oninput="updateConfig()" />
               </div>
+              <div class="field" style="grid-column: span 2; background:#fff; border:1.5px solid #fde68a; border-radius:10px; padding:10px;">
+                <label style="display:flex; align-items:center; gap:8px; font-weight:800; cursor:pointer;">
+                  <input type="checkbox" id="cfgFixedOn" onchange="updateConfig()" style="width:16px; height:16px; accent-color:#d97706;" />
+                  💰 Dùng GIÁ CỐ ĐỊNH (không chia theo chi phí)
+                </label>
+                <div style="display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;">
+                  <div style="flex:1; min-width:120px;"><label style="font-size:12px;">Giá Nam (đ)</label><input type="number" class="input tabular" id="cfgFixedMale" step="1000" min="0" oninput="updateConfig()" /></div>
+                  <div style="flex:1; min-width:120px;"><label style="font-size:12px;">Giá Nữ (đ)</label><input type="number" class="input tabular" id="cfgFixedFemale" step="1000" min="0" oninput="updateConfig()" /></div>
+                </div>
+                <div id="fixedBreakEven" class="tabular" style="margin-top:8px; padding:7px 10px; border-radius:8px; font-size:12.5px; font-weight:800;"></div>
+              </div>
               <div class="field" style="grid-column: span 2;">
                 <label>Tổng kết nội bộ Host</label>
                 <div id="profitSecretSummary" class="tabular" style="padding:7px 10px; background:#fff; border:1px solid #fde68a; border-radius:8px; font-size:12.5px; font-weight:700; color:#78350f;">—</div>
@@ -1292,6 +1303,9 @@
         shuttleTypes: JSON.parse(JSON.stringify(DEFAULT_SHUTTLE_TYPES)),
         otherCost: 0,
         profitTarget: 0,
+        fixedOn: false,
+        fixedMale: 60000,
+        fixedFemale: 50000,
         maleExtraDiff: 10000,
         onlyPlayedSets: false,
         rounding: 1000
@@ -2196,6 +2210,7 @@
         malePrice = femalePrice + diff;
       }
 
+      if (cfg.fixedOn) { malePrice = Number(cfg.fixedMale) || 0; femalePrice = Number(cfg.fixedFemale) || 0; }
       const plannedRevenue = calcMales * malePrice + calcFemales * femalePrice;
       const plannedProfit = plannedRevenue - sessionActualCost;
 
@@ -2337,6 +2352,9 @@
       document.getElementById('cfgRounding').value = cfg.rounding;
       document.getElementById('cfgProfitTarget').value = cfg.profitTarget || 0;
       document.getElementById('cfgOtherCost').value = cfg.otherCost || 0;
+      document.getElementById('cfgFixedOn').checked = !!cfg.fixedOn;
+      document.getElementById('cfgFixedMale').value = cfg.fixedMale !== undefined ? cfg.fixedMale : 60000;
+      document.getElementById('cfgFixedFemale').value = cfg.fixedFemale !== undefined ? cfg.fixedFemale : 50000;
       document.getElementById('cfgOnlyPlayedSets').checked = !!cfg.onlyPlayedSets;
       updateProfitVisibility();
     }
@@ -2366,6 +2384,9 @@
       cfg.rounding = Number(document.getElementById('cfgRounding').value) || 1000;
       cfg.profitTarget = Math.max(0, Number(document.getElementById('cfgProfitTarget').value) || 0);
       cfg.otherCost = Math.max(0, Number(document.getElementById('cfgOtherCost').value) || 0);
+      cfg.fixedOn = !!document.getElementById('cfgFixedOn').checked;
+      cfg.fixedMale = Math.max(0, Number(document.getElementById('cfgFixedMale').value) || 0);
+      cfg.fixedFemale = Math.max(0, Number(document.getElementById('cfgFixedFemale').value) || 0);
       cfg.onlyPlayedSets = !!document.getElementById('cfgOnlyPlayedSets').checked;
       scheduleSave();
       renderAll();
@@ -2499,6 +2520,21 @@
         `Sân ${formatVND(pricing.courtTotal)} + Cầu ${formatVND(pricing.shuttleTotal)} → Nam ${formatVND(pricing.malePrice)} • Nữ ${formatVND(pricing.femalePrice)}`;
 
       if (profitUnlocked) {
+        const feBox = document.getElementById('fixedBreakEven');
+        if (feBox) {
+          if (cfg.fixedOn) {
+            const avg = pricing.calcTotalCount ? pricing.plannedRevenue / pricing.calcTotalCount : ((pricing.malePrice + pricing.femalePrice) / 2);
+            const be = avg > 0 ? Math.ceil(pricing.sessionActualCost / avg) : 0;
+            const d = pricing.plannedRevenue - pricing.sessionActualCost;
+            feBox.style.background = d >= 0 ? '#d1fae5' : '#fee2e2';
+            feBox.style.color = d >= 0 ? '#065f46' : '#b91c1c';
+            feBox.textContent = `Chi phí ${formatVND(pricing.sessionActualCost)} • Hòa vốn từ ${be} người • Hiện ${pricing.calcTotalCount} người: ` +
+              (d >= 0 ? `LỜI ${formatVND(d)}` : `LỖ ${formatVND(-d)} (cần thêm ${Math.max(1, be - pricing.calcTotalCount)} người)`);
+          } else {
+            feBox.style.background = '#f1f5f9'; feBox.style.color = '#475569';
+            feBox.textContent = 'Đang tắt: giá tự chia theo chi phí + lợi nhuận mong muốn.';
+          }
+        }
         const extraNote = (pricing.calcTotalCount !== pricing.billedCount)
           ? ` <span style="color:#b45309; font-weight:600;">(Bảng dưới hiện có ${pricing.billedCount} người → tổng thu bảng: ${formatVND(pricing.totalCollect)})</span>`
           : '';

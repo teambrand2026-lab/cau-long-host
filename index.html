@@ -324,7 +324,7 @@
     table.sheet tbody tr.row-on-court td { background: var(--blue-bg) !important; }
 
     .col-rank { position: sticky; left: 0; z-index: 3; width: 66px; min-width: 66px; max-width: 66px; padding-left: 4px !important; padding-right: 4px !important; }
-    .col-name { position: sticky; left: 66px; z-index: 3; min-width: 0; width: 1%; white-space: nowrap; text-align: left !important; border-right: 1.5px solid var(--border) !important; box-shadow: 2px 0 6px rgba(15,23,42,0.05); }
+    .col-name { position: sticky; left: 66px; z-index: 3; min-width: 0; width: 1%; white-space: nowrap; padding-left: 3px !important; padding-right: 3px !important; text-align: left !important; border-right: 1.5px solid var(--border) !important; box-shadow: 2px 0 6px rgba(15,23,42,0.05); }
     table.sheet thead th.col-rank,
     table.sheet thead th.col-name { z-index: 10; background: #e8eef5; }
 
@@ -351,12 +351,12 @@
     .gender-M { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-bd); }
     .gender-F { background: var(--danger-soft); color: var(--danger); border-color: var(--red-bd); }
     .name-pill {
-      flex: 0 0 auto; padding: 2px 8px; border-radius: 8px; border: 1px solid transparent; font-weight: 700; font-size: 13px;
+      flex: 0 0 auto; padding: 2px 6px; border-radius: 8px; border: 1px solid transparent; font-weight: 700; font-size: 13px;
       display: inline-flex; align-items: center; gap: 4px; max-width: 100%;
     }
     .name-pill.M { background: #dbeafe; color: #1e3a8a; border-color: #60a5fa; }
     .name-pill.F { background: #fce7f3; color: #9d174d; border-color: #f472b6; }
-    .name-input { border: none; background: transparent; font-family: inherit; font-size: 13px; font-weight: 700; color: inherit; min-width: 3ch; max-width: 22ch; outline: none; padding: 0; }
+    .name-input { border: none; background: transparent; font-family: inherit; font-size: 13px; font-weight: 700; color: inherit; min-width: 18px; max-width: 260px; outline: none; padding: 0; }
     .court-tag { font-size: 10px; font-weight: 800; background: var(--primary); color: #fff; padding: 1px 5px; border-radius: 4px; white-space: nowrap; }
 
     .time-select { border: 1.5px solid var(--border); border-radius: 6px; padding: 4px 5px; font-family: inherit; font-size: 12px; font-weight: 700; background: #fff; cursor: pointer; color: var(--text); }
@@ -2476,6 +2476,21 @@
       document.getElementById('navActiveCourts').textContent = state.courts.length;
     }
 
+    // Ô tên ôm sát chữ: đo đúng độ rộng văn bản (không đoán theo số ký tự)
+    let _nameMeasure = null;
+    function fitNameInput(el) {
+      if (!_nameMeasure) {
+        _nameMeasure = document.createElement('span');
+        _nameMeasure.style.cssText = 'position:absolute; visibility:hidden; white-space:pre; left:-9999px; top:0;';
+        document.body.appendChild(_nameMeasure);
+      }
+      const cs = getComputedStyle(el);
+      _nameMeasure.style.font = cs.font;
+      _nameMeasure.style.letterSpacing = cs.letterSpacing;
+      _nameMeasure.textContent = el.value || ' ';
+      el.style.width = Math.ceil(_nameMeasure.getBoundingClientRect().width) + 2 + 'px';
+    }
+
     function renderTable() {
       const pricing = calculatePricing();
       renderKPIs(pricing);
@@ -2524,7 +2539,7 @@
           <td class="col-name">
             <div class="name-cell">
               <div class="name-pill ${p.gender}">
-                <input class="name-input" value="${escapeHtml(p.name)}" style="width:${Math.max(3, String(p.name || '').length + 1)}ch" oninput="this.style.width=Math.max(3,this.value.length+1)+'ch'; updatePlayerTextLive(${p.id}, 'name', this.value)" onchange="updatePlayerField(${p.id}, 'name', this.value)" />
+                <input class="name-input" value="${escapeHtml(p.name)}" oninput="fitNameInput(this); updatePlayerTextLive(${p.id}, 'name', this.value)" onchange="updatePlayerField(${p.id}, 'name', this.value)" />
                 ${courtName ? `<span class="court-tag">${courtName}</span>` : ''}
               </div>
             </div>
@@ -2551,6 +2566,7 @@
         bodyHtml = `<tr><td colspan="${state.numSets + 7}" style="padding:28px 12px; text-align:center; color:var(--text-muted);">Chưa có người chơi nào.<br><button class="btn btn-primary" style="margin-top:10px;" onclick="openAddPlayerModal()">➕ Thêm người chơi (chọn từ danh sách cũ hoặc nhập mới)</button></td></tr>`;
       }
       document.getElementById('sheetBody').innerHTML = bodyHtml;
+      document.querySelectorAll('#sheetBody .name-input').forEach(fitNameInput);
 
       let footHtml = `<tr><td class="col-rank" style="text-align:right; color:var(--text-muted);">Tổng:</td><td class="col-name">${rows.length} người</td><td></td><td class="tabular">${pricing.totalSets}</td>`;
       for (let s = 1; s <= state.numSets; s++) {

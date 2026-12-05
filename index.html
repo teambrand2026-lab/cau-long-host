@@ -245,7 +245,10 @@
     .sheet-link-btn:hover { background: #bbf7d0; border-color: #16a34a; }
 
     /* KPI Grid — ws-mini-card style (1.5px border + 3.5px colored top accent) */
-    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; align-items: start; margin-bottom: 15px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; align-items: stretch; margin-bottom: 15px; }
+    #sec-kpi[data-tab="sheet"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    #sec-kpi[data-tab="courts"] { grid-template-columns: minmax(0, 1fr); }
+    #sec-kpi[data-tab="bill"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .kpi-card {
       background: var(--surface); border: 1.5px solid var(--border); border-top: 3.5px solid var(--indigo);
       border-radius: 11px; padding: 12px 14px; box-shadow: var(--shadow-sm);
@@ -256,6 +259,9 @@
     .kpi-card:nth-child(2) { border-color: var(--violet-bd); border-top-color: #7c3aed; }
     .kpi-card:nth-child(3) { border-color: #7389f7; border-top-color: var(--indigo); }
     .kpi-card:nth-child(4) { border-color: var(--green-bd); border-top-color: #16a34a; }
+    #sec-kpi[data-tab="sheet"] .kpi-card:nth-child(3) { display: none; }
+    #sec-kpi[data-tab="courts"] .kpi-card:nth-child(1), #sec-kpi[data-tab="courts"] .kpi-card:nth-child(3), #sec-kpi[data-tab="courts"] .kpi-card:nth-child(4) { display: none; }
+    #sec-kpi[data-tab="bill"] .kpi-card:nth-child(1), #sec-kpi[data-tab="bill"] .kpi-card:nth-child(2) { display: none; }
 
     .kpi-label { font-size: 12px; font-weight: 700; color: var(--text-2); display: flex; justify-content: space-between; }
     .kpi-value { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); line-height: 1.15; }
@@ -415,11 +421,15 @@
     .court-head { background: var(--aqua); color: var(--aqua-ink); border-bottom: 2px solid var(--aqua-border); padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; }
     .court-timer { font-size: 13.5px; font-weight: 800; background: rgba(255,255,255,0.68); color: var(--aqua-ink); border: 1px solid rgba(11,46,51,0.22); padding: 2px 9px; border-radius: 999px; }
     .court-surface { background: linear-gradient(180deg, #16a34a 0%, #15803d 100%); padding: 14px; }
-    .court-lines { border: 2px solid rgba(255,255,255,0.82); border-radius: 8px; padding: 10px; display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
-    .court-net { width: 2px; height: 100%; min-height: 106px; border-left: 2px dashed rgba(255,255,255,0.85); display: grid; place-items: center; }
+    .court-lines { border: 2px solid rgba(255,255,255,0.82); border-radius: 8px; padding: 10px; display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: 8px; align-items: stretch; }
+    .court-net { width: 2px; height: 100%; min-height: 118px; border-left: 2px dashed rgba(255,255,255,0.85); display: grid; place-items: center; }
     .court-net span { background: #0f172a; color: #fff; font-size: 10px; font-weight: 800; padding: 3px 5px; border-radius: 999px; }
-    .team-col { display: flex; flex-direction: column; gap: 8px; }
-    .slot-box { background: rgba(255,255,255,0.96); border-radius: 8px; padding: 8px 9px; min-height: 46px; display: flex; align-items: center; justify-content: space-between; gap: 5px; cursor: pointer; border: 1.5px solid var(--border); }
+    .team-col { display: grid; grid-template-rows: 1fr 1fr; gap: 8px; min-width: 0; }
+    .slot-box .sb-top { display:flex; align-items:center; justify-content:space-between; gap:5px; width:100%; min-width:0; }
+    .slot-box .sb-info { font-size:11px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; width:100%; }
+    .court-timer.over20 { background:#fee2e2; color:#b91c1c; border-color:#ef4444; animation: pulse20 1s infinite; }
+    @keyframes pulse20 { 50% { opacity:.55; } }
+    .slot-box { background: rgba(255,255,255,0.96); border-radius: 8px; padding: 8px 9px; height: 58px; box-sizing: border-box; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; overflow: hidden; cursor: pointer; border: 1.5px solid var(--border); }
     .slot-box.empty { background: rgba(255,255,255,0.18); border: 1.5px dashed rgba(255,255,255,0.75); color: #fff; justify-content: center; font-size: 12px; font-weight: 700; }
     .slot-box.selected-slot { border-color: var(--peach); box-shadow: 0 0 0 3px rgba(255,190,152,0.55); }
     .court-foot { padding: 10px 13px; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; background: #ffffff; border-top: 1px solid var(--border-soft); }
@@ -489,6 +499,8 @@
 
     @media (max-width: 1024px) {
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #sec-kpi[data-tab="sheet"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #sec-kpi[data-tab="sheet"] .kpi-card:nth-child(4) { grid-column: 1 / -1; }
       .bill-layout { grid-template-columns: 1fr; }
     }
     @media (max-width: 640px) {
@@ -587,7 +599,6 @@
       <div class="session-bar-left">
         <span style="font-size:13px; font-weight:800; color:var(--aqua-ink);">📅 Buổi chơi:</span>
         <select class="session-select" id="sessionSelect" onchange="switchSession(this.value)"></select>
-        <a class="sheet-link-btn hidden" id="btnOpenSheet" href="#" target="_blank" rel="noopener">📊 Mở Google Sheet ↗</a>
         <button type="button" class="btn btn-sm" id="btnFinishDay" onclick="finishCurrentDay()" style="background:#15803d; border-color:#166534; color:#ffffff; font-weight:800;">✅ XONG HÔM NAY</button>
       </div>
       <div class="session-bar-right">
@@ -595,7 +606,7 @@
       </div>
     </section>
     <!-- SUMMARY KPI BAR -->
-    <section class="kpi-grid" id="sec-kpi">
+    <section class="kpi-grid" id="sec-kpi" data-tab="sheet">
       <div class="kpi-card">
         <div class="kpi-label"><span>Người chơi</span><span>👥</span></div>
         <div class="kpi-value tabular" id="kpiPlayers">0</div>
@@ -775,7 +786,10 @@
 
         <div style="padding:10px 14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; background:#fafdfb; border-top:1px solid var(--border); font-size:12px; color:var(--text-muted);">
           <div>💡 Ghi chú: mỗi lần <strong>xếp sân xong</strong> thì sẽ tự động cập nhật số set cho từng người chơi.</div>
-          <button class="btn btn-xs" onclick="forceSaveNow()">💾 Lưu Sheet ngay</button>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <a class="sheet-link-btn hidden" id="btnOpenSheet" href="#" target="_blank" rel="noopener" style="padding:4px 8px; font-size:11.5px;">📊 Mở Google Sheet ↗</a>
+            <button class="btn btn-xs" onclick="forceSaveNow()">💾 Lưu Sheet ngay</button>
+          </div>
         </div>
       </section>
     </div>
@@ -1208,6 +1222,9 @@
       { id: 'Y',          label: 'Y',         score: 1, cls: 'rank-Y' },
     ];
     const TIME_SLOTS = ['19:00', '19:30', '20:00', '20:30', '21:00'];
+    const SET_LIMIT_SEC = 20 * 60;   // mỗi set tối đa 20 phút
+    const warned20 = {};
+    const MIN_SETS_PER_PLAYER = 6;   // tối thiểu số set mỗi người trong một buổi
 
     const DEFAULT_PLAYERS = [
       { id: 1,  name: 'Toán',             rank: 'TB',        gender: 'M', playTime: '19:00', note: '',    sets: {}, extra: 0, done: false },
@@ -1722,6 +1739,13 @@
       if (!state.players.length) {
         showToast('Chưa có người chơi nào để chốt. Hãy nhập dữ liệu trước.');
         return;
+      }
+      // Mỗi người tối thiểu 6 set mỗi buổi: cảnh báo trước khi chốt
+      const short = state.players.filter(p => countPlayerSets(p) < MIN_SETS_PER_PLAYER);
+      if (short.length) {
+        const list = short.map(p => `• ${p.name}: ${countPlayerSets(p)}/${MIN_SETS_PER_PLAYER} set`).join('\n');
+        const goOn = confirm(`⚠️ Có ${short.length} người chơi chưa đủ số set (tối thiểu ${MIN_SETS_PER_PLAYER} set mỗi người):\n\n${list}\n\nBấm OK để vẫn chốt buổi, hoặc Hủy để quay lại bổ sung set.`);
+        if (!goOn) return;
       }
       const ok = confirm(
         `Xác nhận XONG HÔM NAY?\n` +
@@ -2248,6 +2272,7 @@
     function switchTab(tabName) {
       ['sheet', 'courts', 'bill'].forEach(t => document.getElementById('tab-' + t).classList.toggle('hidden', t !== tabName));
       document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabName));
+      const kp = document.getElementById('sec-kpi'); if (kp) kp.dataset.tab = tabName;
       // Thanh trạng thái + khung Buổi chơi chỉ hiện ở tab Bảng Set
       ['topTools', 'sec-session'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', tabName !== 'sheet'); });
       if (tabName === 'courts') renderCourts();
@@ -2926,11 +2951,11 @@
           if (!p) return '';
           const r = getRankObj(p.rank);
           return `<div class="slot-box" onclick="selectCourtSlot(${c.id}, ${slotIdx})">
-            <div style="min-width:0;">
-              <strong style="font-size:13px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(p.name)}</strong>
-              <span style="font-size:11px; color:var(--text-muted);">${countPlayerSets(p)} set • ${p.playTime}</span>
+            <div class="sb-top">
+              <strong style="font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;">${escapeHtml(p.name)}</strong>
+              <span class="${r.cls}" style="font-size:10px; font-weight:700; padding:2px 6px; white-space:nowrap; flex-shrink:0; border-radius:99px;">${r.label}</span>
             </div>
-            <span class="${r.cls}" style="font-size:10px; font-weight:700; padding:2px 6px; white-space:nowrap; flex-shrink:0; border-radius:99px;">${r.label}</span>
+            <div class="sb-info">${countPlayerSets(p)} set • ${p.playTime}</div>
           </div>`;
         };
         const full = c.slots.every(Boolean);
@@ -2945,7 +2970,7 @@
           <div class="court-head">
             <div style="display:flex; align-items:center; gap:7px;"><strong>🏟️ ${escapeHtml(c.name)}</strong>${balanceBadge}</div>
             <div style="display:flex; align-items:center; gap:5px;">
-              <span class="court-timer tabular" id="timer_${c.id}">${formatTimer(sec)}</span>
+              <span class="court-timer tabular ${sec >= SET_LIMIT_SEC ? 'over20' : ''}" id="timer_${c.id}">${formatTimer(sec)}</span>
               <button class="btn btn-xs btn-ghost-light" onclick="toggleCourtTimer(${c.id})">${c.running ? '⏸' : '▶'}</button>
               ${state.courts.length > 1 ? `<button class="btn btn-xs btn-ghost-light" onclick="removeCourt(${c.id})">✕</button>` : ''}
             </div>
@@ -3074,11 +3099,25 @@
       showToast('Đã xóa trận khỏi lịch sử!');
     }
 
+    function alertSetOvertime(c) {
+      try {
+        const ac = new (window.AudioContext || window.webkitAudioContext)();
+        [0, 0.35, 0.7].forEach(t => { const o = ac.createOscillator(); o.frequency.value = 880; o.connect(ac.destination); o.start(ac.currentTime + t); o.stop(ac.currentTime + t + 0.2); });
+      } catch (e) {}
+      if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+      showToast('⏰ ' + c.name + ' đã quá 20 phút/set!');
+      setTimeout(() => alert('⏰ ' + c.name + ' đã chơi quá 20 phút cho 1 set. Hãy kết thúc set và đổi người!'), 50);
+    }
     setInterval(() => {
       state.courts.forEach(c => {
         if (c.running) {
           const el = document.getElementById('timer_' + c.id);
-          if (el) el.textContent = formatTimer(c.elapsedSec + Math.floor((Date.now() - c.startedAt) / 1000));
+          const cur = c.elapsedSec + Math.floor((Date.now() - c.startedAt) / 1000);
+          if (el) { el.textContent = formatTimer(cur); el.classList.toggle('over20', cur >= SET_LIMIT_SEC); }
+          if (cur >= SET_LIMIT_SEC && warned20[c.id] !== c.startedAt) {
+            warned20[c.id] = c.startedAt;
+            alertSetOvertime(c);
+          }
         }
       });
     }, 1000);

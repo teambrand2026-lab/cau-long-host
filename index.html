@@ -554,6 +554,7 @@
     <div class="side-group" data-g="1">
       <button class="side-group-head" onclick="toggleSideGroup(this)"><span>1. Tổng quan</span><span class="chev">▼</span></button>
       <div class="side-items">
+        <button class="side-item" style="--c:#ea580c; background:#fff7ed; border-color:#fdba74;" onclick="sideTool(openCreateSessionModal)"><span>📅 Tạo buổi mới</span><span style="font-size:15px; font-weight:800; color:#ea580c;">➕</span></button>
         <button class="side-item" style="--c:#2563eb" data-tab="sheet" data-key="kpi" onclick="navGo('sheet','sec-kpi',this)"><span>🏠 Tổng quan</span><span class="side-badge" id="sbPlayers">0</span></button>
         <button class="side-item" style="--c:#dc2626" data-tab="sheet" data-key="debt" onclick="navGo('sheet','sec-kpi',this)"><span>⏳ Nợ hôm trước</span><span class="side-badge warn hidden" id="sbDebts">0</span></button>
       </div>
@@ -587,7 +588,6 @@
       <div class="side-items">
         <button class="side-item" style="--c:#475569" onclick="sideTool(openApiSettingsModal)"><span>⚙️ Cài đặt</span></button>
         <button class="side-item" style="--c:#0284c7" onclick="sideTool(() => fetchFromSheet(true))"><span>🔄 Tải lại từ Sheet</span></button>
-        <button class="side-item" style="--c:#ea580c" onclick="sideTool(openCreateSessionModal)"><span>📅 Tạo buổi mới</span></button>
         <a class="side-item hidden" id="btnOpenSheet" style="--c:#16a34a; text-decoration:none;" href="#" target="_blank" rel="noopener"><span>📊 Mở Google Sheet ↗</span></a>
       </div>
     </div>

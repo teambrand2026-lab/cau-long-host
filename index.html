@@ -873,6 +873,14 @@
     <div class="modal">
       <div class="modal-head"><span>➕ Thêm người chơi</span><button class="btn btn-xs" onclick="closeModal('addPlayerModal')">✕</button></div>
       <div class="modal-body">
+        <div id="rosterPicker" style="margin-bottom:12px; padding-bottom:12px; border-bottom:1px dashed var(--border);">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+            <strong style="font-size:13px;">⚡ Chọn nhanh từ danh sách người chơi cũ</strong>
+            <input type="text" class="input" id="rosterSearch" placeholder="Tìm tên..." oninput="renderRosterPicker()" style="max-width:130px; padding:4px 8px; font-size:12px;" />
+          </div>
+          <div id="rosterList" style="display:flex; flex-wrap:wrap; gap:6px; max-height:150px; overflow:auto;"></div>
+        </div>
+        <div style="font-size:12.5px; font-weight:800; color:var(--aqua-ink); margin-bottom:6px;">➕ Hoặc nhập người mới:</div>
         <div class="field"><label>Tên người chơi</label><input type="text" class="input" id="newPlayerName" placeholder="VD: Minh, Lan..." /></div>
         <div class="form-grid">
           <div class="field">
@@ -1058,10 +1066,10 @@
             <input type="text" class="input" id="newSessionTitle" placeholder="VD: Tối Thứ 6 — 04/12" />
           </div>
         </div>
-        <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; cursor:pointer;">
-          <input type="checkbox" id="newSessionKeepPlayers" checked style="width:16px; height:16px; accent-color:var(--primary);" />
-          Giữ nguyên danh sách thành viên & Rank hiện tại (xóa tick Set & Done)
-        </label>
+        <div style="font-size:13px; font-weight:600; color:#065f46; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:8px; padding:8px 10px;">
+          📋 Buổi mới bắt đầu với danh sách người chơi TRỐNG. Sau khi tạo, bấm ➕ Thêm người để chọn nhanh từ danh sách cũ hoặc nhập tên mới.
+        </div>
+        <input type="checkbox" id="newSessionKeepPlayers" style="display:none;" />
       </div>
       <div class="modal-foot">
         <button class="btn" onclick="closeModal('createSessionModal')">Hủy</button>
@@ -1257,7 +1265,8 @@
         { id: 4, name: 'Sân 4', slots: [null, null, null, null], startedAt: null, elapsedSec: 0, running: false }
       ],
       matchHistory: [],
-      debts: []
+      debts: [],
+      roster: []
     };
 
     let selectedSlot = null;
@@ -1387,6 +1396,7 @@
       }
       if (Array.isArray(data.matchHistory)) state.matchHistory = data.matchHistory;
       if (Array.isArray(data.debts)) state.debts = data.debts;
+      if (Array.isArray(data.roster)) state.roster = data.roster;
       if (data.spreadsheetUrl) state.spreadsheetUrl = data.spreadsheetUrl;
       if (data.tabUrl) state.spreadsheetUrl = data.tabUrl;
       if (data.savedTs) lastSyncedTs = Math.max(lastSyncedTs, Number(data.savedTs) || 0);
@@ -1524,14 +1534,14 @@
       const today = new Date().toISOString().slice(0, 10);
       document.getElementById('newSessionDate').value = today;
       autoFillSessionTitle();
-      document.getElementById('newSessionKeepPlayers').checked = true;
+      document.getElementById('newSessionKeepPlayers').checked = false;
       document.getElementById('createSessionModal').classList.add('open');
     }
 
     async function confirmCreateSession() {
       const date = document.getElementById('newSessionDate').value || new Date().toISOString().slice(0, 10);
       const title = document.getElementById('newSessionTitle').value.trim() || `Buổi ${formatIsoDateVN(date)}`;
-      const keepPlayers = document.getElementById('newSessionKeepPlayers').checked;
+      const keepPlayers = false;
       const btn = document.getElementById('btnConfirmCreateSession');
       const url = (apiSettings.apiUrl || '').trim();
 
@@ -1541,7 +1551,9 @@
         state.currentSessionDate = date;
         state.currentSessionTitle = title;
         state.spreadsheetUrl = 'https://docs.google.com/spreadsheets/ (tự tạo khi chạy online)';
-        state.players = keepPlayers ? state.players.map(p => ({ ...p, sets: {}, extra: 0, done: false })) : [];
+        mergeRoster(state.players);
+        state.players = [];
+        state.nextId = 1;
         state.courts.forEach(c => { c.slots = [null, null, null, null]; c.elapsedSec = 0; c.running = false; });
         state.matchHistory = [];
         state.sessions.unshift({
@@ -1568,7 +1580,7 @@
             payload: {
               date,
               title,
-              keepPlayers,
+              keepPlayers: false,
               players: state.players,
               numSets: state.numSets,
               config: state.config,
@@ -2508,6 +2520,9 @@
       if (!rows.length) {
         bodyHtml = `<tr><td colspan="${state.numSets + 9}" style="padding:24px; color:var(--text-muted);">Không có người chơi phù hợp bộ lọc.</td></tr>`;
       }
+      if (!state.players.length) {
+        bodyHtml = `<tr><td colspan="${state.numSets + 8}" style="padding:28px 12px; text-align:center; color:var(--text-muted);">Chưa có người chơi nào.<br><button class="btn btn-primary" style="margin-top:10px;" onclick="openAddPlayerModal()">➕ Thêm người chơi (chọn từ danh sách cũ hoặc nhập mới)</button></td></tr>`;
+      }
       document.getElementById('sheetBody').innerHTML = bodyHtml;
 
       let footHtml = `<tr><td class="col-stt"></td><td class="col-rank" style="text-align:right; color:var(--text-muted);">Tổng:</td><td class="col-name">${rows.length} người</td><td></td><td class="tabular">${pricing.totalSets}</td>`;
@@ -2563,7 +2578,43 @@
     }
     function addSetColumn() { state.numSets++; scheduleSave(); renderTable(); showToast(`Đã thêm Set ${state.numSets}`); }
 
+    // ===== DANH SÁCH NGƯỜI CHƠI CŨ (roster) =====
+    function rosterKey(n) { return String(n || '').trim().toLowerCase(); }
+    function mergeRoster(players) {
+      const map = new Map((state.roster || []).map(r => [rosterKey(r.name), r]));
+      (players || []).forEach(p => {
+        if (!p || !String(p.name || '').trim()) return;
+        map.set(rosterKey(p.name), { name: p.name.trim(), rank: p.rank || 'TB', gender: p.gender === 'F' ? 'F' : 'M', playTime: p.playTime || '19:00' });
+      });
+      state.roster = [...map.values()].sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+    }
+    function renderRosterPicker() {
+      const box = document.getElementById('rosterList');
+      if (!box) return;
+      const q = rosterKey(document.getElementById('rosterSearch').value);
+      const inGame = new Set(state.players.map(p => rosterKey(p.name)));
+      const list = (state.roster || []).filter(r => !inGame.has(rosterKey(r.name)) && (!q || rosterKey(r.name).includes(q)));
+      box.innerHTML = list.length
+        ? list.map((r, i) => `<button type="button" class="queue-chip" style="padding:5px 9px;" onclick="addFromRoster(${(state.roster || []).indexOf(r)})">
+            <span class="${getRankObj(r.rank).cls}" style="font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:99px;">${getRankObj(r.rank).label}</span>
+            <strong style="font-size:12.5px;">${escapeHtml(r.name)}</strong>
+            <span style="font-size:11px; color:var(--text-muted);">${r.gender === 'F' ? 'Nữ' : 'Nam'} • ${escapeHtml(r.playTime)}</span>
+          </button>`).join('')
+        : `<span style="font-size:12.5px; color:var(--text-muted);">${(state.roster || []).length ? 'Không còn ai để thêm.' : 'Chưa có danh sách cũ. Hãy nhập người mới bên dưới.'}</span>`;
+    }
+    function addFromRoster(idx) {
+      const r = (state.roster || [])[idx];
+      if (!r) return;
+      if (state.players.some(p => rosterKey(p.name) === rosterKey(r.name))) return;
+      state.players.push({ id: state.nextId++, name: r.name, rank: r.rank || 'TB', gender: r.gender || 'M', playTime: r.playTime || '19:00', note: '', sets: {}, extra: 0, done: false });
+      scheduleSave(); renderAll(); renderRosterPicker();
+      showToast(`Đã thêm ${r.name}`);
+    }
+
     function openAddPlayerModal() {
+      mergeRoster(state.players);
+      document.getElementById('rosterSearch').value = '';
+      renderRosterPicker();
       document.getElementById('newPlayerName').value = '';
       document.getElementById('newPlayerNote').value = '';
       document.getElementById('addPlayerModal').classList.add('open');
@@ -2580,6 +2631,7 @@
         note: document.getElementById('newPlayerNote').value.trim(),
         sets: {}, extra: 0, done: false
       });
+      mergeRoster([state.players[state.players.length - 1]]);
       closeModal('addPlayerModal'); scheduleSave(); renderAll(); showToast(`Đã thêm ${name}`);
     }
 

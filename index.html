@@ -599,6 +599,8 @@
       <div class="session-bar-left">
         <span style="font-size:13px; font-weight:800; color:var(--aqua-ink);">📅 Buổi chơi:</span>
         <select class="session-select" id="sessionSelect" onchange="switchSession(this.value)"></select>
+        <span style="font-size:12px; font-weight:700; color:var(--aqua-ink);">⏱ Kết thúc:</span>
+        <select class="session-select" id="endTimeSelect" onchange="setEndTime(this.value)"><option>20:30</option><option>21:00</option><option>21:30</option><option>22:00</option><option>22:30</option></select>
         <button type="button" class="btn btn-sm" id="btnFinishDay" onclick="finishCurrentDay()" style="background:#15803d; border-color:#166534; color:#ffffff; font-weight:800;">✅ XONG HÔM NAY</button>
       </div>
       <div class="session-bar-right">
@@ -1222,7 +1224,8 @@
       { id: 'Y',          label: 'Y',         score: 1, cls: 'rank-Y' },
     ];
     const TIME_SLOTS = ['19:00', '19:30', '20:00', '20:30', '21:00'];
-    const SET_LIMIT_SEC = 20 * 60;   // mỗi set tối đa 20 phút
+    const SET_LIMIT_SEC = 15 * 60;   // cảnh báo khi 1 set quá 15 phút
+    const SET_CYCLE_MIN = 20;        // 10' đánh + 10' nghỉ = 20' / set
     const warned20 = {};
     const MIN_SETS_PER_PLAYER = 6;   // tối thiểu số set mỗi người trong một buổi
 
@@ -1303,7 +1306,8 @@
       ],
       matchHistory: [],
       debts: [],
-      roster: []
+      roster: [],
+      endTime: '21:00'
     };
 
     let selectedSlot = null;
@@ -1433,6 +1437,7 @@
       }
       if (Array.isArray(data.matchHistory)) state.matchHistory = data.matchHistory;
       if (Array.isArray(data.debts)) state.debts = data.debts;
+      if (data.endTime) state.endTime = data.endTime;
       if (Array.isArray(data.roster)) { state.roster = data.roster; seedRoster(); }
       if (data.spreadsheetUrl) state.spreadsheetUrl = data.spreadsheetUrl;
       if (data.tabUrl) state.spreadsheetUrl = data.tabUrl;
@@ -1741,10 +1746,10 @@
         return;
       }
       // Mỗi người tối thiểu 6 set mỗi buổi: cảnh báo trước khi chốt
-      const short = state.players.filter(p => countPlayerSets(p) < MIN_SETS_PER_PLAYER);
+      const short = state.players.filter(p => countPlayerSets(p) < requiredSets(p));
       if (short.length) {
-        const list = short.map(p => `• ${p.name}: ${countPlayerSets(p)}/${MIN_SETS_PER_PLAYER} set`).join('\n');
-        const goOn = confirm(`⚠️ Có ${short.length} người chơi chưa đủ số set (tối thiểu ${MIN_SETS_PER_PLAYER} set mỗi người):\n\n${list}\n\nBấm OK để vẫn chốt buổi, hoặc Hủy để quay lại bổ sung set.`);
+        const list = short.map(p => `• ${p.name}: ${countPlayerSets(p)}/${requiredSets(p)} set`).join('\n');
+        const goOn = confirm(`⚠️ Có ${short.length} người chơi chưa đủ số set (theo giờ vào, mỗi 20 phút 1 set, kết thúc ${state.endTime || '21:00'}):\n\n${list}\n\nBấm OK để vẫn chốt buổi, hoặc Hủy để quay lại bổ sung set.`);
         if (!goOn) return;
       }
       const ok = confirm(
@@ -1943,6 +1948,11 @@
       for (let i = 1; i <= state.numSets; i++) if (p.sets && p.sets[i]) c++;
       return c;
     }
+    // Số set cần đạt = số phút có mặt (đến giờ kết thúc) / 20' (10' đánh + 10' nghỉ)
+    function requiredSets(p) {
+      return Math.max(0, Math.floor((timeToMinutes(state.endTime || '21:00') - timeToMinutes(p.playTime)) / SET_CYCLE_MIN));
+    }
+    function setEndTime(v) { state.endTime = v; scheduleSave(); renderAll(); }
     function timeToMinutes(t) {
       if (!t) return 9999;
       const parts = String(t).split(':');
@@ -2997,7 +3007,11 @@
         // Người đang đứng trên sân xuống cuối; người đang chờ lên đầu
         const pa = onCourts.has(a.id) ? 1 : 0, pb = onCourts.has(b.id) ? 1 : 0;
         if (pa !== pb) return pa - pb;
-        if (state.queueSort === 'sets') return (countPlayerSets(a) - countPlayerSets(b)) || (getRankObj(b.rank).score - getRankObj(a.rank).score);
+        if (state.queueSort === 'sets') {
+          // Ưu tiên người đang THIẾU set nhiều nhất so với tiến độ (mỗi 20' = 1 set kể từ giờ vào)
+          const behind = p => Math.max(0, Math.floor((curTimeMin - timeToMinutes(p.playTime)) / SET_CYCLE_MIN)) - countPlayerSets(p);
+          return (behind(b) - behind(a)) || (countPlayerSets(a) - countPlayerSets(b)) || (getRankObj(b.rank).score - getRankObj(a.rank).score);
+        }
         if (state.queueSort === 'rank') return (getRankObj(b.rank).score - getRankObj(a.rank).score) || (countPlayerSets(a) - countPlayerSets(b));
         return timeToMinutes(a.playTime) - timeToMinutes(b.playTime);
       });
@@ -3105,8 +3119,8 @@
         [0, 0.35, 0.7].forEach(t => { const o = ac.createOscillator(); o.frequency.value = 880; o.connect(ac.destination); o.start(ac.currentTime + t); o.stop(ac.currentTime + t + 0.2); });
       } catch (e) {}
       if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
-      showToast('⏰ ' + c.name + ' đã quá 20 phút/set!');
-      setTimeout(() => alert('⏰ ' + c.name + ' đã chơi quá 20 phút cho 1 set. Hãy kết thúc set và đổi người!'), 50);
+      showToast('⏰ ' + c.name + ' đã quá 15 phút/set!');
+      setTimeout(() => alert('⏰ ' + c.name + ' đã chơi quá 15 phút cho 1 set. Hãy kết thúc set và đổi người!'), 50);
     }
     setInterval(() => {
       state.courts.forEach(c => {
@@ -3244,6 +3258,7 @@
     }
 
     function renderAll() {
+      const et = document.getElementById('endTimeSelect'); if (et) et.value = state.endTime || '21:00';
       renderTable();
       if (!document.getElementById('tab-courts').classList.contains('hidden')) renderCourts();
       if (!document.getElementById('tab-bill').classList.contains('hidden')) renderBill();

@@ -1509,7 +1509,7 @@
         spreadsheetUrl: state.spreadsheetUrl || ''
       }];
       if (sel) {
-        sel.innerHTML = list.map(s => {
+        sel.innerHTML = '<option value="__new__">➕ Thêm buổi mới</option>' + list.map(s => {
           const d = formatIsoDateVN(s.date);
           const lbl = s.title && s.title.includes(d) ? s.title : `${d ? d + ' — ' : ''}${s.title || 'Buổi chơi'}`;
           return `<option value="${escapeHtml(s.id)}" ${s.id === state.currentSessionId ? 'selected' : ''}>${escapeHtml(lbl)}</option>`;
@@ -1592,6 +1592,7 @@
     }
 
     async function switchSession(sessionId) {
+      if (sessionId === '__new__') { renderSessionBar(); openCreateSessionModal(); return; }
       if (!sessionId || sessionId === state.currentSessionId) return;
       const url = (apiSettings.apiUrl || '').trim();
       if (!url) {

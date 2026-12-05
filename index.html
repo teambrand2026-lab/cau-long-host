@@ -520,6 +520,7 @@
         <div class="kpi-label"><span>Đã thanh toán</span><span>✅</span></div>
         <div class="kpi-value tabular green" id="kpiPaidProgress">0 / 0</div>
         <div class="kpi-sub" id="kpiPaidAmount">Đã thu: 0đ</div>
+        <div id="kpiDebtBox"></div>
       </div>
     </section>
 
@@ -1163,7 +1164,8 @@
         { id: 3, name: 'Sân 3', slots: [null, null, null, null], startedAt: null, elapsedSec: 0, running: false },
         { id: 4, name: 'Sân 4', slots: [null, null, null, null], startedAt: null, elapsedSec: 0, running: false }
       ],
-      matchHistory: []
+      matchHistory: [],
+      debts: []
     };
 
     let selectedSlot = null;
@@ -1292,6 +1294,7 @@
         }
       }
       if (Array.isArray(data.matchHistory)) state.matchHistory = data.matchHistory;
+      if (Array.isArray(data.debts)) state.debts = data.debts;
       if (data.spreadsheetUrl) state.spreadsheetUrl = data.spreadsheetUrl;
       if (data.tabUrl) state.spreadsheetUrl = data.tabUrl;
       if (data.savedTs) lastSyncedTs = Math.max(lastSyncedTs, Number(data.savedTs) || 0);
@@ -1636,6 +1639,7 @@
         if (data.savedTs) lastSyncedTs = Math.max(lastSyncedTs, Number(data.savedTs) || 0);
         if (data.tabUrl) state.spreadsheetUrl = data.tabUrl;
         if (Array.isArray(data.sessions) && data.sessions.length) state.sessions = data.sessions;
+        if (Array.isArray(data.debts)) state.debts = data.debts;
         state.currentFinished = true;
         state.currentFinishedAt = data.finishedAt || '';
 
@@ -1746,8 +1750,8 @@
         if (isSaving || hasUnsavedChanges || Date.now() - lastLocalEditAt < 3500) return;
 
         const serverTs = Number(data.savedTs) || 0;
-        const serverSig = JSON.stringify({ p: data.players, c: data.config, ct: data.courts, m: data.matchHistory, s: data.sessions });
-        const localSig = JSON.stringify({ p: state.players, c: state.config, ct: state.courts, m: state.matchHistory, s: state.sessions });
+        const serverSig = JSON.stringify({ p: data.players, c: data.config, ct: data.courts, m: data.matchHistory, s: data.sessions, d: data.debts || [] });
+        const localSig = JSON.stringify({ p: state.players, c: state.config, ct: state.courts, m: state.matchHistory, s: state.sessions, d: state.debts || [] });
 
         if ((serverTs > lastSyncedTs) || (serverSig !== localSig)) {
           applyServerData(data);
@@ -2188,6 +2192,52 @@
       return null;
     }
 
+    function fmtDebtDate(iso) {
+      const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+      return m ? `${m[3]}/${m[2]}` : String(iso || '');
+    }
+
+    function renderDebtBox() {
+      const box = document.getElementById('kpiDebtBox');
+      if (!box) return;
+      const list = Array.isArray(state.debts) ? state.debts : [];
+      if (!list.length) { box.innerHTML = ''; return; }
+      const total = list.reduce((a, d) => a + (Number(d.amount) || 0), 0);
+      box.innerHTML = `
+        <div style="margin-top:10px; padding-top:8px; border-top:1px dashed #fca5a5;">
+          <div style="font-size:12px; font-weight:800; color:#b91c1c; margin-bottom:5px;">⏳ Chưa đóng tiền hôm trước (${list.length} người • ${formatVND(total)})</div>
+          <div style="max-height:130px; overflow:auto; display:flex; flex-direction:column; gap:4px;">
+            ${list.map(d => `<div style="display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:12px; background:#fef2f2; border:1px solid #fecaca; border-radius:7px; padding:3px 7px;">
+              <span><strong>${escapeHtml(d.name)}</strong> <span style="color:var(--text-muted);">• ${fmtDebtDate(d.date)}</span> <span class="tabular" style="color:#b91c1c; font-weight:700;">${formatVND(d.amount)}</span></span>
+              <button type="button" class="btn btn-xs" onclick="payDebt('${escapeHtml(String(d.id))}')" title="Đã thu nợ này">✅ Đã trả</button>
+            </div>`).join('')}
+          </div>
+        </div>`;
+    }
+
+    async function payDebt(id) {
+      const d = (state.debts || []).find(x => String(x.id) === String(id));
+      if (!d) return;
+      if (!confirm(`Xác nhận ${d.name} đã trả ${formatVND(d.amount)} (nợ ngày ${fmtDebtDate(d.date)})?`)) return;
+      const url = (apiSettings.apiUrl || '').trim();
+      if (!url) { state.debts = state.debts.filter(x => String(x.id) !== String(id)); saveLocalCache(); renderDebtBox(); return; }
+      try {
+        const res = await fetch(url, {
+          method: 'POST', redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'pay_debt', debtId: id, pin: apiSettings.pin || '' })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Không cập nhật được');
+        state.debts = Array.isArray(data.debts) ? data.debts : [];
+        saveLocalCache();
+        renderDebtBox();
+        showToast(`Đã ghi nhận ${d.name} trả nợ`);
+      } catch (err) {
+        showToast(err.message || 'Lỗi khi cập nhật nợ');
+      }
+    }
+
     function renderKPIs(pricing) {
       const males = state.players.filter(p => p.gender === 'M').length;
       const females = state.players.filter(p => p.gender === 'F').length;
@@ -2233,6 +2283,7 @@
 
       document.getElementById('kpiPaidProgress').textContent = `${pricing.paidCount} / ${state.players.length}`;
       document.getElementById('kpiPaidAmount').textContent = `Thu: ${formatVND(pricing.totalPaid)} • Thiếu: ${formatVND(pricing.totalCollect - pricing.totalPaid)}`;
+      renderDebtBox();
       document.getElementById('navActiveCourts').textContent = state.courts.length;
     }
 
@@ -2763,7 +2814,22 @@
             <button type="button" class="btn btn-xs" onclick="toggleProfitPin()">🔒 Mở xem lợi nhuận Host (PIN)</button>
           </div>`;
 
+      const genderQr = (label, amount, color) => {
+        if (!b.accountNo) return `<div style="flex:1; min-width:150px; text-align:center; font-size:12px; color:var(--text-muted);">Nhập STK ở trên để hiện QR ${label}</div>`;
+        const amt = Math.round(amount || 0);
+        const memo = `${label} cau long`;
+        const url = `https://img.vietqr.io/image/${encodeURIComponent(b.bankCode)}-${encodeURIComponent(b.accountNo)}-compact2.png?amount=${amt}&addInfo=${encodeURIComponent(memo)}&accountName=${encodeURIComponent(b.accountOwner || '')}`;
+        return `<div style="flex:1; min-width:160px; text-align:center; border:2px solid ${color}; border-radius:12px; padding:10px; background:#fff;">
+          <div style="font-weight:800; font-size:14px; color:${color}; margin-bottom:6px;">QR ${label.toUpperCase()} • ${formatVND(amt)}</div>
+          <img src="${url}" alt="VietQR ${label}" style="width:100%; max-width:230px; border-radius:8px;" />
+          <div style="font-size:11px; color:var(--text-muted); margin-top:4px;">${escapeHtml(b.bankCode)} - ${escapeHtml(b.accountNo)}</div>
+        </div>`;
+      };
       document.getElementById('reconcileBox').innerHTML = `
+        <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:14px;">
+          ${genderQr('Nam', pricing.malePrice, '#0369a1')}
+          ${genderQr('Nữ', pricing.femalePrice, '#be185d')}
+        </div>
         <div style="display:flex; flex-direction:column; gap:9px;">
           <div style="display:flex; justify-content:space-between; padding:10px 12px; background:#f8fafc; border-radius:8px;">
             <span>Đơn giá buổi (Nam / Nữ)</span><strong class="tabular" style="color:#065f46;">${formatVND(pricing.malePrice)} / ${formatVND(pricing.femalePrice)}</strong>

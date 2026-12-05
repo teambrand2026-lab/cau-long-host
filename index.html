@@ -491,7 +491,8 @@
       <div class="session-bar-left">
         <span style="font-size:13px; font-weight:800; color:var(--aqua-ink);">📅 Buổi chơi:</span>
         <select class="session-select" id="sessionSelect" onchange="switchSession(this.value)"></select>
-        <a class="sheet-link-btn hidden" id="btnOpenSheet" href="#" target="_blank" rel="noopener">📊 Mở Google Sheet hôm này ↗</a>
+        <a class="sheet-link-btn hidden" id="btnOpenSheet" href="#" target="_blank" rel="noopener">📊 Mở Google Sheet ↗</a>
+        <button type="button" class="btn btn-sm" id="btnFinishDay" onclick="finishCurrentDay()" style="background:#15803d; border-color:#166534; color:#ffffff; font-weight:800;">✅ XONG HÔM NAY</button>
       </div>
       <div class="session-bar-right">
         <button class="btn btn-primary btn-sm" onclick="openCreateSessionModal()">➕ Tạo buổi cho hôm mới</button>
@@ -1172,6 +1173,10 @@
     let saveDebounceTimer = null;
     let isSaving = false;
     let pendingResave = false;
+    let hasUnsavedChanges = false;
+    let lastLocalEditAt = 0;
+    let lastSyncedTs = 0;
+    let isAutoPulling = false;
     let profitUnlocked = false;
 
     // =========================================================================
@@ -1285,6 +1290,10 @@
       }
       if (Array.isArray(data.matchHistory)) state.matchHistory = data.matchHistory;
       if (data.spreadsheetUrl) state.spreadsheetUrl = data.spreadsheetUrl;
+      if (data.tabUrl) state.spreadsheetUrl = data.tabUrl;
+      if (data.savedTs) lastSyncedTs = Math.max(lastSyncedTs, Number(data.savedTs) || 0);
+      state.currentFinished = !!data.finished;
+      state.currentFinishedAt = data.finishedAt || '';
       renderSessionBar();
       saveLocalCache();
     }
@@ -1320,6 +1329,21 @@
           linkBtn.classList.remove('hidden');
         } else {
           linkBtn.classList.add('hidden');
+        }
+      }
+
+      const curMeta = list.find(s => s.id === state.currentSessionId);
+      const isFin = !!(state.currentFinished || (curMeta && curMeta.finished));
+      const finBtn = document.getElementById('btnFinishDay');
+      if (finBtn) {
+        if (isFin) {
+          finBtn.textContent = '✅ Đã xong (Cập nhật Sheet)';
+          finBtn.style.background = '#0f766e';
+          finBtn.style.borderColor = '#115e59';
+        } else {
+          finBtn.textContent = '✅ XONG HÔM NAY';
+          finBtn.style.background = '#15803d';
+          finBtn.style.borderColor = '#166534';
         }
       }
 
@@ -1540,7 +1564,66 @@
       }
     }
 
+    async function finishCurrentDay() {
+      const dateLbl = formatIsoDateVN(state.currentSessionDate || new Date().toISOString().slice(0, 10)).replace(/\//g, '-');
+      const ok = confirm(
+        `Xác nhận XONG HÔM NAY?\n` +
+        `• Cập nhật số tiền của từng người vào tab "${dateLbl}" trên Google Sheet hôm nay.\n` +
+        `• Đánh dấu buổi này đã chốt xong (có thể bấm lại nếu có chỉnh sửa thêm).`
+      );
+      if (!ok) return;
+
+      const url = (apiSettings.apiUrl || '').trim();
+      if (!url) {
+        state.currentFinished = true;
+        renderSessionBar();
+        showToast(`Đã chốt "${dateLbl}" (chế độ xem thử Offline)`);
+        return;
+      }
+
+      const btn = document.getElementById('btnFinishDay');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ Đang cập nhật Sheet...'; }
+      setSyncStatus('saving', '✅ Đang chốt lên Sheet...');
+      clearTimeout(saveDebounceTimer);
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'finish_day',
+            sessionId: state.currentSessionId || '',
+            pin: apiSettings.pin || '',
+            payload: buildPayload()
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          if (data.code === 'INVALID_PIN') openApiSettingsModal();
+          throw new Error(data.error || 'Chốt ngày thất bại');
+        }
+        hasUnsavedChanges = false;
+        if (data.savedTs) lastSyncedTs = Math.max(lastSyncedTs, Number(data.savedTs) || 0);
+        if (data.tabUrl) state.spreadsheetUrl = data.tabUrl;
+        if (Array.isArray(data.sessions) && data.sessions.length) state.sessions = data.sessions;
+        state.currentFinished = true;
+        state.currentFinishedAt = data.finishedAt || '';
+        saveLocalCache();
+        renderSessionBar();
+        setSyncStatus('', `☁️ Đã chốt tab ${data.tabName}`);
+        showToast(`✅ Đã cập nhật số tiền lên tab "${data.tabName}" trong Google Sheet!`);
+      } catch (err) {
+        setSyncStatus('error', '⚠️ Lỗi chốt ngày');
+        showToast(err.message || 'Lỗi khi chốt lên Google Sheet');
+      } finally {
+        if (btn) btn.disabled = false;
+        renderSessionBar();
+      }
+    }
+
     function scheduleSave() {
+      hasUnsavedChanges = true;
+      lastLocalEditAt = Date.now();
       saveLocalCache();
       if (!(apiSettings.apiUrl || '').trim()) {
         setSyncStatus('', '💻 Đã lưu máy');
@@ -1548,7 +1631,7 @@
       }
       setSyncStatus('saving', '⏳ Đang lưu...');
       clearTimeout(saveDebounceTimer);
-      saveDebounceTimer = setTimeout(() => { forceSaveNow(); }, 900);
+      saveDebounceTimer = setTimeout(() => { forceSaveNow(); }, 750);
     }
 
     async function forceSaveNow() {
@@ -1556,6 +1639,7 @@
       saveLocalCache();
       const url = (apiSettings.apiUrl || '').trim();
       if (!url) {
+        hasUnsavedChanges = false;
         showToast('Đã lưu trên máy (chế độ xem thử Offline)');
         return;
       }
@@ -1579,6 +1663,8 @@
           if (data.code === 'INVALID_PIN') openApiSettingsModal();
           throw new Error(data.error || 'Lưu thất bại');
         }
+        hasUnsavedChanges = false;
+        if (data.savedTs) lastSyncedTs = Math.max(lastSyncedTs, Number(data.savedTs) || 0);
         if (Array.isArray(data.sessions) && data.sessions.length) {
           state.sessions = data.sessions;
           renderSessionBar();
@@ -1593,6 +1679,53 @@
         if (pendingResave) { pendingResave = false; forceSaveNow(); }
       }
     }
+
+    // Tự động đồng bộ giữa Máy tính <-> Điện thoại mỗi 6 giây & khi mở lại màn hình
+    async function autoPullFromSheet() {
+      const url = (apiSettings.apiUrl || '').trim();
+      if (!url || document.hidden || isSaving || hasUnsavedChanges || isAutoPulling) return;
+      if (Date.now() - lastLocalEditAt < 3500) return;
+      // Không ghi đè khi người dùng đang gõ trong ô input/textarea hoặc đang mở modal chỉnh sửa
+      const activeTag = document.activeElement ? document.activeElement.tagName : '';
+      if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
+      if (document.querySelector('.modal-backdrop.open')) return;
+
+      isAutoPulling = true;
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const sid = (state.currentSessionId && state.currentSessionId !== 'local_today') ? state.currentSessionId : '';
+        const sidParam = sid ? ('&sessionId=' + encodeURIComponent(sid)) : '';
+        const res = await fetch(url + sep + 'action=get' + sidParam + '&t=' + Date.now(), {
+          method: 'GET',
+          redirect: 'follow'
+        });
+        const data = await res.json();
+        if (!data || data.ok === false) return;
+        // Kiểm tra lại lần nữa trước khi áp dụng (tránh đè nếu người dùng vừa bấm trong lúc fetch)
+        if (isSaving || hasUnsavedChanges || Date.now() - lastLocalEditAt < 3500) return;
+
+        const serverTs = Number(data.savedTs) || 0;
+        const serverSig = JSON.stringify({ p: data.players, c: data.config, ct: data.courts, m: data.matchHistory, s: data.sessions });
+        const localSig = JSON.stringify({ p: state.players, c: state.config, ct: state.courts, m: state.matchHistory, s: state.sessions });
+
+        if ((serverTs > lastSyncedTs) || (serverSig !== localSig)) {
+          applyServerData(data);
+          syncConfigInputs();
+          syncBillInputs();
+          renderAll();
+          const nowT = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          setSyncStatus('', `☁️ Đồng bộ (${nowT})`);
+        }
+      } catch (e) {
+        // Im lặng khi mạng chập chờn để không làm phiền host
+      } finally {
+        isAutoPulling = false;
+      }
+    }
+
+    setInterval(autoPullFromSheet, 6000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) autoPullFromSheet(); });
+    window.addEventListener('focus', () => { autoPullFromSheet(); });
 
     function openApiSettingsModal() {
       document.getElementById('apiUrlInput').value = apiSettings.apiUrl || '';
@@ -2111,7 +2244,7 @@
             <div class="name-cell">
               <button class="gender-dot gender-${p.gender}" onclick="toggleGender(${p.id})">${p.gender === 'M' ? '♂' : '♀'}</button>
               <div class="name-pill ${p.gender}">
-                <input class="name-input" value="${escapeHtml(p.name)}" onchange="updatePlayerField(${p.id}, 'name', this.value)" />
+                <input class="name-input" value="${escapeHtml(p.name)}" oninput="updatePlayerTextLive(${p.id}, 'name', this.value)" onchange="updatePlayerField(${p.id}, 'name', this.value)" />
                 ${courtName ? `<span class="court-tag">${courtName}</span>` : ''}
               </div>
             </div>
@@ -2125,7 +2258,7 @@
               ${cost > 0 ? `<button class="qr-mini-btn" onclick="openQrModal(${p.id})">QR</button>` : ''}
             </div>
           </td>
-          <td><input class="note-input" value="${escapeHtml(p.note)}" placeholder="Ghi chú..." onchange="updatePlayerField(${p.id}, 'note', this.value)" /></td>
+          <td><input class="note-input" value="${escapeHtml(p.note)}" placeholder="Ghi chú..." oninput="updatePlayerTextLive(${p.id}, 'note', this.value)" onchange="updatePlayerField(${p.id}, 'note', this.value)" /></td>
           <td><div class="done-check ${p.done ? 'checked' : ''}" onclick="toggleDone(${p.id})">✓</div></td>
           <td><button class="btn btn-xs" style="border:none; background:transparent; color:#94a3b8;" onclick="deletePlayer(${p.id})">✕</button></td>
         </tr>`;
@@ -2167,6 +2300,12 @@
       if (!p) return;
       p.gender = p.gender === 'M' ? 'F' : 'M';
       scheduleSave(); renderAll();
+    }
+    function updatePlayerTextLive(playerId, field, value) {
+      const p = state.players.find(x => x.id === playerId);
+      if (!p) return;
+      p[field] = value;
+      scheduleSave();
     }
     function updatePlayerField(playerId, field, value) {
       const p = state.players.find(x => x.id === playerId);

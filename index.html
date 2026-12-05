@@ -202,6 +202,7 @@
     .side-badge.warn { background: #fecaca; color: #991b1b; }
     .side-toggle { margin-right: 6px; }
     .lock-app-btn { background:#dc2626 !important; border:1.5px solid #991b1b !important; color:#ffffff !important; border-radius:999px !important; font-weight:800 !important; }
+    .lock-profit-btn { background:#16a34a !important; border:1.5px solid #166534 !important; border-bottom-width:4px !important; color:#ffffff !important; border-radius:12px 2px 12px 2px !important; font-weight:800 !important; }
     .lock-fixed-btn { background:#facc15 !important; border:2px dashed #a16207 !important; color:#422006 !important; border-radius:4px !important; font-weight:800 !important; }
     @media (max-width: 1024px) {
       body.has-sidebar main.container { padding-left: 18px; }
@@ -575,6 +576,7 @@
     <div class="side-group" data-g="4">
       <button class="side-group-head" onclick="toggleSideGroup(this)"><span>4. Tiền & Thu</span><span class="chev">▼</span></button>
       <div class="side-items">
+        <button class="side-item" style="--c:#16a34a" data-tab="sheet" data-key="profit" onclick="goSecret('profit', this)"><span>📈 Lợi nhuận Host</span><span class="lock-profit-btn" style="font-size:10.5px; padding:1px 6px;">🔒 PIN</span></button>
         <button class="side-item" style="--c:#d97706" data-tab="sheet" data-key="fixed" onclick="goFixedPrice(this)"><span>💰 Tính phí cố định giá</span><span class="lock-fixed-btn" style="font-size:10.5px; padding:1px 6px;">🔐 PIN</span></button>
         <button class="side-item" style="--c:#16a34a" data-tab="sheet" data-key="pricing" onclick="navGo('sheet','sec-pricing',this)"><span>🧮 Tính tiền sân + cầu</span></button>
         <button class="side-item" style="--c:#0369a1" data-tab="bill" data-key="qr" onclick="navGo('bill','sec-reconcile',this)"><span>📱 QR Nam / Nữ & đối soát</span></button>
@@ -644,7 +646,8 @@
           <div class="card-title">⚙️ Tính tiền buổi chơi (Sân + Cầu)</div>
           <div style="display:flex; gap:7px; align-items:center; flex-wrap:wrap;">
             <span id="pricingBadgeSummary" style="font-size:12px; color:#0369a1; font-weight:800; background:var(--blue-bg); padding:4px 10px; border-radius:999px; border:1px solid var(--blue-bd);"></span>
-            <button type="button" class="btn btn-sm lock-fixed-btn" id="btnProfitLock" onclick="toggleProfitPin()" title="Nhập mã PIN để mở Tính phí cố định giá">🔒 Mở phí cố định</button>
+            <button type="button" class="btn btn-sm lock-profit-btn" id="btnProfitLock" onclick="toggleProfitPin('profit')" title="Nhập mã PIN để xem / chỉnh lợi nhuận">📈 Mở lợi nhuận</button>
+            <button type="button" class="btn btn-sm lock-fixed-btn" id="btnFixedLock" onclick="toggleProfitPin('fixed')" title="Nhập mã PIN để mở Tính phí cố định giá">🔐 Mở phí cố định</button>
             <button class="btn btn-sm" onclick="togglePricingBody()" id="btnTogglePricing">Thu gọn ▲</button>
           </div>
         </div>
@@ -738,10 +741,10 @@
           </div>
 
           <!-- Vùng ẩn lợi nhuận — phong cách .snop-strip Amber từ abera-qa-base -->
-          <div id="profitSecretBox" class="hidden" style="margin-top:12px; padding:12px 14px; background:#fffbeb; border:1.5px solid var(--amber-bd); border-left:4px solid #d97706; border-radius:10px;">
+          <div id="profitSecretBox" class="hidden" style="margin-top:12px; padding:12px 14px; background:#f0fdf4; border:1.5px solid #86efac; border-left:4px solid #16a34a; border-radius:10px;">
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
-              <strong style="font-size:13px; color:#92400e;">💰 Tính phí cố định giá (đã mở khóa bằng PIN)</strong>
-              <button type="button" class="btn btn-xs lock-fixed-btn" onclick="lockProfitPin()">🔐 Ẩn phí cố định</button>
+              <strong style="font-size:13px; color:#166534;">📈 Lợi nhuận Host (đã mở khóa bằng PIN)</strong>
+              <button type="button" class="btn btn-xs lock-profit-btn" onclick="lockProfitPin()">🔓 Ẩn lợi nhuận</button>
             </div>
             <div class="form-grid">
               <div class="field">
@@ -752,7 +755,19 @@
                 <label>Phụ phí chung khác (nước, đá...)</label>
                 <input type="number" class="input tabular" id="cfgOtherCost" step="5000" min="0" oninput="updateConfig()" />
               </div>
-              <div class="field" style="grid-column: span 2; background:#fff; border:1.5px solid #fde68a; border-radius:10px; padding:10px;">
+              <div class="field" style="grid-column: span 2;">
+                <label>Tổng kết nội bộ Host</label>
+                <div id="profitSecretSummary" class="tabular" style="padding:7px 10px; background:#fff; border:1px solid #fde68a; border-radius:8px; font-size:12.5px; font-weight:700; color:#78350f;">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="fixedPriceBox" class="hidden" style="margin-top:12px; padding:12px 14px; background:#fffbeb; border:1.5px solid #fde68a; border-left:4px solid #d97706; border-radius:10px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+              <strong style="font-size:13px; color:#92400e;">💰 Tính phí cố định giá (đã mở khóa bằng PIN)</strong>
+              <button type="button" class="btn btn-xs lock-fixed-btn" onclick="lockFixedPin()">🔓 Ẩn phí cố định</button>
+            </div>
+              <div class="field" style="background:#fff; border:1.5px solid #fde68a; border-radius:10px; padding:10px;">
                 <label style="display:flex; align-items:center; gap:8px; font-weight:800; cursor:pointer;">
                   <input type="checkbox" id="cfgFixedOn" onchange="updateConfig()" style="width:16px; height:16px; accent-color:#d97706;" />
                   💰 Dùng GIÁ CỐ ĐỊNH (không chia theo chi phí)
@@ -771,11 +786,6 @@
                   <div id="fixedSuggest" style="margin-top:8px;"></div>
                 </div>
               </div>
-              <div class="field" style="grid-column: span 2;">
-                <label>Tổng kết nội bộ Host</label>
-                <div id="profitSecretSummary" class="tabular" style="padding:7px 10px; background:#fff; border:1px solid #fde68a; border-radius:8px; font-size:12.5px; font-weight:700; color:#78350f;">—</div>
-              </div>
-            </div>
           </div>
 
           <div style="margin-top:12px; padding:10px 14px; background:#ecfdf5; border:1.5px solid #a7f3d0; border-radius:10px; text-align:center;">
@@ -1182,7 +1192,7 @@
       </div>
       <div class="modal-body">
         <div class="field">
-          <label>Mã PIN để xem & chỉnh tiền lợi nhuận</label>
+          <label>Mã PIN để mở khu vực riêng (lợi nhuận / phí cố định)</label>
           <input type="password" inputmode="numeric" maxlength="8" class="input tabular" id="profitPinInput" placeholder="••••" onkeydown="if(event.key==='Enter') confirmProfitPin()" style="text-align:center; font-size:20px; letter-spacing:8px; font-weight:800;" />
         </div>
         <div id="profitPinError" style="color:#dc2626; font-size:12px; font-weight:600; display:none;">Sai mã PIN! Vui lòng thử lại.</div>
@@ -1351,6 +1361,8 @@
     let lastSyncedTs = 0;
     let isAutoPulling = false;
     let profitUnlocked = false;
+    let fixedUnlocked = false;
+    let pinTarget = 'profit';
 
     // =========================================================================
     // FULL-SCREEN APP ACCESS PASSWORD GATE (0000)
@@ -1371,7 +1383,7 @@
     }
 
     function lockApp() {
-      profitUnlocked = false;
+      profitUnlocked = false; fixedUnlocked = false;
       updateProfitVisibility();
       document.body.classList.add('app-locked');
       document.getElementById('appLockScreen').classList.remove('hidden');
@@ -2129,9 +2141,10 @@
     // =========================================================================
     // PROFIT PIN LOCK / UNLOCK (PIN mặc định: 0000)
     // =========================================================================
-    function toggleProfitPin() {
-      if (profitUnlocked) {
-        lockProfitPin();
+    function toggleProfitPin(kind) {
+      pinTarget = kind === 'fixed' ? 'fixed' : 'profit';
+      if (pinTarget === 'fixed' ? fixedUnlocked : profitUnlocked) {
+        if (pinTarget === 'fixed') lockFixedPin(); else lockProfitPin();
         return;
       }
       document.getElementById('profitPinInput').value = '';
@@ -2147,12 +2160,12 @@
         document.getElementById('profitPinInput').select();
         return;
       }
-      profitUnlocked = true;
+      if (pinTarget === 'fixed') fixedUnlocked = true; else profitUnlocked = true;
       closeModal('profitPinModal');
       updateProfitVisibility();
       renderAll();
-      showToast('Đã mở khóa Tính phí cố định giá!');
-      if (pendingFixedNav) { const el = pendingFixedNav; pendingFixedNav = null; setTimeout(() => navGo('sheet', 'profitSecretBox', el), 120); }
+      showToast(pinTarget === 'fixed' ? 'Đã mở khóa Tính phí cố định giá!' : 'Đã mở khóa Lợi nhuận Host!');
+      if (pendingFixedNav) { const pn = pendingFixedNav; pendingFixedNav = null; setTimeout(() => navGo('sheet', pn.id, pn.el), 120); }
     }
 
     function lockProfitPin() {
@@ -2162,13 +2175,27 @@
       showToast('Đã ẩn khu vực lợi nhuận!');
     }
 
+    function lockFixedPin() {
+      fixedUnlocked = false;
+      updateProfitVisibility();
+      renderAll();
+      showToast('Đã ẩn Tính phí cố định giá!');
+    }
+
     function updateProfitVisibility() {
       const box = document.getElementById('profitSecretBox');
       const btn = document.getElementById('btnProfitLock');
       if (box) box.classList.toggle('hidden', !profitUnlocked);
       if (btn) {
-        btn.textContent = profitUnlocked ? '🔓 Ẩn phí cố định' : '🔐 Mở phí cố định';
-        btn.title = profitUnlocked ? 'Bấm để ẩn lợi nhuận' : 'Nhập mã PIN Host để xem/chỉnh lợi nhuận';
+        btn.textContent = profitUnlocked ? '🔓 Ẩn lợi nhuận' : '📈 Mở lợi nhuận';
+        btn.title = profitUnlocked ? 'Bấm để ẩn lợi nhuận' : 'Nhập mã PIN để xem / chỉnh lợi nhuận';
+      }
+      const fbox = document.getElementById('fixedPriceBox');
+      const fbtn = document.getElementById('btnFixedLock');
+      if (fbox) fbox.classList.toggle('hidden', !fixedUnlocked);
+      if (fbtn) {
+        fbtn.textContent = fixedUnlocked ? '🔓 Ẩn phí cố định' : '🔐 Mở phí cố định';
+        fbtn.title = fixedUnlocked ? 'Bấm để ẩn phí cố định' : 'Nhập mã PIN để mở Tính phí cố định giá';
       }
     }
 
@@ -2279,12 +2306,15 @@
       try { localStorage.setItem('cau_long_side_collapsed', next ? '1' : '0'); } catch (e) {}
     }
     let pendingFixedNav = null;
-    function goFixedPrice(el) {
-      const pb = document.getElementById('pricingBody'); if (pb && pb.classList.contains('hidden')) togglePricingBody();
+    function goSecret(kind, el) {
       switchTab('sheet');
-      if (!profitUnlocked) { pendingFixedNav = el; toggleProfitPin(); if (window.innerWidth <= 1024) toggleSidebar(true); return; }
-      navGo('sheet', 'profitSecretBox', el);
+      const pb0 = document.getElementById('pricingBody'); if (pb0 && pb0.classList.contains('hidden')) togglePricingBody();
+      const id = kind === 'fixed' ? 'fixedPriceBox' : 'profitSecretBox';
+      const open = kind === 'fixed' ? fixedUnlocked : profitUnlocked;
+      if (!open) { pendingFixedNav = { id, el }; toggleProfitPin(kind); if (window.innerWidth <= 1024) toggleSidebar(true); return; }
+      navGo('sheet', id, el);
     }
+    function goFixedPrice(el) { goSecret('fixed', el); }
     function sideTool(fn) { if (window.innerWidth <= 1024) toggleSidebar(true); fn(); }
     function toggleSideGroup(btn) { btn.parentElement.classList.toggle('closed'); }
     function setSideActive(el) {
@@ -2544,7 +2574,7 @@
       document.getElementById('sessionBreakdownHint').textContent =
         `Sân ${formatVND(pricing.courtTotal)} + Cầu ${formatVND(pricing.shuttleTotal)} → Nam ${formatVND(pricing.malePrice)} • Nữ ${formatVND(pricing.femalePrice)}`;
 
-      if (profitUnlocked) {
+      if (profitUnlocked || fixedUnlocked) {
         const feBox = document.getElementById('fixedBreakEven');
         if (feBox) {
           if (cfg.fixedOn) {
@@ -3302,7 +3332,7 @@
             <strong>🔓 Lợi nhuận (${pricing.calcTotalCount} người)</strong><strong class="tabular" style="color:${pricing.plannedProfit >= 0 ? '#059669' : '#dc2626'};">${pricing.plannedProfit >= 0 ? '+' : ''}${formatVND(pricing.plannedProfit)}</strong>
           </div>` : `
           <div style="text-align:right;">
-            <button type="button" class="btn btn-xs" onclick="toggleProfitPin()">🔒 Mở Tính phí cố định giá (PIN)</button>
+            <button type="button" class="btn btn-xs lock-profit-btn" onclick="toggleProfitPin('profit')">📈 Mở lợi nhuận (PIN)</button>
           </div>`;
 
       const genderQr = (label, amount, color) => {

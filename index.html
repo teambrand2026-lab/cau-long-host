@@ -201,6 +201,8 @@
     .side-item.active .side-badge { background: rgba(255,255,255,.25); }
     .side-badge.warn { background: #fecaca; color: #991b1b; }
     .side-toggle { margin-right: 6px; }
+    .lock-app-btn { background:#fee2e2 !important; border:1.5px solid #ef4444 !important; color:#b91c1c !important; border-radius:999px !important; font-weight:800 !important; }
+    .lock-fixed-btn { background:#fef3c7 !important; border:2px dashed #d97706 !important; color:#92400e !important; border-radius:4px !important; font-weight:800 !important; }
     @media (max-width: 1024px) {
       body.has-sidebar main.container { padding-left: 18px; }
       .side-nav { box-shadow: 4px 0 18px rgba(0,0,0,.25); }
@@ -573,7 +575,7 @@
     <div class="side-group" data-g="4">
       <button class="side-group-head" onclick="toggleSideGroup(this)"><span>4. Tiền & Thu</span><span class="chev">▼</span></button>
       <div class="side-items">
-        <button class="side-item" style="--c:#d97706" data-tab="sheet" data-key="fixed" onclick="goFixedPrice(this)"><span>💰 Tính phí cố định giá</span><span style="font-size:11px;">🔒 PIN</span></button>
+        <button class="side-item" style="--c:#d97706" data-tab="sheet" data-key="fixed" onclick="goFixedPrice(this)"><span>💰 Tính phí cố định giá</span><span class="lock-fixed-btn" style="font-size:10.5px; padding:1px 6px;">🔐 PIN</span></button>
         <button class="side-item" style="--c:#16a34a" data-tab="sheet" data-key="pricing" onclick="navGo('sheet','sec-pricing',this)"><span>🧮 Tính tiền sân + cầu</span></button>
         <button class="side-item" style="--c:#0369a1" data-tab="bill" data-key="qr" onclick="navGo('bill','sec-reconcile',this)"><span>📱 QR Nam / Nữ & đối soát</span></button>
         <button class="side-item" style="--c:#be185d" data-tab="bill" data-key="zalo" onclick="navGo('bill','sec-zalo',this)"><span>💬 Tin nhắn Zalo & STK</span></button>
@@ -598,7 +600,7 @@
         <span class="sync-pill" id="syncPill" onclick="forceSaveNow()" title="Bấm để lưu ngay lên Google Sheet">☁️ Đang kết nối...</span>
       </div>
       <div class="topbar-actions">
-        <button class="btn btn-ghost-light btn-sm" onclick="lockApp()" title="Khóa màn hình ứng dụng">🔒 Khóa app</button>
+        <button class="btn btn-ghost-light btn-sm lock-app-btn" onclick="lockApp()" title="Khóa màn hình ứng dụng">🔒 Khóa app</button>
       </div>
     </div>
     <!-- MULTI-DAY SESSION BAR (Mỗi hôm 1 Google Spreadsheet riêng) -->
@@ -642,7 +644,7 @@
           <div class="card-title">⚙️ Tính tiền buổi chơi (Sân + Cầu)</div>
           <div style="display:flex; gap:7px; align-items:center; flex-wrap:wrap;">
             <span id="pricingBadgeSummary" style="font-size:12px; color:#0369a1; font-weight:800; background:var(--blue-bg); padding:4px 10px; border-radius:999px; border:1px solid var(--blue-bd);"></span>
-            <button type="button" class="btn btn-peach btn-sm" id="btnProfitLock" onclick="toggleProfitPin()" title="Nhập mã PIN để mở Tính phí cố định giá">🔒 Mở phí cố định</button>
+            <button type="button" class="btn btn-sm lock-fixed-btn" id="btnProfitLock" onclick="toggleProfitPin()" title="Nhập mã PIN để mở Tính phí cố định giá">🔒 Mở phí cố định</button>
             <button class="btn btn-sm" onclick="togglePricingBody()" id="btnTogglePricing">Thu gọn ▲</button>
           </div>
         </div>
@@ -739,7 +741,7 @@
           <div id="profitSecretBox" class="hidden" style="margin-top:12px; padding:12px 14px; background:#fffbeb; border:1.5px solid var(--amber-bd); border-left:4px solid #d97706; border-radius:10px;">
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
               <strong style="font-size:13px; color:#92400e;">💰 Tính phí cố định giá (đã mở khóa bằng PIN)</strong>
-              <button type="button" class="btn btn-xs" onclick="lockProfitPin()">🔒 Ẩn phí cố định</button>
+              <button type="button" class="btn btn-xs lock-fixed-btn" onclick="lockProfitPin()">🔐 Ẩn phí cố định</button>
             </div>
             <div class="form-grid">
               <div class="field">
@@ -2165,7 +2167,7 @@
       const btn = document.getElementById('btnProfitLock');
       if (box) box.classList.toggle('hidden', !profitUnlocked);
       if (btn) {
-        btn.textContent = profitUnlocked ? '🔓 Ẩn phí cố định' : '🔒 Mở phí cố định';
+        btn.textContent = profitUnlocked ? '🔓 Ẩn phí cố định' : '🔐 Mở phí cố định';
         btn.title = profitUnlocked ? 'Bấm để ẩn lợi nhuận' : 'Nhập mã PIN Host để xem/chỉnh lợi nhuận';
       }
     }

@@ -558,16 +558,12 @@
       <button class="side-group-head" onclick="toggleSideGroup(this)"><span>2. Buổi chơi</span><span class="chev">▼</span></button>
       <div class="side-items">
         <button class="side-item" style="--c:#0891b2" data-key="session" onclick="navGo('sheet','sec-session',this)"><span>📅 Buổi hiện tại</span></button>
-        <button class="side-item" style="--c:#16a34a" onclick="openCreateSessionModal()"><span>➕ Tạo buổi cho hôm mới</span></button>
-        <button class="side-item" style="--c:#f59e0b" onclick="document.getElementById('btnOpenSheet').click()"><span>📊 Mở Google Sheet</span></button>
-        <button class="side-item" style="--c:#15803d" onclick="finishCurrentDay()"><span>✅ XONG HÔM NAY</span></button>
       </div>
     </div>
     <div class="side-group" data-g="3">
       <button class="side-group-head" onclick="toggleSideGroup(this)"><span>3. Người chơi & Sân</span><span class="chev">▼</span></button>
       <div class="side-items">
         <button class="side-item" style="--c:#2563eb" data-tab="sheet" data-key="players" onclick="navGo('sheet','sec-players',this)"><span>📋 Bảng Set người chơi</span></button>
-        <button class="side-item" style="--c:#9333ea" onclick="openAddPlayerModal()"><span>➕ Thêm người</span></button>
         <button class="side-item" style="--c:#ea580c" data-tab="courts" data-key="courts" onclick="navGo('courts','tab-courts',this)"><span>🏟️ Xếp sân</span></button>
         <button class="side-item" style="--c:#0d9488" data-tab="courts" data-key="queue" onclick="navGo('courts','waitingQueue',this)"><span>⏳ Hàng chờ vào sân</span></button>
         <button class="side-item" style="--c:#7c3aed" data-tab="courts" data-key="history" onclick="navGo('courts','sec-history',this)"><span>📜 Lịch sử trận</span></button>
@@ -579,15 +575,6 @@
         <button class="side-item" style="--c:#16a34a" data-tab="sheet" data-key="pricing" onclick="navGo('sheet','sec-pricing',this)"><span>🧮 Tính tiền sân + cầu</span></button>
         <button class="side-item" style="--c:#0369a1" data-tab="bill" data-key="qr" onclick="navGo('bill','sec-reconcile',this)"><span>📱 QR Nam / Nữ & đối soát</span></button>
         <button class="side-item" style="--c:#be185d" data-tab="bill" data-key="zalo" onclick="navGo('bill','sec-zalo',this)"><span>💬 Tin nhắn Zalo & STK</span></button>
-      </div>
-    </div>
-    <div class="side-group" data-g="5">
-      <button class="side-group-head" onclick="toggleSideGroup(this)"><span>5. Hệ thống</span><span class="chev">▼</span></button>
-      <div class="side-items">
-        <button class="side-item" style="--c:#64748b" onclick="fetchFromSheet(true)"><span>🔄 Tải lại từ Sheet</span></button>
-        <button class="side-item" style="--c:#64748b" onclick="exportCSV()"><span>⬇️ Xuất CSV</span></button>
-        <button class="side-item" style="--c:#64748b" onclick="openApiSettingsModal()"><span>⚙️ Cài đặt kết nối</span></button>
-        <button class="side-item" style="--c:#64748b" onclick="lockApp()"><span>🔒 Khóa ứng dụng</span></button>
       </div>
     </div>
   </aside>

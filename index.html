@@ -83,6 +83,7 @@
       gap: 10px; flex-wrap: wrap;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
+    .rv-img { width: 20px; height: 34px; object-fit: cover; object-position: center; border-radius: 3px; }
     .brand-logo { cursor: pointer; transition: transform .15s; }
     .brand-logo:hover { transform: scale(1.06); }
     .brand-logo { width: 44px; height: 44px; object-fit: contain; flex-shrink: 0; }
@@ -2720,7 +2721,7 @@
           <td class="tabular">
             <div class="cost-wrap" title="Chai Revive 12.000đ / chai">
               <button class="qr-mini-btn" onclick="adjustRevive(${p.id}, -1)">−</button>
-              <span style="min-width:34px; font-weight:800; font-size:13px;">🧴${Number(p.revive) || 0}</span>
+              <span style="min-width:40px; font-weight:800; font-size:13px; display:inline-flex; align-items:center; gap:2px;"><img class="rv-img" src="revive.jpg" alt="Revive" />${Number(p.revive) || 0}</span>
               <button class="qr-mini-btn" onclick="adjustRevive(${p.id}, 1)">+</button>
             </div>
           </td>
@@ -2745,7 +2746,7 @@
         const cls = colCnt === 0 ? 'col-count-zero' : (colCnt % 4 === 0 ? 'col-count-ok' : 'col-count-warn');
         footHtml += `<td class="tabular"><span class="${cls}">${colCnt}</span></td>`;
       }
-      footHtml += `<td class="tabular" style="color:#065f46; font-size:12.5px;">🧴${state.players.reduce((a, p) => a + (Number(p.revive) || 0), 0)}</td><td></td><td class="tabular">${pricing.paidCount}/${state.players.length}</td><td></td></tr>`;
+      footHtml += `<td class="tabular" style="color:#065f46; font-size:12.5px;"><span style="display:inline-flex; align-items:center; gap:2px;"><img class="rv-img" src="revive.jpg" alt="Revive" />${state.players.reduce((a, p) => a + (Number(p.revive) || 0), 0)}</span></td><td></td><td class="tabular">${pricing.paidCount}/${state.players.length}</td><td></td></tr>`;
       document.getElementById('sheetFoot').innerHTML = footHtml;
     }
 

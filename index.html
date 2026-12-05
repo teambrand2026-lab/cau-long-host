@@ -747,12 +747,12 @@
           <!-- Vùng ẩn lợi nhuận — phong cách .snop-strip Amber từ abera-qa-base -->
           <div id="profitSecretBox" class="hidden" style="margin-top:12px; padding:12px 14px; background:#f0fdf4; border:1.5px solid #86efac; border-left:4px solid #16a34a; border-radius:10px;">
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
-              <strong style="font-size:13px; color:#166534;">📈 Lợi nhuận Host (đã mở khóa bằng PIN)</strong>
+              <strong style="font-size:13px; color:#166534;">📈 Profit Host (đã mở khóa bằng PIN)</strong>
               <button type="button" class="btn btn-xs lock-profit-btn" onclick="lockProfitPin()">🔓 Hide</button>
             </div>
             <div class="form-grid">
               <div class="field">
-                <label>Tiền lợi nhuận mong muốn (VNĐ)</label>
+                <label>Tiền profit mong muốn (VNĐ)</label>
                 <input type="number" class="input tabular" id="cfgProfitTarget" step="10000" min="0" oninput="updateConfig()" />
               </div>
               <div class="field">
@@ -1200,7 +1200,7 @@
       </div>
       <div class="modal-body">
         <div class="field">
-          <label>Mã PIN để mở khu vực riêng (lợi nhuận / phí cố định)</label>
+          <label>Mã PIN để mở khu vực riêng (profit / phí cố định)</label>
           <input type="password" inputmode="numeric" maxlength="8" class="input tabular" id="profitPinInput" placeholder="••••" onkeydown="if(event.key==='Enter') confirmProfitPin()" style="text-align:center; font-size:20px; letter-spacing:8px; font-weight:800;" />
         </div>
         <div id="profitPinError" style="color:#dc2626; font-size:12px; font-weight:600; display:none;">Sai mã PIN! Vui lòng thử lại.</div>
@@ -2604,7 +2604,7 @@
               (d >= 0 ? `LỜI ${formatVND(d)}` : `LỖ ${formatVND(-d)} (cần thêm ${Math.max(1, be - pricing.calcTotalCount)} người)`);
           } else {
             feBox.style.background = '#f1f5f9'; feBox.style.color = '#475569';
-            feBox.textContent = 'Đang tắt: giá tự chia theo chi phí + lợi nhuận mong muốn.';
+            feBox.textContent = 'Đang tắt: giá tự chia theo chi phí + profit mong muốn.';
           }
         }
         const sg = document.getElementById('fixedSuggest');
@@ -2635,7 +2635,7 @@
           : '';
         document.getElementById('profitSecretSummary').innerHTML =
           `Sân (${pricing.courtCount} × ${formatVND(pricing.pricePerCourt)} = <strong>${formatVND(pricing.courtTotal)}</strong>) + Cầu (<strong>${formatVND(pricing.shuttleTotal)}</strong>)${cfg.otherCost ? ' + Khác (<strong>' + formatVND(cfg.otherCost) + '</strong>)' : ''} = Chi phí <strong>${formatVND(pricing.sessionActualCost)}</strong><br>` +
-          `Dự thu ${pricing.calcTotalCount} người (${pricing.calcMales} Nam, ${pricing.calcFemales} Nữ): <strong>${formatVND(pricing.plannedRevenue)}</strong> • Lợi nhuận: <strong style="color:#059669;">${pricing.plannedProfit >= 0 ? '+' : ''}${formatVND(pricing.plannedProfit)}</strong>${extraNote}`;
+          `Dự thu ${pricing.calcTotalCount} người (${pricing.calcMales} Nam, ${pricing.calcFemales} Nữ): <strong>${formatVND(pricing.plannedRevenue)}</strong> • Profit: <strong style="color:#059669;">${pricing.plannedProfit >= 0 ? '+' : ''}${formatVND(pricing.plannedProfit)}</strong>${extraNote}`;
       }
 
       document.getElementById('kpiTotalCollect').textContent = formatVND(pricing.totalCollect);
@@ -3320,7 +3320,6 @@
       const activeShuttle = getActiveShuttle();
       lines.push(`📌 Loại cầu: ${activeShuttle.name} (${state.config.shuttleQty} trái)`);
       lines.push(`📌 Mức đóng buổi: Nam ${formatVND(pricing.malePrice)} | Nữ ${formatVND(pricing.femalePrice)}`);
-      lines.push(`📌 Tổng lượt đánh: ${pricing.totalSets} set`);
       lines.push('');
 
       const sorted = [...state.players].sort((a, b2) => (a.done === b2.done) ? (countPlayerSets(b2) - countPlayerSets(a)) : (a.done ? 1 : -1));
@@ -3333,17 +3332,16 @@
       });
 
       lines.push('');
-      lines.push(`💰 Đã thu: ${formatVND(pricing.totalPaid)} / ${formatVND(pricing.totalCollect)}`);
       if (b.accountNo) {
         lines.push(`━━━━━━━━━━━━━━━━━━━━━━`);
         lines.push(`🏦 CK: ${b.bankCode} - ${b.accountNo}`);
         if (b.accountOwner) lines.push(`👤 Chủ TK: ${b.accountOwner}`);
-        lines.push(`📝 Nội dung: [Tên] + Cau long`);
       }
       document.getElementById('zaloPreview').value = lines.join('\n');
 
       const unpaidList = state.players.filter(p => !p.done && (pricing.costs[p.id] || 0) > 0);
       const hostProfitSection = profitUnlocked ? `
+          <div style="text-align:right;"><button type="button" class="btn btn-xs lock-profit-btn" onclick="lockProfitPin(); renderBill();">🔓 Hide</button></div>
           <div style="display:flex; justify-content:space-between; padding:10px 12px; background:#fffbeb; border:1px dashed #f59e0b; border-radius:8px;">
             <span>🔒 Tiền sân (${pricing.courtCount} × ${formatVND(pricing.pricePerCourt)})</span><strong class="tabular">${formatVND(pricing.courtTotal)}</strong>
           </div>
@@ -3354,7 +3352,7 @@
             <span>🔒 Tổng chi phí (Sân + Cầu${state.config.otherCost ? ' + Khác' : ''})</span><strong class="tabular">${formatVND(pricing.sessionActualCost)}</strong>
           </div>
           <div style="display:flex; justify-content:space-between; padding:10px 12px; background:${pricing.plannedProfit >= 0 ? '#ecfdf5' : '#fef2f2'}; border:1px solid ${pricing.plannedProfit >= 0 ? '#a7f3d0' : '#fecaca'}; border-radius:8px;">
-            <strong>🔓 Lợi nhuận (${pricing.calcTotalCount} người)</strong><strong class="tabular" style="color:${pricing.plannedProfit >= 0 ? '#059669' : '#dc2626'};">${pricing.plannedProfit >= 0 ? '+' : ''}${formatVND(pricing.plannedProfit)}</strong>
+            <strong>🔓 Profit (${pricing.calcTotalCount} người)</strong><strong class="tabular" style="color:${pricing.plannedProfit >= 0 ? '#059669' : '#dc2626'};">${pricing.plannedProfit >= 0 ? '+' : ''}${formatVND(pricing.plannedProfit)}</strong>
           </div>` : `
           <div style="text-align:right;">
             <button type="button" class="btn btn-xs lock-profit-btn" onclick="toggleProfitPin()">🔐 Unlock</button>

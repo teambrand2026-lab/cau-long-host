@@ -378,6 +378,8 @@
       color: transparent; font-size: 14px; font-weight: 900; user-select: none; transition: 0.1s ease;
     }
     .set-check:hover { border-color: var(--primary); background: var(--primary-soft); }
+    @keyframes tickFlash { 0% { box-shadow: 0 0 0 0 rgba(245,158,11,.9); transform: scale(1.25); } 100% { box-shadow: 0 0 0 10px rgba(245,158,11,0); transform: scale(1); } }
+    .set-check.just-ticked { animation: tickFlash 1.4s ease-out 2; outline: 2px solid #f59e0b; }
     .set-check.checked { background: var(--primary); border-color: var(--primary-hover); color: #fff; box-shadow: 0 2px 6px rgba(20, 86, 240, 0.28); }
 
     .done-check {
@@ -535,7 +537,6 @@
       </nav>
 
       <div class="topbar-actions">
-        <button class="btn btn-primary btn-sm" onclick="openAddPlayerModal()">➕ Thêm người</button>
         <button class="btn btn-ghost-light btn-sm" onclick="fetchFromSheet(true)" title="Tải lại từ Google Sheet">🔄 Tải lại</button>
         <button class="btn btn-peach btn-sm" onclick="openCreateSessionModal()">📅 Tạo buổi mới</button>
         <button class="btn btn-ghost-light btn-sm" onclick="lockApp()" title="Khóa màn hình ứng dụng">🔒</button>
@@ -761,8 +762,9 @@
       <section class="card" id="sec-players">
         <div class="toolbar">
           <div class="toolbar-group">
+            <button class="btn btn-primary btn-sm" onclick="openAddPlayerModal()" title="Thêm người vào danh sách (chọn từ danh sách cũ hoặc nhập mới)">➕ Thêm người</button>
             <div class="search-box">
-              <input type="text" class="input" id="searchInput" placeholder="Tìm tên..." oninput="renderTable()" />
+              <input type="text" class="input" id="searchInput" placeholder="Tìm tên..." autocomplete="off" value="" oninput="renderTable()" />
             </div>
             <select class="select" id="filterRank" style="width:auto;" onchange="renderTable()">
               <option value="ALL">Mọi Rank</option>
@@ -2270,6 +2272,7 @@
       ['sheet', 'courts', 'bill'].forEach(t => document.getElementById('tab-' + t).classList.toggle('hidden', t !== tabName));
       document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabName));
       if (tabName === 'courts') renderCourts();
+      if (tabName === 'sheet') renderTable();
       if (tabName === 'bill') renderBill();
       if (!document.querySelector('.side-item.active[data-tab="' + tabName + '"]')) {
         const main = {sheet: 'players', courts: 'courts', bill: 'qr'}[tabName];
@@ -2525,7 +2528,8 @@
         let setCells = '';
         for (let s = 1; s <= state.numSets; s++) {
           const checked = !!(p.sets && p.sets[s]);
-          setCells += `<td><div class="set-check ${checked ? 'checked' : ''}" onclick="toggleSet(${p.id}, ${s})">✓</div></td>`;
+          const flashing = checked && autoTickFlash[p.id + '_' + s] && (Date.now() - autoTickFlash[p.id + '_' + s] < 8000);
+          setCells += `<td><div class="set-check ${checked ? 'checked' : ''} ${flashing ? 'just-ticked' : ''}" onclick="toggleSet(${p.id}, ${s})">✓</div></td>`;
         }
 
         const extraTag = p.extra ? `<span class="extra-tag">${p.extra > 0 ? '+' : ''}${formatVND(p.extra)}</span>` : '';
@@ -2805,6 +2809,7 @@
       else { c.running = true; c.startedAt = Date.now(); }
       scheduleSave(); renderCourts();
     }
+    const autoTickFlash = {};
     function finishCourtMatch(courtId) {
       const c = state.courts.find(x => x.id === courtId);
       if (!c) return;
@@ -2820,6 +2825,8 @@
         for (let s = 1; s <= state.numSets; s++) if (!p.sets[s]) { targetSet = s; break; }
         if (!targetSet) { state.numSets++; targetSet = state.numSets; }
         p.sets[targetSet] = true;
+        autoTickFlash[p.id + '_' + targetSet] = Date.now();
+        names[names.length - 1] = `${p.name} (Set ${targetSet})`;
       });
       const dur = c.running ? c.elapsedSec + Math.floor((Date.now() - c.startedAt) / 1000) : c.elapsedSec;
       const teamA = [c.slots[0], c.slots[1]].filter(Boolean).map(id => (state.players.find(x => x.id === id) || {}).name).join(' + ');
@@ -2829,7 +2836,7 @@
         duration: formatTimer(dur), finishedAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
       });
       c.slots = [null, null, null, null]; c.elapsedSec = 0; c.running = false; c.startedAt = null;
-      scheduleSave(); renderAll(); showToast(`Đã +1 Set cho ${names.join(', ')}!`);
+      scheduleSave(); renderAll(); showToast(`✅ Đã tự tick Set: ${names.join(', ')}`);
     }
     function clearCourt(courtId) {
       const c = state.courts.find(x => x.id === courtId);

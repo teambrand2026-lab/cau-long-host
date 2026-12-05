@@ -570,7 +570,7 @@
 
   <main class="container">
     <!-- Thanh công cụ KHÔNG cố định (cuộn theo trang) -->
-    <div class="top-tools">
+    <div class="top-tools" id="topTools">
       <div class="top-tools-meta">
         <span id="sessionSubtitle">20 người chơi</span>
         <span class="sync-pill" id="syncPill" onclick="forceSaveNow()" title="Bấm để lưu ngay lên Google Sheet">☁️ Đang kết nối...</span>
@@ -1465,7 +1465,7 @@
       const finBtn = document.getElementById('btnFinishDay');
       if (finBtn) {
         if (isFin) {
-          finBtn.textContent = '✅ Đã xong (Cập nhật Sheet)';
+          finBtn.textContent = '✅ Đã xong buổi (Cập nhật Sheet)';
           finBtn.style.background = '#0f766e';
           finBtn.style.borderColor = '#115e59';
         } else {
@@ -2248,6 +2248,8 @@
     function switchTab(tabName) {
       ['sheet', 'courts', 'bill'].forEach(t => document.getElementById('tab-' + t).classList.toggle('hidden', t !== tabName));
       document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabName));
+      // Thanh trạng thái + khung Buổi chơi chỉ hiện ở tab Bảng Set
+      ['topTools', 'sec-session'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', tabName !== 'sheet'); });
       if (tabName === 'courts') renderCourts();
       if (tabName === 'sheet') renderTable();
       if (tabName === 'bill') renderBill();

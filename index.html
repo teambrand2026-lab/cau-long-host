@@ -292,15 +292,16 @@
     /* Toolbar & Sort Pills (matching .pill-btn in Abera QA) */
     .toolbar {
       display: flex; align-items: center; justify-content: space-between; gap: 9px; flex-wrap: wrap;
-      padding: 11px 15px; border-bottom: 1.5px solid var(--border-soft); background: #ffffff;
+      padding: 6px 10px; border-bottom: 1.5px solid var(--border-soft); background: #ffffff;
     }
-    .toolbar-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .search-box { position: relative; min-width: 170px; }
-    .search-box input { padding-left: 29px; }
+    .toolbar-group { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .toolbar .btn-sm { padding: 3px 8px; font-size: 11.5px; }
+    .search-box { position: relative; min-width: 110px; width: 130px; }
+    .search-box input { padding: 3px 6px 3px 26px; font-size: 12px; height: 26px; }
     .search-box::before { content: "🔍"; position: absolute; left: 9px; top: 50%; transform: translateY(-50%); font-size: 12px; opacity: 0.65; }
     .sort-chip {
       border: 1.5px solid var(--border); background: #ffffff; color: var(--text-2);
-      padding: 6px 11px; border-radius: 8px; font-family: inherit; font-size: 12.2px; font-weight: 700;
+      padding: 3px 8px; border-radius: 7px; font-family: inherit; font-size: 11.5px; font-weight: 700;
       cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: 0.13s ease;
     }
     .sort-chip:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
@@ -754,37 +755,10 @@
             <div class="search-box">
               <input type="text" class="input" id="searchInput" placeholder="Tìm tên..." autocomplete="off" value="" oninput="renderTable()" />
             </div>
-            <select class="select" id="filterRank" style="width:auto;" onchange="renderTable()">
-              <option value="ALL">Mọi Rank</option>
-              <option value="K">Khá (K)</option>
-              <option value="TB+">TB+</option>
-              <option value="TB">TB</option>
-              <option value="TBY, TB-">TBY, TB-</option>
-              <option value="TBY-, Y++">TBY-, Y++</option>
-              <option value="Y+">Y+</option>
-              <option value="Y">Y</option>
-            </select>
-            <select class="select" id="filterTime" style="width:auto;" onchange="renderTable()">
-              <option value="ALL">Mọi giờ</option>
-              <option value="19:00">19:00</option>
-              <option value="19:30">19:30</option>
-              <option value="20:00">20:00</option>
-              <option value="20:30">20:30</option>
-              <option value="21:00">21:00</option>
-            </select>
-            <select class="select" id="filterStatus" style="width:auto;" onchange="renderTable()">
-              <option value="ALL">Tất cả</option>
-              <option value="UNPAID">Chưa đóng</option>
-              <option value="PAID">Đã đóng</option>
-              <option value="M">Nam</option>
-              <option value="F">Nữ</option>
-            </select>
           </div>
 
           <div class="toolbar-group">
-            <button class="sort-chip active" data-sort="default" onclick="setSort('default')">Mặc định</button>
             <button class="sort-chip" data-sort="rank" onclick="setSort('rank')">🏆 Rank <span id="sortArrow_rank"></span></button>
-            <button class="sort-chip" data-sort="time" onclick="setSort('time')">🕒 Giờ <span id="sortArrow_time"></span></button>
             <button class="sort-chip" data-sort="sets" onclick="setSort('sets')">🏸 Set <span id="sortArrow_sets"></span></button>
             <button class="sort-chip" data-sort="unpaid" onclick="setSort('unpaid')">💸 Chưa đóng</button>
             <button class="btn btn-sm" onclick="addSetColumn()">➕ Set</button>
@@ -2357,7 +2331,10 @@
     // SORT & RENDER TABLE
     // =========================================================================
     function setSort(field) {
-      if (state.sortBy === field && field !== 'default' && field !== 'unpaid') {
+      const firstDir = (field === 'rank') ? 'desc' : 'asc';
+      if (state.sortBy === field && (field === 'unpaid' || state.sortDir !== firstDir)) {
+        state.sortBy = 'default'; state.sortDir = 'asc';   // bấm lần 3: về thứ tự gốc
+      } else if (state.sortBy === field) {
         state.sortDir = state.sortDir === 'desc' ? 'asc' : 'desc';
       } else {
         state.sortBy = field;
@@ -2368,18 +2345,9 @@
 
     function getFilteredAndSortedPlayers() {
       const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
-      const fRank = document.getElementById('filterRank').value;
-      const fTime = document.getElementById('filterTime').value;
-      const fStatus = document.getElementById('filterStatus').value;
 
       let list = state.players.filter(p => {
         if (q && !p.name.toLowerCase().includes(q) && !(p.note || '').toLowerCase().includes(q)) return false;
-        if (fRank !== 'ALL' && p.rank !== fRank) return false;
-        if (fTime !== 'ALL' && p.playTime !== fTime) return false;
-        if (fStatus === 'UNPAID' && p.done) return false;
-        if (fStatus === 'PAID' && !p.done) return false;
-        if (fStatus === 'M' && p.gender !== 'M') return false;
-        if (fStatus === 'F' && p.gender !== 'F') return false;
         return true;
       });
 

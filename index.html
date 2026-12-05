@@ -2556,6 +2556,9 @@
       const onCourts = new Set();
       state.courts.forEach(c => c.slots.forEach(id => { if (id) onCourts.add(id); }));
       const queue = [...state.players].sort((a, b) => {
+        // Người đang đứng trên sân xuống cuối; người đang chờ lên đầu
+        const pa = onCourts.has(a.id) ? 1 : 0, pb = onCourts.has(b.id) ? 1 : 0;
+        if (pa !== pb) return pa - pb;
         if (state.queueSort === 'sets') return (countPlayerSets(a) - countPlayerSets(b)) || (getRankObj(b.rank).score - getRankObj(a.rank).score);
         if (state.queueSort === 'rank') return (getRankObj(b.rank).score - getRankObj(a.rank).score) || (countPlayerSets(a) - countPlayerSets(b));
         return timeToMinutes(a.playTime) - timeToMinutes(b.playTime);

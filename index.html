@@ -808,7 +808,8 @@
             <button class="sort-chip" data-sort="rank" onclick="setSort('rank')">🏆 Rank <span id="sortArrow_rank"></span></button>
             <button class="sort-chip" data-sort="sets" onclick="setSort('sets')">🏸 Set <span id="sortArrow_sets"></span></button>
             <button class="sort-chip" data-sort="unpaid" onclick="setSort('unpaid')">💸 Chưa đóng</button>
-            <button class="btn btn-sm" onclick="addSetColumn()">➕ Set</button>
+            <button class="btn btn-sm" onclick="addSetColumn()" title="Thêm 1 cột Set">➕ Set</button>
+            <button class="btn btn-sm btn-danger-soft" onclick="removeSetColumn()" title="Xóa cột Set cuối cùng">➖ Set</button>
           </div>
         </div>
 
@@ -2799,6 +2800,17 @@
       scheduleSave(); renderAll(); showToast(`Đã xóa ${p.name}`);
     }
     function addSetColumn() { state.numSets++; scheduleSave(); renderTable(); showToast(`Đã thêm Set ${state.numSets}`); }
+    function removeSetColumn() {
+      if (state.numSets <= 1) { showToast('Cần giữ lại ít nhất 1 Set!'); return; }
+      const targetSet = state.numSets;
+      const hasTicks = state.players.some(p => p.sets && p.sets[targetSet]);
+      if (hasTicks && !confirm(`Set ${targetSet} đang có người đánh. Bạn chắc chắn muốn xóa cột Set ${targetSet}?`)) return;
+      state.players.forEach(p => { if (p.sets) delete p.sets[targetSet]; });
+      state.numSets--;
+      scheduleSave();
+      renderAll();
+      showToast(`Đã xóa Set ${targetSet}`);
+    }
 
     // ===== DANH SÁCH NGƯỜI CHƠI CŨ (roster) =====
     function rosterKey(n) { return String(n || '').trim().toLowerCase(); }

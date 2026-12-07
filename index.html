@@ -583,7 +583,7 @@
     <div class="side-group" data-g="4">
       <button class="side-group-head" onclick="toggleSideGroup(this)"><span>4. Tiền & Thu</span><span class="chev">▼</span></button>
       <div class="side-items">
-        <button class="side-item" style="--c:#475569" data-tab="sheet" data-key="profit" onclick="goSecret(null, this)"><span id="sideSecretLabel">⚙️ Fixed Profit</span></button>
+        <button class="side-item" style="--c:#475569" data-tab="sheet" data-key="profit" onclick="goSecret(null, this)"><span id="sideSecretLabel">⚙️ Setup</span></button>
         <button class="side-item" style="--c:#16a34a" data-tab="sheet" data-key="pricing" onclick="navGo('sheet','sec-pricing',this)"><span>🧮 Tính tiền sân + cầu</span></button>
         <button class="side-item" style="--c:#0369a1" data-tab="bill" data-key="qr" onclick="navGo('bill','sec-reconcile',this)"><span>📱 QR Nam / Nữ & đối soát</span></button>
         <button class="side-item" style="--c:#be185d" data-tab="bill" data-key="zalo" onclick="navGo('bill','sec-zalo',this)"><span>💬 Tin nhắn Zalo & STK</span></button>
@@ -747,7 +747,7 @@
           <!-- Vùng ẩn lợi nhuận — phong cách .snop-strip Amber từ abera-qa-base -->
           <div id="profitSecretBox" class="hidden" style="margin-top:12px; padding:12px 14px; background:#f0fdf4; border:1.5px solid #86efac; border-left:4px solid #16a34a; border-radius:10px;">
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
-              <strong style="font-size:13px; color:#166534;">📈 Profit Host (đã mở khóa bằng PIN)</strong>
+              <strong style="font-size:13px; color:#166534;">📈 Profit Host</strong>
               <button type="button" class="btn btn-xs lock-profit-btn" onclick="lockProfitPin()">🔓 Hide</button>
             </div>
             <div class="form-grid">
@@ -768,7 +768,7 @@
 
           <div id="fixedPriceBox" class="hidden" style="margin-top:12px; padding:12px 14px; background:#fffbeb; border:1.5px solid #fde68a; border-left:4px solid #d97706; border-radius:10px;">
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
-              <strong style="font-size:13px; color:#92400e;">💰 Tính phí cố định giá (đã mở khóa bằng PIN)</strong>
+              <strong style="font-size:13px; color:#92400e;">💰 Tính phí cố định giá</strong>
               <button type="button" class="btn btn-xs lock-fixed-btn" onclick="lockProfitPin()">🔓 Hide</button>
             </div>
               <div class="field" style="background:#fff; border:1.5px solid #fde68a; border-radius:10px; padding:10px;">
@@ -1196,15 +1196,15 @@
   <div class="modal-backdrop" id="profitPinModal">
     <div class="modal" style="max-width:340px;">
       <div class="modal-head">
-        <span>🔐 Nhập mã PIN Host</span>
+        <span>🔐 Nhập mã</span>
         <button class="btn btn-xs" onclick="closeModal('profitPinModal')">✕</button>
       </div>
       <div class="modal-body">
         <div class="field">
-          <label>Mã PIN để mở khu vực riêng (profit / phí cố định)</label>
+          <label>Mã truy cập</label>
           <input type="password" inputmode="numeric" maxlength="8" class="input tabular" id="profitPinInput" placeholder="••••" onkeydown="if(event.key==='Enter') confirmProfitPin()" style="text-align:center; font-size:20px; letter-spacing:8px; font-weight:800;" />
         </div>
-        <div id="profitPinError" style="color:#dc2626; font-size:12px; font-weight:600; display:none;">Sai mã PIN! Vui lòng thử lại.</div>
+        <div id="profitPinError" style="color:#dc2626; font-size:12px; font-weight:600; display:none;">Sai mã! Vui lòng thử lại.</div>
       </div>
       <div class="modal-foot">
         <button class="btn" onclick="closeModal('profitPinModal')">Đóng</button>
@@ -2209,7 +2209,7 @@
         btn.classList.toggle('lock-profit-btn', !fx);
       }
       const sb = document.getElementById('sideSecretLabel');
-      if (sb) sb.textContent = '⚙️ ' + feeModeLabel();
+      if (sb) sb.textContent = '⚙️ Setup';
     }
 
     // =========================================================================
